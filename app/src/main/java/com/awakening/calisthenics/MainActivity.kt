@@ -820,6 +820,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val wornStoneMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF414047), metallic = 0.16f, roughness = 0.9f)
             }
+            val basaltDetailMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF343740), metallic = 0.24f, roughness = 0.94f)
+            }
+            val silverVeinMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF69717A), metallic = 0.72f, roughness = 0.42f)
+            }
             val runeMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF58352F), metallic = 0.62f, roughness = 0.52f)
             }
@@ -850,13 +856,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     previousFrameNanos[0] = frameNanos
                     if (previous != 0L) {
                         val dt = ((frameNanos - previous) / 1_000_000_000f).coerceIn(0f, 0.05f)
-                        val inputX = if (monsterHp > 0 && heroHp > 0) joystickVector.x else 0f
-                        val inputZ = if (monsterHp > 0 && heroHp > 0) joystickVector.y else 0f
+                        val inputX = if (monsterHp > 0 && heroHp > 0) -joystickVector.x else 0f
+                        val inputZ = if (monsterHp > 0 && heroHp > 0) -joystickVector.y else 0f
 
                         // Accélération douce, vitesse de course et freinage progressif.
-                        val desiredX = inputX * 5.2f
-                        val desiredZ = inputZ * 5.2f
-                        val response = 1f - kotlin.math.exp(-18f * dt)
+                        val desiredX = inputX * 3.35f
+                        val desiredZ = inputZ * 3.35f
+                        val response = 1f - kotlin.math.exp(-13f * dt)
                         movementVelocity[0] += (desiredX - movementVelocity[0]) * response
                         movementVelocity[1] += (desiredZ - movementVelocity[1]) * response
                         worldPosition[0] = (worldPosition[0] + movementVelocity[0] * dt).coerceIn(-3.2f, 3.2f)
@@ -918,7 +924,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         )
                     }
                 },
-                mainLightNode = rememberMainLightNode(engine) { intensity = 18_500f }
+                mainLightNode = rememberMainLightNode(engine) { intensity = 22_000f }
             ) {
                 // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
                 PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = ashMaterial, position = Position(y = -0.28f))
@@ -947,6 +953,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         materialInstance = if (index % 3 == 0) coldIronMaterial else wornStoneMaterial,
                         position = Position(x = x, y = 0.075f, z = z)
                     )
+                }
+
+                // Dalles de basalte taillées à la main dans la couronne intérieure, avec joints et variations de matière.
+                repeat(24) { index ->
+                    val angle = index * (2.0 * Math.PI / 24.0) + 0.065
+                    val radius = if (index % 2 == 0) 2.18f else 2.34f
+                    val x = kotlin.math.cos(angle).toFloat() * radius
+                    val z = kotlin.math.sin(angle).toFloat() * radius
+                    CylinderNode(
+                        radius = if (index % 4 == 0) 0.19f else 0.145f,
+                        height = 0.035f,
+                        materialInstance = if (index % 3 == 0) basaltDetailMaterial else wornStoneMaterial,
+                        position = Position(x = x, y = 0.125f, z = z)
+                    )
+                    if (index % 3 == 0) {
+                        CylinderNode(radius = 0.045f, height = 0.022f, materialInstance = silverVeinMaterial,
+                            position = Position(x = x * 1.035f, y = 0.15f, z = z * 1.035f))
+                    }
                 }
 
                 // Marques runiques rouge braise incrustées dans le pourtour du cercle.
@@ -983,6 +1007,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         materialInstance = ashMaterial,
                         position = Position(x = x, y = 0.06f, z = z)
                     )
+                }
+
+                // Éclats de pierre et fragments anguleux : un champ de débris moins répétitif autour du sceau.
+                repeat(18) { index ->
+                    val angle = index * (2.0 * Math.PI / 18.0) + 0.19
+                    val radius = 2.55f + (index % 4) * 0.19f
+                    val x = kotlin.math.cos(angle).toFloat() * radius
+                    val z = kotlin.math.sin(angle).toFloat() * radius
+                    CylinderNode(radius = 0.055f + (index % 3) * 0.025f, height = 0.12f + (index % 2) * 0.07f,
+                        materialInstance = if (index % 2 == 0) basaltDetailMaterial else ashMaterial,
+                        position = Position(x = x, y = 0.09f, z = z))
                 }
 
                 // Vestiges effondrés au sol, autour du cercle de combat.
