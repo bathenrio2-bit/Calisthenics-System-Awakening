@@ -49,6 +49,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import io.github.sceneview.SceneView
+import io.github.sceneview.rememberCameraNode
+import io.github.sceneview.math.Direction
+import io.github.sceneview.FrameRatePolicy
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
@@ -592,9 +595,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
-    var playerX by rememberSaveable(day) { mutableFloatStateOf(-0.95f) }
-    var playerZ by rememberSaveable(day) { mutableFloatStateOf(0.35f) }
     var joystickVector by remember { mutableStateOf(Offset.Zero) }
+    // Positions et vitesses conservées hors de l'état Compose : le déplacement est intégré
+    // directement dans la boucle de rendu pour éviter les recompositions à chaque frame.
+    val worldPosition = remember(day) { floatArrayOf(-0.95f, 0.35f) }
+    val enemyPosition = remember(day) { floatArrayOf(0.95f, -0.55f) }
+    val movementVelocity = remember(day) { floatArrayOf(0f, 0f) }
+    val cameraPosition = remember(day) { floatArrayOf(-0.95f, 2.85f, 4.85f) }
+    val facingDirection = remember(day) { floatArrayOf(0f, -1f) }
+    val previousFrameNanos = remember(day) { longArrayOf(0L) }
     var enemyAttack by rememberSaveable(day) { mutableIntStateOf(0) }
     val haptic = LocalHapticFeedback.current
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
@@ -603,13 +612,6 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
     var enemyModelNode by remember { mutableStateOf<ModelNode?>(null) }
 
-    LaunchedEffect(joystickVector) {
-        while (joystickVector != Offset.Zero && monsterHp > 0 && heroHp > 0) {
-            playerX = (playerX + joystickVector.x * 0.00055f).coerceIn(-2.2f, 0.35f)
-            playerZ = (playerZ + joystickVector.y * 0.00055f).coerceIn(-1.0f, 1.15f)
-            delay(16)
-        }
-    }
     LaunchedEffect(day, monsterHp) {
         while (monsterHp > 0 && heroHp > 0) {
             delay(if (isBoss) 1900 else 2400)
@@ -662,7 +664,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
             "Esquive" -> {
-                playerX = (playerX - 0.22f).coerceAtLeast(-2.2f)
+                worldPosition[0] = (worldPosition[0] - 0.35f).coerceAtLeast(-2.2f)
                 heroHp = (heroHp + 3).coerceAtMost(100)
                 combatBonus += 3
                 combatLog = "Tu esquives et te replaces sur le flanc."
@@ -680,6 +682,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val modelLoader = rememberModelLoader(engine)
             val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
             val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
+            val cameraNode = rememberCameraNode(engine)
             val floorMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF090B10), metallic = 0.12f, roughness = 0.92f)
             }
@@ -694,7 +697,72 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 engine = engine,
                 materialLoader = materialLoader,
                 modelLoader = modelLoader,
-                cameraManipulator = rememberCameraManipulator(orbitRadius = 6.4f),
+                cameraNode = cameraNode,
+                cameraManipulator = null,
+                frameRatePolicy = FrameRatePolicy.Continuous(),
+                onFrame = { frameNanos ->
+                    val previous = previousFrameNanos[0]
+                    previousFrameNanos[0] = frameNanos
+                    if (previous != 0L) {
+                        val dt = ((frameNanos - previous) / 1_000_000_000f).coerceIn(0f, 0.05f)
+                        val inputX = if (monsterHp > 0 && heroHp > 0) joystickVector.x else 0f
+                        val inputZ = if (monsterHp > 0 && heroHp > 0) joystickVector.y else 0f
+
+                        // Accélération douce, vitesse de course et freinage progressif.
+                        val desiredX = inputX * 3.6f
+                        val desiredZ = inputZ * 3.6f
+                        val response = 1f - kotlin.math.exp(-14f * dt)
+                        movementVelocity[0] += (desiredX - movementVelocity[0]) * response
+                        movementVelocity[1] += (desiredZ - movementVelocity[1]) * response
+                        worldPosition[0] = (worldPosition[0] + movementVelocity[0] * dt).coerceIn(-3.2f, 3.2f)
+                        worldPosition[1] = (worldPosition[1] + movementVelocity[1] * dt).coerceIn(-2.8f, 2.8f)
+
+                        val inputLength = kotlin.math.sqrt(inputX * inputX + inputZ * inputZ)
+                        if (inputLength > 0.12f) {
+                            facingDirection[0] = inputX / inputLength
+                            facingDirection[1] = inputZ / inputLength
+                        }
+                        heroModelNode?.let { hero ->
+                            hero.position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1])
+                            if (inputLength > 0.12f) {
+                                hero.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
+                                    facingDirection[0].toDouble(), (-facingDirection[1]).toDouble()
+                                )).toFloat())
+                            }
+                        }
+
+                        // Le gardien poursuit le joueur au lieu de rester figé à son point de départ.
+                        val enemyDx = worldPosition[0] - enemyPosition[0]
+                        val enemyDz = worldPosition[1] - enemyPosition[1]
+                        val enemyDistance = kotlin.math.sqrt(enemyDx * enemyDx + enemyDz * enemyDz)
+                        if (enemyDistance > 1.65f) {
+                            val enemyStep = (1.05f * dt / enemyDistance).coerceAtMost(0.08f)
+                            enemyPosition[0] += enemyDx * enemyStep
+                            enemyPosition[1] += enemyDz * enemyStep
+                        }
+                        enemyModelNode?.let { enemy ->
+                            enemy.position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1])
+                            if (enemyDistance > 0.1f) {
+                                enemy.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
+                                    (-enemyDx).toDouble(), enemyDz.toDouble()
+                                )).toFloat())
+                            }
+                        }
+
+                        // Caméra troisième personne : suit le dos du personnage avec amortissement.
+                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 4.35f
+                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 4.35f
+                        val cameraEase = 1f - kotlin.math.exp(-7.5f * dt)
+                        cameraPosition[0] += (cameraTargetX - cameraPosition[0]) * cameraEase
+                        cameraPosition[1] += (2.65f - cameraPosition[1]) * cameraEase
+                        cameraPosition[2] += (cameraTargetZ - cameraPosition[2]) * cameraEase
+                        cameraNode.lookAt(
+                            eye = Position(cameraPosition[0], cameraPosition[1], cameraPosition[2]),
+                            center = Position(worldPosition[0], 1.05f, worldPosition[1]),
+                            up = Direction(0f, 1f, 0f)
+                        )
+                    }
+                },
                 mainLightNode = rememberMainLightNode(engine) { intensity = 34_000f }
             ) {
                 PlaneNode(size = Size(x = 12f, z = 12f), materialInstance = floorMaterial, position = Position(y = -0.22f))
@@ -707,14 +775,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 heroModel?.let { model ->
                     ModelNode(
                         modelInstance = model, scaleToUnits = 1.72f,
-                        position = Position(x = playerX, y = 0f, z = playerZ),
+                        position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1]),
                         autoAnimate = false, apply = { heroModelNode = this }
                     )
                 }
                 enemyModel?.let { model ->
                     ModelNode(
                         modelInstance = model, scaleToUnits = if (isBoss) 2.15f else 1.92f,
-                        position = Position(x = 0.95f, y = 0f, z = -0.55f),
+                        position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1]),
                         autoAnimate = false, apply = { enemyModelNode = this }
                     )
                 }
@@ -769,7 +837,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.size(54.dp).background(Color(0x99C6A77A), CircleShape))
+                Box(
+                    Modifier.offset(x = (joystickVector.x * 32f).dp, y = (joystickVector.y * 32f).dp)
+                        .size(54.dp).background(Color(0x99C6A77A), CircleShape)
+                )
                 Text("MOVE", color = Color(0xFFE8DDC9), fontSize = 9.sp, fontWeight = FontWeight.Black)
             }
 
@@ -806,8 +877,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         FilledTonalButton(onClick = {
                             heroHp = 100
                             monsterHp = 100
-                            playerX = -0.95f
-                            playerZ = 0.35f
+                            worldPosition[0] = -0.95f
+                            worldPosition[1] = 0.35f
+                            enemyPosition[0] = 0.95f
+                            enemyPosition[1] = -0.55f
+                            movementVelocity[0] = 0f
+                            movementVelocity[1] = 0f
                             combatBonus = 0
                             combatLog = "Tu te relèves. Le combat reprend."
                         }) { Text("SE RELEVER") }
