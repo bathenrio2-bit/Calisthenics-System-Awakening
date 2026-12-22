@@ -1250,6 +1250,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     ),
                     size = size
                 )
+                // Vignette rouge brève lorsque le chevalier subit un coup.
+                if (heroDamageFlash[0] > 0f) {
+                    drawRect(
+                        color = Color(0xFF9E2525).copy(alpha = heroDamageFlash[0] * 0.24f),
+                        size = size
+                    )
+                }
                 // Braises lentes, réparties de façon déterministe pour éviter tout scintillement aléatoire.
                 for (i in 0 until 26) {
                     val seed = i.toFloat()
