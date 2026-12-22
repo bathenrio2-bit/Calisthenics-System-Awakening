@@ -808,6 +808,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val soulEmberMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF9A4935), metallic = 0.42f, roughness = 0.36f)
             }
+            val paleAshMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF59616B), metallic = 0.48f, roughness = 0.58f)
+            }
+            val moltenCoreMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFFC65B32), metallic = 0.28f, roughness = 0.3f)
+            }
             SceneView(
                 modifier = Modifier.fillMaxSize(),
                 engine = engine,
@@ -875,11 +881,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         }
 
                         // Caméra troisième personne : suit le dos du personnage avec amortissement.
-                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 4.0f
-                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 4.0f
-                        val cameraEase = 1f - kotlin.math.exp(-9.5f * dt)
+                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 3.65f
+                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 3.65f
+                        val cameraEase = 1f - kotlin.math.exp(-10.5f * dt)
                         cameraPosition[0] += (cameraTargetX - cameraPosition[0]) * cameraEase
-                        cameraPosition[1] += (2.65f - cameraPosition[1]) * cameraEase
+                        cameraPosition[1] += (2.9f - cameraPosition[1]) * cameraEase
                         cameraPosition[2] += (cameraTargetZ - cameraPosition[2]) * cameraEase
                         cameraNode.lookAt(
                             eye = Position(cameraPosition[0], cameraPosition[1], cameraPosition[2]),
@@ -888,7 +894,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         )
                     }
                 },
-                mainLightNode = rememberMainLightNode(engine) { intensity = 25_000f }
+                mainLightNode = rememberMainLightNode(engine) { intensity = 18_500f }
             ) {
                 // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
                 PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = ashMaterial, position = Position(y = -0.28f))
@@ -971,20 +977,26 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 }
 
                 // Autels de braises et pierres runiques aux abords de l'arène.
-                listOf(-2.8f, 0f, 2.8f).forEach { x ->
-                    CylinderNode(radius = 0.13f, height = 1.15f, materialInstance = ashMaterial, position = Position(x = x, y = 0.57f, z = -3.15f))
-                    CylinderNode(radius = 0.2f, height = 0.12f, materialInstance = emberMaterial, position = Position(x = x, y = 1.18f, z = -3.15f))
+                listOf(-2.8f, 0f, 2.8f).forEachIndexed { index, x ->
+                    // Autels reconstruits en plusieurs pièces : socle, fût cerclé, coupe et cœur incandescent.
+                    CylinderNode(radius = 0.34f, height = 0.16f, materialInstance = obsidianMaterial, position = Position(x = x, y = 0.08f, z = -3.15f))
+                    CylinderNode(radius = 0.24f, height = 0.12f, materialInstance = coldIronMaterial, position = Position(x = x, y = 0.19f, z = -3.15f))
+                    CylinderNode(radius = 0.15f, height = 0.92f, materialInstance = ashMaterial, position = Position(x = x, y = 0.68f, z = -3.15f))
+                    CylinderNode(radius = 0.19f, height = 0.075f, materialInstance = paleAshMaterial, position = Position(x = x, y = 0.42f, z = -3.15f))
+                    CylinderNode(radius = 0.27f, height = 0.13f, materialInstance = coldIronMaterial, position = Position(x = x, y = 1.13f, z = -3.15f))
+                    CylinderNode(radius = 0.17f, height = 0.16f, materialInstance = moltenCoreMaterial, position = Position(x = x, y = 1.27f, z = -3.15f))
+                    CylinderNode(radius = 0.09f, height = 0.28f + (index % 2) * 0.08f, materialInstance = soulEmberMaterial, position = Position(x = x, y = 1.43f, z = -3.15f))
                 }
                 heroModel?.let { model ->
                     ModelNode(
-                        modelInstance = model, scaleToUnits = 1.72f,
+                        modelInstance = model, scaleToUnits = 1.82f,
                         position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1]),
                         autoAnimate = false, apply = { heroModelNode = this }
                     )
                 }
                 enemyModel?.let { model ->
                     ModelNode(
-                        modelInstance = model, scaleToUnits = if (isBoss) 2.15f else 1.92f,
+                        modelInstance = model, scaleToUnits = if (isBoss) 2.42f else 2.12f,
                         position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1]),
                         autoAnimate = false, apply = { enemyModelNode = this }
                     )
@@ -1014,7 +1026,26 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         0f to Color(0x160D1722),
                         0.42f to Color.Transparent,
                         0.78f to Color(0x100F1820),
-                        1f to Color(0x2605090D)
+                        1f to Color(0x4205090D)
+                    ),
+                    size = size
+                )
+                // Éclairage cinématique froid sur les bords, réchauffé près des braises.
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        0f to Color(0x263D536B),
+                        0.18f to Color(0x12313E52),
+                        0.5f to Color.Transparent,
+                        0.82f to Color(0x10A34C32),
+                        1f to Color(0x2C8B3F2B)
+                    ),
+                    size = size
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.Transparent, Color(0x4402060B)),
+                        center = Offset(size.width * 0.5f, size.height * 0.48f),
+                        radius = size.maxDimension * 0.78f
                     ),
                     size = size
                 )
