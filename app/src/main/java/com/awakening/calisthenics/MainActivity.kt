@@ -710,16 +710,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             }
         }
     }
-    // Le chevalier riggé utilise ses clips natifs Idle / Walk / Run.
-    // Les actions de combat restent pilotées par le gameplay jusqu'à l'ajout
-    // d'un pack d'animations d'attaque compatible avec ce squelette.
+    // En combat, le chevalier garde naturellement son épée en position prête.
+    // Les déplacements repassent sur les clips natifs Walk et Run.
     val joystickMagnitude = kotlin.math.sqrt(
         joystickVector.x * joystickVector.x + joystickVector.y * joystickVector.y
     )
     val heroLocomotion = when {
         joystickMagnitude > 0.72f -> "Run"
         joystickMagnitude > 0.12f -> "Walk"
-        else -> "Idle"
+        else -> "Sword Idle"
     }
     var enemyLocomotion by remember(day) { mutableStateOf("Idle") }
 
