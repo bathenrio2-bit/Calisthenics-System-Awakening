@@ -758,17 +758,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             if (chosenAction != "Exploration") chosenAction = "Exploration"
         }
     }
-    // Une seule machine d’état pilote les clips du démon.
-    // Le déplacement ne peut plus interrompre le rugissement ou la frappe.
-    LaunchedEffect(enemyAttackActive, enemyAttackImpact, enemyLocomotion, monsterHp, enemyModelNode) {
+    // L’état de clip est dérivé avant l’effet : une variation du joystick
+    // ou de la poursuite ne redémarre jamais une attaque déjà en cours.
+    val enemyAnimationState = when {
+        monsterHp <= 0 -> "Die"
+        enemyAttackActive && enemyAttackImpact > 0 -> "Attack"
+        enemyAttackActive -> "Roar"
+        else -> enemyLocomotion
+    }
+    LaunchedEffect(enemyAnimationState, enemyModelNode) {
         enemyModelNode?.let { node ->
             node.playingAnimations.clear()
-            when {
-                monsterHp <= 0 -> node.playAnimation("Die", loop = false)
-                enemyAttackActive && enemyAttackImpact > 0 -> node.playAnimation("Attack", loop = false)
-                enemyAttackActive -> node.playAnimation("Roar", loop = false)
-                else -> node.playAnimation(enemyLocomotion, loop = true)
-            }
+            node.playAnimation(
+                enemyAnimationState,
+                loop = enemyAnimationState == "Idle" ||
+                    enemyAnimationState == "Walk" ||
+                    enemyAnimationState == "Run"
+            )
         }
     }
 
