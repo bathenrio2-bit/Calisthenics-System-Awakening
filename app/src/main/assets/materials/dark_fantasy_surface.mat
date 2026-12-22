@@ -12,14 +12,14 @@ material {
 
 fragment {
     void material(inout MaterialInputs material) {
-        prepareMaterial(material);
         float2 uv = getUV0();
-        float4 albedo = texture(materialParams.albedoMap, uv);
-        float3 tangentNormal = texture(materialParams.normalMap, uv).xyz * 2.0 - 1.0;
-        float roughness = texture(materialParams.roughnessMap, uv).r;
+        float3 tangentNormal = texture(materialParams_normalMap, uv).xyz * 2.0 - 1.0;
+        material.normal = normalize(tangentNormal);
+        prepareMaterial(material);
+        float4 albedo = texture(materialParams_albedoMap, uv);
+        float roughness = texture(materialParams_roughnessMap, uv).r;
 
         material.baseColor = albedo;
-        material.normal = normalize(tangentNormal);
         material.roughness = clamp(roughness, 0.72, 1.0);
         material.metallic = materialParams.metallicFactor;
     }
