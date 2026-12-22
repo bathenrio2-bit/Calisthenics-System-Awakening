@@ -16,32 +16,32 @@ def tile_noise(size, scale):
 
 def basalt():
     n1, n2, n3 = tile_noise(SIZE, 32), tile_noise(SIZE, 128), tile_noise(SIZE, 512)
-    yy, xx = np.mgrid[0:SIZE, 0:SIZE]
-    # Seamless Voronoi-like fracture network from wrapped cellular distances.
-    points = rng.integers(0, SIZE, size=(95, 2))
-    nearest = np.full((SIZE, SIZE), 1e9, dtype=np.float32)
+    # Build the cellular fracture mask at 512px, then upscale it; the final maps stay 2K.
+    small = 512
+    yy, xx = np.mgrid[0:small, 0:small]
+    points = rng.integers(0, small, size=(72, 2))
+    nearest = np.full((small, small), 1e9, dtype=np.float32)
     second = np.full_like(nearest, 1e9)
     for px, py in points:
-        dx = np.minimum(np.abs(xx - px), SIZE - np.abs(xx - px))
-        dy = np.minimum(np.abs(yy - py), SIZE - np.abs(yy - py))
+        dx = np.minimum(np.abs(xx - px), small - np.abs(xx - px))
+        dy = np.minimum(np.abs(yy - py), small - np.abs(yy - py))
         d = dx * dx + dy * dy
         mask = d < nearest
         second = np.where(mask, nearest, np.minimum(second, d))
         nearest = np.minimum(nearest, d)
     edge = np.sqrt(second) - np.sqrt(nearest)
-    cracks = np.clip((edge - 2.2) / 5.0, 0, 1)
+    crack_small = np.clip((edge - 1.8) / 3.2, 0, 1)
+    cracks = np.asarray(Image.fromarray((crack_small * 255).astype("uint8")).resize(
+        (SIZE, SIZE), Image.Resampling.BICUBIC), dtype=np.float32) / 255.0
     micro = (n1 - .5) * 13 + (n2 - .5) * 19 + (n3 - .5) * 25
     base = 54 + micro - cracks * 29
     warm = np.clip((n2 - .48) * 22, -8, 12)
     rgb = np.stack([base + warm * .52, base + warm * .30, base + warm * .12], axis=-1)
-    rgb = np.clip(rgb, 13, 118).astype(np.uint8)
-    Image.fromarray(rgb, "RGB").save(OUT / "arena_basalt_albedo.png", optimize=True)
+    Image.fromarray(np.clip(rgb, 13, 118).astype(np.uint8), "RGB").save(OUT / "arena_basalt_albedo.png", optimize=True)
 
-    # Roughness: mostly matte, with subtle polished wear on raised mineral grain.
     rough = np.clip(226 + (n2 - .5) * 24 - (n3 - .5) * 12, 185, 250).astype(np.uint8)
     Image.fromarray(rough, "L").save(OUT / "arena_basalt_roughness.png", optimize=True)
 
-    # Tangent-space normal map derived from the seamless height field.
     height = (n1 * .45 + n2 * .35 + n3 * .20) * 255 - cracks * 42
     gy, gx = np.gradient(height)
     nx, ny, nz = -gx * .12, -gy * .12, np.ones_like(gx) * 8
