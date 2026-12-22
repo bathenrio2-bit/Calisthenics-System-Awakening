@@ -29,7 +29,7 @@ jobs:
           mkdir -p app/src/main/assets/models
           curl --fail --location --retry 3 --retry-delay 2 \
             --user-agent "Mozilla/5.0" \
-            "https://vinish-models.pages.dev/knights/black-knight.glb" \
+            "https://characters.vinish.dev/premium-faceless-characters/armoured-knight.glb" \
             --output app/src/main/assets/models/awakening_hero.glb
           test "$(stat -c%s app/src/main/assets/models/awakening_hero.glb)" -gt 1000000
           curl --fail --location --retry 3 --retry-delay 2 \
