@@ -666,10 +666,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 node.playingAnimations.clear()
                 node.playAnimation(clip, loop = chosenAction == "Esquive")
             }
-            if (chosenAction != "Esquive") {
-                delay(if (chosenAction == "Attaque") 1350 else 1500)
-                if (chosenAction != "Exploration") chosenAction = "Exploration"
-            }
+            delay(
+                when (chosenAction) {
+                    "Attaque" -> 1350
+                    "Parade", "Pouvoir" -> 1500
+                    "Esquive" -> 520
+                    else -> 700
+                }
+            )
+            if (chosenAction != "Exploration") chosenAction = "Exploration"
         }
     }
     // The demon has native Idle / Walk / Run / Attack / Roar / Die clips.
