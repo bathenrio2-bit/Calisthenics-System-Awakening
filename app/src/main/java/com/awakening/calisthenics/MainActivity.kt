@@ -594,6 +594,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
+    var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
+    var combatEffectSerial by remember(day) { mutableIntStateOf(0) }
+    var combatEffectProgress by remember(day) { mutableFloatStateOf(0f) }
     var joystickVector by remember { mutableStateOf(Offset.Zero) }
     // Positions et vitesses conservées hors de l'état Compose : le déplacement est intégré
     // directement dans la boucle de rendu pour éviter les recompositions à chaque frame.
@@ -734,6 +737,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             }
         }
         chosenAction = action
+        combatEffectKind = action
+        combatEffectSerial += 1
         if (monsterHp <= 0) combatLog = "$monsterName s'effondre. Le butin est à toi."
     }
 
@@ -901,6 +906,99 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1]),
                         autoAnimate = false, apply = { enemyModelNode = this }
                     )
+                }
+            }
+
+            // Brume, cendres et braises en surimpression : aucun coût de géométrie 3D supplémentaire.
+            val atmosphereTransition = rememberInfiniteTransition(label = "arena_atmosphere")
+            val atmospherePhase by atmosphereTransition.animateFloat(
+                initialValue = 0f, targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart),
+                label = "atmosphere_phase"
+            )
+            LaunchedEffect(combatEffectSerial) {
+                if (combatEffectSerial > 0) {
+                    for (frame in 0..20) {
+                        combatEffectProgress = frame / 20f
+                        delay(18)
+                    }
+                    combatEffectProgress = 0f
+                }
+            }
+            Canvas(Modifier.fillMaxSize()) {
+                // Voiles de brume froide au ras de l'écran.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to Color(0x160D1722),
+                        0.42f to Color.Transparent,
+                        0.78f to Color(0x100F1820),
+                        1f to Color(0x2605090D)
+                    ),
+                    size = size
+                )
+                // Braises lentes, réparties de façon déterministe pour éviter tout scintillement aléatoire.
+                for (i in 0 until 26) {
+                    val seed = i.toFloat()
+                    val drift = (atmospherePhase + seed * 0.137f) % 1f
+                    val x = size.width * ((seed * 0.371f + 0.08f) % 0.92f)
+                    val y = size.height * (1f - drift)
+                    val sway = kotlin.math.sin((atmospherePhase * 6.283f) + seed) * 9f
+                    val radius = 1.2f + (i % 3) * 0.55f
+                    drawCircle(
+                        color = if (i % 4 == 0) Color(0x99E6A16A) else Color(0x668D5142),
+                        radius = radius,
+                        center = Offset(x + sway, y),
+                        alpha = 0.35f + 0.45f * kotlin.math.abs(kotlin.math.sin(atmospherePhase * 6.283f + seed))
+                    )
+                }
+                // Onde d'impact / sceau runique déclenché à chaque action de combat.
+                if (combatEffectProgress > 0f) {
+                    val p = combatEffectProgress
+                    val center = Offset(size.width * 0.5f, size.height * 0.52f)
+                    val isPower = combatEffectKind == "Pouvoir"
+                    val isDodge = combatEffectKind == "Esquive"
+                    val glow = if (isPower) Color(0xFFB18AFF) else if (isDodge) Color(0xFFB9C9D0) else Color(0xFFFFB36B)
+                    val radius = (34f + p * 210f)
+                    drawCircle(
+                        color = glow.copy(alpha = (1f - p) * 0.62f),
+                        radius = radius,
+                        center = center,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (isPower) 4f else 2.5f)
+                    )
+                    if (isPower) {
+                        drawCircle(
+                            color = Color(0x66A88AFF),
+                            radius = 22f + p * 115f,
+                            center = center,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f)
+                        )
+                        // Marques radiales du sceau.
+                        for (i in 0 until 8) {
+                            val angle = i * (Math.PI / 4.0)
+                            val inner = 28f + p * 45f
+                            val outer = 48f + p * 155f
+                            drawLine(
+                                color = glow.copy(alpha = (1f - p) * 0.8f),
+                                start = Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner),
+                                end = Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
+                                strokeWidth = 2f
+                            )
+                        }
+                    } else {
+                        // Éclats courts qui s'éloignent du point d'impact.
+                        for (i in 0 until 14) {
+                            val angle = i * (Math.PI / 7.0) + p * 0.8
+                            val inner = 18f + p * 35f
+                            val outer = inner + (1f - p) * (24f + (i % 4) * 8f)
+                            drawLine(
+                                color = glow.copy(alpha = (1f - p) * 0.95f),
+                                start = Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner),
+                                end = Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
+                                strokeWidth = if (i % 3 == 0) 3f else 1.7f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                    }
                 }
             }
 
