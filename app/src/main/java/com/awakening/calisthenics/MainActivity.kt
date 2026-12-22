@@ -643,6 +643,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val enemyPosition = remember(day) { floatArrayOf(0.95f, -0.55f) }
     // Impulsion physique appliquée au gardien après chaque impact du joueur.
     val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
+    // Court temps de déséquilibre après un impact : le gardien marque le coup avant de repartir.
+    val enemyStagger = remember(day) { floatArrayOf(0f) }
     val movementVelocity = remember(day) { floatArrayOf(0f, 0f) }
     val cameraPosition = remember(day) { floatArrayOf(-0.95f, 2.85f, 4.85f) }
     // Impulsion de caméra brève pour donner du poids aux impacts sans perturber le suivi.
@@ -776,6 +778,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 } else {
                     enemyKnockback[0] = dx / distance * 3.2f
                     enemyKnockback[1] = dz / distance * 3.2f
+                    enemyStagger[0] = 0.24f
                     cameraShake[0] = 0.12f
                     cameraShake[1] = 1f
                     monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
@@ -792,6 +795,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     enemyAttackParried = true
                     enemyKnockback[0] = dx / distance * 2.8f
                     enemyKnockback[1] = dz / distance * 2.8f
+                    enemyStagger[0] = 0.38f
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
                     val guardHeal = if (playerXp >= 500) 12 else 8
@@ -820,6 +824,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val powerForce = if (avatarAwakened) 6.5f else 5.0f
                 enemyKnockback[0] = dx / distance * powerForce
                 enemyKnockback[1] = dz / distance * powerForce
+                enemyStagger[0] = 0.48f
                 cameraShake[0] = 0.24f
                 cameraShake[1] = 1f
                 val powerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
@@ -999,8 +1004,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         val enemyDx = worldPosition[0] - enemyPosition[0]
                         val enemyDz = worldPosition[1] - enemyPosition[1]
                         val enemyDistance = kotlin.math.sqrt(enemyDx * enemyDx + enemyDz * enemyDz)
+                        enemyStagger[0] = (enemyStagger[0] - dt).coerceAtLeast(0f)
                         val knockbackMagnitude = kotlin.math.sqrt(enemyKnockback[0] * enemyKnockback[0] + enemyKnockback[1] * enemyKnockback[1])
-                        if (enemyDistance > 1.65f && knockbackMagnitude < 0.35f) {
+                        if (enemyDistance > 1.65f && knockbackMagnitude < 0.35f && enemyStagger[0] <= 0f) {
                             val enemyStep = (1.35f * dt / enemyDistance).coerceAtMost(0.08f)
                             enemyPosition[0] += enemyDx * enemyStep
                             enemyPosition[1] += enemyDz * enemyStep
