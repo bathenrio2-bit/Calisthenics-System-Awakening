@@ -629,17 +629,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             }
         }
     }
-    LaunchedEffect(chosenAction, heroModelNode, enemyModelNode) {
+    // Le chevalier riggé utilise ses clips natifs Idle / Walk / Run.
+    // Les actions de combat restent pilotées par le gameplay jusqu'à l'ajout
+    // d'un pack d'animations d'attaque compatible avec ce squelette.
+    LaunchedEffect(chosenAction, heroModelNode, joystickVector) {
         heroModelNode?.let { node ->
             node.playingAnimations.clear()
-            val clip = when (chosenAction) {
-                "Attaque" -> "Hero Attack"
-                "Parade" -> "Hero Parry"
-                "Pouvoir" -> "Hero Power"
-                "Esquive" -> "Hero Dodge"
-                else -> "Hero Idle"
+            val moving = kotlin.math.sqrt(
+                joystickVector.x * joystickVector.x + joystickVector.y * joystickVector.y
+            ) > 0.12f
+            val clip = when {
+                chosenAction == "Esquive" -> "Run"
+                moving -> "Run"
+                else -> "Idle"
             }
-            node.playAnimation(clip, loop = clip == "Hero Idle")
+            node.playAnimation(clip, loop = true)
         }
     }
 
