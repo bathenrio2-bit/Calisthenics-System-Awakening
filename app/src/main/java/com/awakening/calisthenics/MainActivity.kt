@@ -650,11 +650,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         CubeNode(size = Size(x = 0.12f, y = 2.0f, z = 0.12f), materialInstance = trimMaterial, position = Position(y = 1.1f, z = -1.18f))
 
                         // Modèles GLB animés : mesh détaillé, matériaux PBR et clips intégrés.
+                        // Les clips GLB assurent l'animation d'attente ; les transformations
+                        // de racine ajoutent les réactions de combat pilotées par les actions.
                         heroModel?.let { model ->
                             ModelNode(
                                 modelInstance = model,
                                 scaleToUnits = 1.72f,
-                                position = Position(x = -0.95f, y = 0f, z = 0.05f),
+                                position = Position(
+                                    x = -0.95f + playerLunge / 100f,
+                                    y = 0f,
+                                    z = 0.05f
+                                ),
+                                rotation = Rotation(
+                                    x = 0f,
+                                    y = if (chosenAction == "Attaque") -8f else 0f,
+                                    z = if (round % 2 == 1) -4f else 0f
+                                ),
                                 autoAnimate = true
                             )
                         }
@@ -662,7 +673,16 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             ModelNode(
                                 modelInstance = model,
                                 scaleToUnits = 1.92f,
-                                position = Position(x = 1.05f, y = 0f, z = -0.05f),
+                                position = Position(
+                                    x = 1.05f + enemyShift / 100f,
+                                    y = 0f,
+                                    z = -0.05f + monsterRecoil / 100f
+                                ),
+                                rotation = Rotation(
+                                    x = if (round % 2 == 1) 0f else 2f,
+                                    y = if (chosenAction == "Pouvoir") 9f else 0f,
+                                    z = if (round % 2 == 1) 5f else 0f
+                                ),
                                 autoAnimate = true
                             )
                         }
