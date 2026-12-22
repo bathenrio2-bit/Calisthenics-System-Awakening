@@ -758,23 +758,16 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             if (chosenAction != "Exploration") chosenAction = "Exploration"
         }
     }
-    // Le rugissement annonce le coup pendant la fenêtre d’esquive/parade.
-    // Le clip Attack prend le relais au moment précis de l’impact.
-    LaunchedEffect(enemyAttackActive, enemyLocomotion, monsterHp, enemyModelNode) {
+    // Une seule machine d’état pilote les clips du démon.
+    // Le déplacement ne peut plus interrompre le rugissement ou la frappe.
+    LaunchedEffect(enemyAttackActive, enemyAttackImpact, enemyLocomotion, monsterHp, enemyModelNode) {
         enemyModelNode?.let { node ->
             node.playingAnimations.clear()
             when {
                 monsterHp <= 0 -> node.playAnimation("Die", loop = false)
+                enemyAttackActive && enemyAttackImpact > 0 -> node.playAnimation("Attack", loop = false)
                 enemyAttackActive -> node.playAnimation("Roar", loop = false)
                 else -> node.playAnimation(enemyLocomotion, loop = true)
-            }
-        }
-    }
-    LaunchedEffect(enemyAttackImpact, enemyModelNode) {
-        if (enemyAttackImpact > 0 && enemyAttackActive && monsterHp > 0) {
-            enemyModelNode?.let { node ->
-                node.playingAnimations.clear()
-                node.playAnimation("Attack", loop = false)
             }
         }
     }
