@@ -632,25 +632,62 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     // Le chevalier riggé utilise ses clips natifs Idle / Walk / Run.
     // Les actions de combat restent pilotées par le gameplay jusqu'à l'ajout
     // d'un pack d'animations d'attaque compatible avec ce squelette.
-    LaunchedEffect(chosenAction, heroModelNode, joystickVector) {
-        heroModelNode?.let { node ->
-            node.playingAnimations.clear()
-            val moving = kotlin.math.sqrt(
-                joystickVector.x * joystickVector.x + joystickVector.y * joystickVector.y
-            ) > 0.12f
-            val clip = when {
-                chosenAction == "Esquive" -> "Run"
-                moving -> "Run"
-                else -> "Idle"
+    val joystickMagnitude = kotlin.math.sqrt(
+        joystickVector.x * joystickVector.x + joystickVector.y * joystickVector.y
+    )
+    val heroLocomotion = when {
+        joystickMagnitude > 0.72f -> "Run"
+        joystickMagnitude > 0.12f -> "Walk"
+        else -> "Idle"
+    }
+    var enemyLocomotion by remember(day) { mutableStateOf("Idle") }
+
+    // Locomotion is only restarted when the movement state changes, not on every
+    // joystick sample. This avoids repeatedly resetting the walk/run animation.
+    LaunchedEffect(heroLocomotion, heroModelNode, chosenAction) {
+        if (chosenAction == "Exploration") {
+            heroModelNode?.let { node ->
+                node.playingAnimations.clear()
+                node.playAnimation(heroLocomotion, loop = true)
             }
-            node.playAnimation(clip, loop = true)
         }
     }
-
-    LaunchedEffect(day, enemyModelNode) {
+    // The upgraded knight contains native sword slash and sword block clips.
+    LaunchedEffect(chosenAction, heroModelNode) {
+        if (chosenAction != "Exploration") {
+            val clip = when (chosenAction) {
+                "Attaque" -> "Sword Slash"
+                "Parade" -> "Sword Block"
+                "Pouvoir" -> "Sword Slash"
+                "Esquive" -> "Run"
+                else -> "Idle"
+            }
+            heroModelNode?.let { node ->
+                node.playingAnimations.clear()
+                node.playAnimation(clip, loop = chosenAction == "Esquive")
+            }
+            if (chosenAction != "Esquive") {
+                delay(if (chosenAction == "Attaque") 1350 else 1500)
+                if (chosenAction != "Exploration") chosenAction = "Exploration"
+            }
+        }
+    }
+    // The demon has native Idle / Walk / Run / Attack / Roar / Die clips.
+    LaunchedEffect(enemyLocomotion, enemyAttack, monsterHp, enemyModelNode) {
         enemyModelNode?.let { node ->
             node.playingAnimations.clear()
-            node.playAnimation("Idle", loop = true)
+            when {
+                monsterHp <= 0 -> node.playAnimation("Die", loop = false)
+                enemyAttack > 0 -> {
+                    node.playAnimation("Attack", loop = false)
+                    delay(900)
+                    if (monsterHp > 0) {
+                        node.playingAnimations.clear()
+                        node.playAnimation(enemyLocomotion, loop = true)
+                    }
+                }
+                else -> node.playAnimation(enemyLocomotion, loop = true)
+            }
         }
     }
 
@@ -759,6 +796,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             enemyPosition[0] += enemyDx * enemyStep
                             enemyPosition[1] += enemyDz * enemyStep
                         }
+                        val nextEnemyLocomotion = if (enemyDistance > 1.8f) "Run" else "Idle"
+                        if (enemyLocomotion != nextEnemyLocomotion) enemyLocomotion = nextEnemyLocomotion
                         enemyModelNode?.let { enemy ->
                             enemy.position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1])
                             if (enemyDistance > 0.1f) {
