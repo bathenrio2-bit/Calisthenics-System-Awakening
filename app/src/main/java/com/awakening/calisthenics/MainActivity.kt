@@ -609,6 +609,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val facingDirection = remember(day) { floatArrayOf(0f, -1f) }
     val previousFrameNanos = remember(day) { longArrayOf(0L) }
     var enemyAttack by rememberSaveable(day) { mutableIntStateOf(0) }
+    var enemyAttackActive by remember(day) { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
@@ -624,10 +625,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val dz = worldPosition[1] - enemyPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz)
                 if (distance < 2.15f) {
-                    heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                    // Télégraphie : le joueur dispose d'un court instant pour esquiver.
+                    enemyAttackActive = true
                     enemyAttack += 1
-                    combatLog = if (heroHp > 0) "$monsterName frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
-                    enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Attack", loop = false) }
+                    combatLog = "$monsterName prépare une frappe ! Esquive maintenant."
+                    delay(420)
+                    val impactDx = worldPosition[0] - enemyPosition[0]
+                    val impactDz = worldPosition[1] - enemyPosition[1]
+                    val impactDistance = kotlin.math.sqrt(impactDx * impactDx + impactDz * impactDz)
+                    if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
+                        heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                        combatLog = if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
+                    } else if (monsterHp > 0 && heroHp > 0) {
+                        combatLog = "Tu as évité la frappe de $monsterName."
+                    }
+                    delay(480)
+                    enemyAttackActive = false
                 } else {
                     combatLog = "$monsterName te traque dans les ruines. Garde tes distances."
                 }
@@ -683,20 +696,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
         }
     }
     // The demon has native Idle / Walk / Run / Attack / Roar / Die clips.
-    LaunchedEffect(enemyLocomotion, enemyAttack, monsterHp, enemyModelNode) {
-        enemyModelNode?.let { node ->
-            node.playingAnimations.clear()
-            when {
-                monsterHp <= 0 -> node.playAnimation("Die", loop = false)
-                enemyAttack > 0 -> {
-                    node.playAnimation("Attack", loop = false)
-                    delay(900)
-                    if (monsterHp > 0) {
-                        node.playingAnimations.clear()
-                        node.playAnimation(enemyLocomotion, loop = true)
-                    }
-                }
-                else -> node.playAnimation(enemyLocomotion, loop = true)
+    // Attack is driven by its own trigger so locomotion updates cannot restart it.
+    LaunchedEffect(enemyAttack, enemyModelNode) {
+        if (enemyAttack > 0) {
+            enemyModelNode?.let { node ->
+                node.playingAnimations.clear()
+                node.playAnimation("Attack", loop = false)
+            }
+        }
+    }
+    LaunchedEffect(enemyLocomotion, enemyAttackActive, monsterHp, enemyModelNode) {
+        if (!enemyAttackActive) {
+            enemyModelNode?.let { node ->
+                node.playingAnimations.clear()
+                if (monsterHp <= 0) node.playAnimation("Die", loop = false)
+                else node.playAnimation(enemyLocomotion, loop = true)
             }
         }
     }
