@@ -16,6 +16,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,10 +41,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import io.github.sceneview.SceneView
 import io.github.sceneview.math.Position
@@ -583,264 +588,227 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
         Pair("Onde éveillée", 3000),
         Pair("Avatar ancestral", 6000)
     )
-    var round by rememberSaveable(day) { mutableIntStateOf(0) }
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
+    var heroHp by rememberSaveable(day) { mutableIntStateOf(100) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
-    var combatLog by rememberSaveable(day) { mutableStateOf("Le monstre entre dans l'arène. Choisis ta tactique.") }
-    var chosenAction by rememberSaveable(day) { mutableStateOf("En attente") }
-    val transition = rememberInfiniteTransition(label = "battle_aura")
-    val aura by transition.animateFloat(0.90f, 1.08f, infiniteRepeatable(tween(720), RepeatMode.Reverse), label = "aura")
-    val enemyShift by animateFloatAsState(targetValue = if (round % 2 == 0) 7f else -7f, animationSpec = tween(260), label = "enemy_shift")
-    val playerLunge by animateFloatAsState(targetValue = if (round % 2 == 1) 26f else 0f, animationSpec = tween(300), label = "player_lunge")
-    val monsterRecoil by animateFloatAsState(targetValue = if (round % 2 == 1) -18f else 0f, animationSpec = tween(300), label = "monster_recoil")
-    val phaseLabel = "PHASE " + (round + 1) + " / 3 • COMBAT HYBRIDE"
-    val hpLabel = monsterHp.toString() + " / 100"
-    val reward = 30 + combatBonus + if (isBoss) 25 else 0
+    var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
+    var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
+    var playerX by rememberSaveable(day) { mutableFloatStateOf(-0.95f) }
+    var playerZ by rememberSaveable(day) { mutableFloatStateOf(0.35f) }
+    var joystickVector by remember { mutableStateOf(Offset.Zero) }
+    var enemyAttack by rememberSaveable(day) { mutableIntStateOf(0) }
     val haptic = LocalHapticFeedback.current
-    val seasonalEnemyTint = listOf(Color(0xFF704052), Color(0xFF4E665A), Color(0xFF62508A), Color(0xFF80613E))[seasonIndex]
+    val reward = 30 + combatBonus + if (isBoss) 25 else 0
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
     val gearLabel = listOf("Équipement du novice", "Épaulières renforcées", "Armure runique", "Armure du chasseur", "Panoplie éveillée")[gearTier - 1]
     var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
     var enemyModelNode by remember { mutableStateOf<ModelNode?>(null) }
 
-    LaunchedEffect(chosenAction, round, heroModelNode, enemyModelNode) {
+    LaunchedEffect(joystickVector) {
+        while (joystickVector != Offset.Zero && monsterHp > 0 && heroHp > 0) {
+            playerX = (playerX + joystickVector.x * 0.00055f).coerceIn(-2.2f, 0.35f)
+            playerZ = (playerZ + joystickVector.y * 0.00055f).coerceIn(-1.0f, 1.15f)
+            delay(16)
+        }
+    }
+    LaunchedEffect(day, monsterHp) {
+        while (monsterHp > 0 && heroHp > 0) {
+            delay(if (isBoss) 1900 else 2400)
+            if (monsterHp > 0 && heroHp > 0) {
+                heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                enemyAttack += 1
+                combatLog = if (heroHp > 0) "$monsterName lance une attaque. Esquive ou pare au bon moment !" else "Tu es tombé dans l'arène. Le gardien attend ton retour."
+                enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Attack", loop = false) }
+            }
+        }
+    }
+    LaunchedEffect(chosenAction, heroModelNode, enemyModelNode) {
         heroModelNode?.let { node ->
             node.playingAnimations.clear()
-            val clip = when {
-                round >= 3 -> "Hero Victory"
-                chosenAction == "Attaque" -> "Hero Attack"
-                chosenAction == "Parade" -> "Hero Parry"
-                chosenAction == "Pouvoir" -> "Hero Power"
-                chosenAction == "Esquive" -> "Hero Dodge"
+            val clip = when (chosenAction) {
+                "Attaque" -> "Hero Attack"
+                "Parade" -> "Hero Parry"
+                "Pouvoir" -> "Hero Power"
+                "Esquive" -> "Hero Dodge"
                 else -> "Hero Idle"
             }
             node.playAnimation(clip, loop = clip == "Hero Idle")
         }
-        enemyModelNode?.let { node ->
-            node.playingAnimations.clear()
-            val clip = when {
-                round >= 3 -> "Brute Defeat"
-                round == 0 && isBoss -> "Brute Roar"
-                round == 0 -> "Brute Idle"
-                chosenAction == "Parade" -> "Brute Attack"
-                else -> "Brute Hit"
-            }
-            node.playAnimation(clip, loop = clip == "Brute Idle")
-        }
-        if (round in 0..2) {
-            delay(900)
-            heroModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Hero Idle") }
-            enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Idle") }
-        }
     }
 
-    Dialog(onDismissRequest = {}) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF0A1327))
-        ) {
+    fun strike(action: String) {
+        if (monsterHp <= 0 || heroHp <= 0) return
+        when (action) {
+            "Attaque" -> {
+                monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
+                combatBonus += 4
+                combatLog = "Ta lame frappe le gardien. Reste mobile."
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            "Parade" -> {
+                heroHp = (heroHp + 8).coerceAtMost(100)
+                monsterHp = (monsterHp - 12).coerceAtLeast(0)
+                combatBonus += 6
+                combatLog = "Tu détournes le coup et ripostes."
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
+            "Pouvoir" -> {
+                if (playerXp < 500) {
+                    combatLog = "Le pouvoir éveillé nécessite 500 XP."
+                    return
+                }
+                monsterHp = (monsterHp - if (playerXp >= 3000) 42 else 32).coerceAtLeast(0)
+                combatBonus += 8
+                combatLog = "Une onde runique déchire la brume."
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            "Esquive" -> {
+                playerX = (playerX - 0.22f).coerceAtLeast(-2.2f)
+                heroHp = (heroHp + 3).coerceAtMost(100)
+                combatBonus += 3
+                combatLog = "Tu esquives et te replaces sur le flanc."
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
+        }
+        chosenAction = action
+        if (monsterHp <= 0) combatLog = "$monsterName s'effondre. Le butin est à toi."
+    }
+
+    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(Color(0xFF08090D))) {
+            val engine = rememberEngine()
+            val materialLoader = rememberMaterialLoader(engine)
+            val modelLoader = rememberModelLoader(engine)
+            val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
+            val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
+            val floorMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF090B10), metallic = 0.12f, roughness = 0.92f)
+            }
+            val stoneMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF292B31), metallic = 0.22f, roughness = 0.86f)
+            }
+            val emberMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF713B32), metallic = 0.5f, roughness = 0.48f)
+            }
+            SceneView(
+                modifier = Modifier.fillMaxSize(),
+                engine = engine,
+                materialLoader = materialLoader,
+                modelLoader = modelLoader,
+                cameraManipulator = rememberCameraManipulator(orbitRadius = 6.4f),
+                mainLightNode = rememberMainLightNode(engine) { intensity = 34_000f }
+            ) {
+                PlaneNode(size = Size(x = 12f, z = 12f), materialInstance = floorMaterial, position = Position(y = -0.22f))
+                CylinderNode(radius = 3.2f, height = 0.18f, materialInstance = stoneMaterial, position = Position(y = -0.12f))
+                CylinderNode(radius = 2.95f, height = 0.035f, materialInstance = emberMaterial, position = Position(y = -0.015f))
+                CylinderNode(radius = 2.72f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.012f))
+                listOf(-3.0f, -1.5f, 1.5f, 3.0f).forEach { x ->
+                    CylinderNode(radius = 0.19f, height = 3.5f, materialInstance = stoneMaterial, position = Position(x = x, y = 1.55f, z = -2.6f))
+                }
+                heroModel?.let { model ->
+                    ModelNode(
+                        modelInstance = model, scaleToUnits = 1.72f,
+                        position = Position(x = playerX, y = 0f, z = playerZ),
+                        autoAnimate = false, apply = { heroModelNode = this }
+                    )
+                }
+                enemyModel?.let { model ->
+                    ModelNode(
+                        modelInstance = model, scaleToUnits = if (isBoss) 2.15f else 1.92f,
+                        position = Position(x = 0.95f, y = 0f, z = -0.55f),
+                        autoAnimate = false, apply = { enemyModelNode = this }
+                    )
+                }
+            }
+
+            // HUD directement superposé à l'arène.
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 680.dp).verticalScroll(rememberScrollState()).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color(0xDD08090D), Color.Transparent)))
+                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Text("AWAKENING  •  TERRES OUBLIÉES", color = Color(0xFFC6A77A), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                        Text("SAISON ${seasonIndex + 1}  /  JOUR ${dayInSeason + 1}", color = Color(0xFFB7B0A5), fontSize = 9.sp)
+                    }
+                    Text(if (isBoss) "BOSS • RANG $rankLabel" else "RANG $rankLabel", color = Color(0xFFD59B82), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(monsterName.uppercase(), color = Color(0xFFE5DED2), fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text(monsterCulture, color = Color(0xFFB7B0A5), fontSize = 10.sp)
+                Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("TOI  •  NIVEAU ${playerXp / 500 + 1}", color = Color(0xFFC6A77A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("$heroHp / 100", color = Color(0xFFE0D6C7), fontSize = 9.sp)
+                }
+                LinearProgressIndicator(progress = { heroHp / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF718B70), trackColor = Color(0xFF303A32))
+            }
+
+            if (combatLog.isNotBlank()) {
+                Text(combatLog, modifier = Modifier.align(Alignment.Center).padding(horizontal = 70.dp)
+                    .background(Color(0x990A0B0E), RoundedCornerShape(10.dp)).padding(9.dp),
+                    color = Color(0xFFE5DED2), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+
+            // Joystick analogique tactile : le déplacement pilote la position du héros dans l'arène.
+            Box(
+                Modifier.align(Alignment.BottomStart).padding(start = 22.dp, bottom = 28.dp)
+                    .size(124.dp).background(Color(0x663B3A39), CircleShape)
+                    .pointerInput(day) {
+                        detectDragGestures(
+                            onDragEnd = { joystickVector = Offset.Zero },
+                            onDragCancel = { joystickVector = Offset.Zero },
+                            onDrag = { change, dragAmount ->
+                                change.consume()
+                                val next = joystickVector + Offset(dragAmount.x / 44f, dragAmount.y / 44f)
+                                val length = kotlin.math.sqrt(next.x * next.x + next.y * next.y).coerceAtLeast(1f)
+                                joystickVector = Offset(next.x / length, next.y / length)
+                            }
+                        )
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(Modifier.size(54.dp).background(Color(0x99C6A77A), CircleShape))
+                Text("MOVE", color = Color(0xFFE8DDC9), fontSize = 9.sp, fontWeight = FontWeight.Black)
+            }
+
+            Column(
+                Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                Text("AWAKENING • BESTIAIRE SAISONNIER", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text("SAISON ${seasonIndex + 1} • JOUR ${dayInSeason + 1} / 30", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
-                    val engine = rememberEngine()
-                    val materialLoader = rememberMaterialLoader(engine)
-                    val modelLoader = rememberModelLoader(engine)
-                    val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
-                    val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
-                    val gearMaterial = remember(materialLoader, gearTier) {
-                        val color = when (gearTier) {
-                            1 -> Color(0xFF75533C)
-                            2 -> Color(0xFF8A9AB5)
-                            3 -> Color(0xFF42BDEB)
-                            4 -> Color(0xFF9B7BFF)
-                            else -> Color(0xFFFFD166)
-                        }
-                        materialLoader.createColorInstance(color, metallic = 0.82f, roughness = 0.24f)
-                    }
-                    val floorMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFF101827), metallic = 0.18f, roughness = 0.82f)
-                    }
-                    val stoneMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFF35415B), metallic = 0.28f, roughness = 0.72f)
-                    }
-                    val trimMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFF8A78C8), metallic = 0.62f, roughness = 0.34f)
-                    }
-                    SceneView(
-                        modifier = Modifier.fillMaxSize(),
-                        engine = engine,
-                        materialLoader = materialLoader,
-                        modelLoader = modelLoader,
-                        cameraManipulator = rememberCameraManipulator(orbitRadius = 6.4f),
-                        mainLightNode = rememberMainLightNode(engine) { intensity = 42_000f }
-                    ) {
-                        // Sol et estrade circulaire de l'arène.
-                        PlaneNode(size = Size(x = 9f, z = 9f), materialInstance = floorMaterial, position = Position(y = -0.22f))
-                        CylinderNode(radius = 2.35f, height = 0.18f, materialInstance = stoneMaterial, position = Position(y = -0.12f))
-                        CylinderNode(radius = 2.18f * aura, height = 0.035f, materialInstance = trimMaterial, position = Position(y = -0.015f))
-                        CylinderNode(radius = 1.98f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.012f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0) { Text("✦", fontSize = 18.sp) }
+                    FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0) { Text("GARDER", fontSize = 9.sp) }
+                    FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0) { Text("ESQUIVE", fontSize = 9.sp) }
+                }
+                FilledTonalButton(
+                    onClick = { strike("Attaque") },
+                    enabled = monsterHp > 0 && heroHp > 0,
+                    modifier = Modifier.size(width = 164.dp, height = 58.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF63352F), contentColor = Color(0xFFFFE8D8))
+                ) { Text("ATTAQUER", fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
+            }
 
-                        // Colonnes et arche monumentale en arrière-plan.
-                        listOf(-2.55f, 2.55f).forEach { x ->
-                            CylinderNode(radius = 0.16f, height = 2.35f, materialInstance = stoneMaterial, position = Position(x = x, y = 1.0f, z = -1.35f))
-                            CylinderNode(radius = 0.23f, height = 0.14f, materialInstance = trimMaterial, position = Position(x = x, y = 2.18f, z = -1.35f))
-                            CubeNode(size = Size(x = 0.72f, y = 0.18f, z = 0.28f), materialInstance = trimMaterial, position = Position(x = x, y = 2.28f, z = -1.35f))
-                        }
-                        CubeNode(size = Size(x = 5.25f, y = 0.22f, z = 0.3f), materialInstance = stoneMaterial, position = Position(y = 2.32f, z = -1.35f))
-                        CubeNode(size = Size(x = 0.12f, y = 2.0f, z = 0.12f), materialInstance = trimMaterial, position = Position(y = 1.1f, z = -1.18f))
-
-                        // Modèles GLB avec skinning squelettique : os, poids, matériaux PBR et animation glTF.
-                        heroModel?.let { model ->
-                            ModelNode(
-                                modelInstance = model,
-                                scaleToUnits = 1.72f,
-                                position = Position(x = -0.95f + playerLunge / 100f, y = 0f, z = 0.05f),
-                                autoAnimate = false,
-                                apply = { heroModelNode = this }
-                            )
-                        }
-                        enemyModel?.let { model ->
-                            ModelNode(
-                                modelInstance = model,
-                                scaleToUnits = 1.92f,
-                                position = Position(x = 1.05f + enemyShift / 100f, y = 0f, z = -0.05f + monsterRecoil / 100f),
-                                autoAnimate = false,
-                                apply = { enemyModelNode = this }
-                            )
-                        }
-
-                        // Équipement visuel évolutif : les pièces se débloquent avec l'XP du joueur.
-                        if (gearTier >= 2) {
-                            CubeNode(size = Size(x = 0.27f, y = 0.16f, z = 0.30f), materialInstance = gearMaterial, position = Position(x = -1.17f, y = 1.12f, z = 0.10f))
-                            CubeNode(size = Size(x = 0.27f, y = 0.16f, z = 0.30f), materialInstance = gearMaterial, position = Position(x = -0.73f, y = 1.12f, z = 0.10f))
-                        }
-                        if (gearTier >= 3) {
-                            CubeNode(size = Size(x = 0.34f, y = 0.25f, z = 0.09f), materialInstance = gearMaterial, position = Position(x = -0.95f, y = 0.99f, z = 0.24f))
-                        }
-                        if (gearTier >= 4) {
-                            CylinderNode(radius = 0.48f, height = 0.035f, materialInstance = gearMaterial, position = Position(x = -0.95f, y = 0.04f, z = 0.05f))
-                        }
-                        if (gearTier >= 5) {
-                            CubeNode(size = Size(x = 0.08f, y = 0.30f, z = 0.08f), materialInstance = gearMaterial, position = Position(x = -0.95f, y = 1.62f, z = 0.05f))
-                            CubeNode(size = Size(x = 0.18f, y = 0.07f, z = 0.10f), materialInstance = gearMaterial, position = Position(x = -0.95f, y = 1.48f, z = 0.08f))
-                        }
-                    }
-                    Column(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp)) {
-                        Text("ARÈNE 3D • FILAMENT", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Black)
-                        Text(if (isBoss) "BOSS MYTHIQUE" else "MENACE", color = Color(0xFFFF9AAB), fontSize = 8.sp, fontWeight = FontWeight.Black)
-                    }
-                    if (round > 0) {
-                        Text(
-                            when (chosenAction) { "Attaque" -> "IMPACT"; "Parade" -> "CONTRE"; "Pouvoir" -> "ÉVEIL"; else -> "✨" },
-                            modifier = Modifier.align(Alignment.Center),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                    Text(monsterSymbol, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp), fontSize = 15.sp)
-                }
-                Text(monsterName, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                Text(monsterCulture.uppercase() + " • RANG " + rankLabel + bossLabel, color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                Text("Chaque tradition apporte ses propres légendes et créatures à l'arène.", color = Muted, fontSize = 10.sp)
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("VITALITÉ ENNEMIE", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Text(hpLabel, color = Color(0xFFFF8888), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                    LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFFF6868), trackColor = Color(0xFF392B3A))
-                }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF172744)), shape = RoundedCornerShape(16.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text("ACTIONS DE COMBAT", color = Blue, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                        Text("ATTAQUER • dégâts directs pour affaiblir rapidement l'ennemi.", color = Color.White, fontSize = 10.sp)
-                        Text("PARER • bloque l'assaut et réalise une contre-attaque plus tactique.", color = Color.White, fontSize = 10.sp)
-                        Text("POUVOIR • libère une attaque énergétique, plus puissante selon ton évolution.", color = Color.White, fontSize = 10.sp)
-                Text("ESQUIVER • évite l’assaut et repositionne ton combattant.", color = Color.White, fontSize = 10.sp)
+            if (monsterHp <= 0 || heroHp <= 0) {
+                Column(
+                    Modifier.align(Alignment.Center).background(Color(0xF20A0B0E), RoundedCornerShape(18.dp))
+                        .padding(22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(if (monsterHp <= 0) "VICTOIRE" else "VOUS ÊTES TOMBÉ", color = Color(0xFFD5B47D), fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    Text(if (monsterHp <= 0) "$monsterName vaincu" else "Le gardien demeure dans l'arène.", color = Color.White, fontSize = 12.sp)
+                    if (monsterHp <= 0) {
+                        FilledTonalButton(onClick = { onVictory(reward) }) { Text("RÉCUPÉRER LE BUTIN • +$reward XP") }
+                    } else {
+                        FilledTonalButton(onClick = onVictory.let { { } }) { Text("FERMER") }
                     }
                 }
-                Text(if (round < 3) phaseLabel else "COMBAT TERMINÉ", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text(combatLog, color = Color.White, fontSize = 11.sp)
-                if (round < 3) {
-                    Text("Choisis ton action", color = Muted, fontSize = 10.sp)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        FilledTonalButton(onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            monsterHp = (monsterHp - if (playerXp >= 3000) 40 else 32).coerceAtLeast(0)
-                            combatBonus += 4
-                            chosenAction = "Attaque"
-                            combatLog = "Tu avances et frappes. L'impact fait reculer " + monsterName + "."
-                            round += 1
-                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("ATTAQUER", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
-                        FilledTonalButton(onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            monsterHp = (monsterHp - 25).coerceAtLeast(0)
-                            combatBonus += 7
-                            chosenAction = "Parade"
-                            combatLog = "Tu bloques l'assaut et contre-attaques avec précision."
-                            round += 1
-                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("PARER", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
-                        FilledTonalButton(onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            monsterHp = (monsterHp - if (playerXp >= 1500) 48 else 38).coerceAtLeast(0)
-                            combatBonus += 9
-                            chosenAction = "Pouvoir"
-                            combatLog = "Une onde d'énergie jaillit de ton combattant et frappe l'ennemi."
-                            round += 1
-                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("POUVOIR", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
-                        FilledTonalButton(onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            monsterHp = (monsterHp - 18).coerceAtLeast(0)
-                            combatBonus += 8
-                            chosenAction = "Esquive"
-                            combatLog = "Tu évites la charge de " + monsterName + " et te replaces pour la prochaine attaque."
-                            round += 1
-                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("ESQUIVER", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
-                    }
-                    Text("Dernière action : $chosenAction", color = Muted, fontSize = 9.sp)
-                } else {
-                    Text("VICTOIRE • " + monsterName + " est vaincu !", color = Color(0xFFFFD166), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                    FilledTonalButton(onClick = { onVictory(reward) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("RÉCUPÉRER LE BUTIN • +$reward XP", fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                    }
-                }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF14233E)), shape = RoundedCornerShape(15.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(56.dp).background(Color(0xFF243B5D), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                            Text("🛡️", fontSize = 29.sp)
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("TON COMBATTANT • NIVEAU " + (playerXp / 500 + 1), color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            Text(evolution + " éveillé", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("Équipement : $weapon", color = Muted, fontSize = 10.sp)
-                            Text("Apparence : $gearLabel", color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101D34)), shape = RoundedCornerShape(13.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("ARBRE D'ÉVOLUTION", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        skills.forEach { skill ->
-                            val unlocked = playerXp >= skill.second
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (unlocked) "◆" else "◇", color = if (unlocked) Blue else Muted, fontSize = 12.sp)
-                                Spacer(Modifier.width(7.dp))
-                                Text(skill.first, color = if (unlocked) Color.White else Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
-                                Text(if (unlocked) "DÉBLOQUÉ" else skill.second.toString() + " XP", color = if (unlocked) Blue else Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-
-                Text("Aucune défaite ne retire d'XP et aucun exercice supplémentaire n'est imposé. Les références mythologiques seront documentées et respectées.", color = Muted, fontSize = 9.sp)
             }
         }
     }
+
 }
