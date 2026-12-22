@@ -32,6 +32,11 @@ jobs:
             "https://vinish-models.pages.dev/knights/black-knight.glb" \
             --output app/src/main/assets/models/awakening_hero.glb
           test "$(stat -c%s app/src/main/assets/models/awakening_hero.glb)" -gt 1000000
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0" \
+            "https://vinish-models.pages.dev/monsters/horned-demon.glb" \
+            --output app/src/main/assets/models/mythic_brute.glb
+          test "$(stat -c%s app/src/main/assets/models/mythic_brute.glb)" -gt 1000000
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
