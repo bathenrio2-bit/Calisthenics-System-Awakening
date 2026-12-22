@@ -736,10 +736,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
                 enemyKnockback[0] = dx / distance * 2.0f
                 enemyKnockback[1] = dz / distance * 2.0f
-                heroHp = (heroHp + 8).coerceAtMost(100)
-                monsterHp = (monsterHp - 12).coerceAtLeast(0)
+                val guardHeal = if (playerXp >= 500) 12 else 8
+                val counterDamage = if (playerXp >= 1500) 18 else 12
+                heroHp = (heroHp + guardHeal).coerceAtMost(100)
+                monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                 combatBonus += 6
-                combatLog = "Tu détournes le coup et ripostes."
+                combatLog = if (playerXp >= 1500) "Garde du rempart : parade renforcée et contre dévastateur !" else "Tu détournes le coup et ripostes."
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
             "Pouvoir" -> {
@@ -750,19 +752,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
-                enemyKnockback[0] = dx / distance * 5.0f
-                enemyKnockback[1] = dz / distance * 5.0f
-                monsterHp = (monsterHp - if (playerXp >= 3000) 42 else 32).coerceAtLeast(0)
-                combatBonus += 8
-                combatLog = "Une onde runique déchire la brume."
+                val avatarAwakened = playerXp >= 6000
+                val powerForce = if (avatarAwakened) 6.5f else 5.0f
+                enemyKnockback[0] = dx / distance * powerForce
+                enemyKnockback[1] = dz / distance * powerForce
+                val powerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
+                monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
+                combatBonus += if (avatarAwakened) 12 else 8
+                combatLog = if (avatarAwakened) "AVATAR ANCESTRAL : une déflagration dorée pulvérise les défenses !" else if (playerXp >= 3000) "Onde éveillée : la déflagration runique gagne en puissance." else "Une onde runique déchire la brume."
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
             "Esquive" -> {
-                worldPosition[0] = (worldPosition[0] + facingDirection[0] * 0.9f).coerceIn(-3.2f, 3.2f)
-                worldPosition[1] = (worldPosition[1] + facingDirection[1] * 0.9f).coerceIn(-2.8f, 2.8f)
-                movementVelocity[0] = facingDirection[0] * 1.8f
-                movementVelocity[1] = facingDirection[1] * 1.8f
-                heroHp = (heroHp + 3).coerceAtMost(100)
+                val dodgeDistance = if (playerXp >= 1500) 1.3f else 0.9f
+                worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-3.2f, 3.2f)
+                worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-2.8f, 2.8f)
+                movementVelocity[0] = facingDirection[0] * if (playerXp >= 1500) 2.5f else 1.8f
+                movementVelocity[1] = facingDirection[1] * if (playerXp >= 1500) 2.5f else 1.8f
+                heroHp = (heroHp + if (playerXp >= 1500) 5 else 3).coerceAtMost(100)
                 combatBonus += 3
                 combatLog = "Tu esquives et te replaces sur le flanc."
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1071,7 +1077,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val center = Offset(size.width * 0.5f, size.height * 0.52f)
                     val isPower = combatEffectKind == "Pouvoir"
                     val isDodge = combatEffectKind == "Esquive"
-                    val glow = if (isPower) Color(0xFFB18AFF) else if (isDodge) Color(0xFFB9C9D0) else Color(0xFFFFB36B)
+                    val isParry = combatEffectKind == "Parade"
+                    val isAvatar = isPower && playerXp >= 6000
+                    val glow = when { isAvatar -> Color(0xFFFFD27A); isPower -> Color(0xFFB18AFF); isDodge -> Color(0xFFB9C9D0); isParry -> Color(0xFF83C9C4); else -> Color(0xFFFFB36B) }
                     val radius = (34f + p * 210f)
                     drawCircle(
                         color = glow.copy(alpha = (1f - p) * 0.62f),
@@ -1081,7 +1089,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     )
                     if (isPower) {
                         drawCircle(
-                            color = Color(0x66A88AFF),
+                            color = if (isAvatar) Color(0x99FFD27A) else Color(0x66A88AFF),
                             radius = 22f + p * 115f,
                             center = center,
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f)
@@ -1097,6 +1105,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                                 end = Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
                                 strokeWidth = 2f
                             )
+                        }
+                    } else if (isParry) {
+                        // Deux anneaux de garde matérialisent la parade.
+                        drawCircle(color = glow.copy(alpha = (1f - p) * 0.65f), radius = 24f + p * 90f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f))
+                        drawCircle(color = glow.copy(alpha = (1f - p) * 0.45f), radius = 38f + p * 135f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8f))
+                        for (i in 0 until 12) {
+                            val angle = i * (Math.PI / 6.0)
+                            drawLine(color = glow.copy(alpha = (1f - p) * 0.8f), start = Offset(center.x + kotlin.math.cos(angle).toFloat() * 30f, center.y + kotlin.math.sin(angle).toFloat() * 30f), end = Offset(center.x + kotlin.math.cos(angle).toFloat() * (48f + p * 65f), center.y + kotlin.math.sin(angle).toFloat() * (48f + p * 65f)), strokeWidth = 2.2f, cap = StrokeCap.Round)
+                        }
+                    } else if (isDodge) {
+                        // Traînées horizontales froides pour la ruée d'esquive.
+                        for (i in 0 until 7) {
+                            val y = center.y + (i - 3) * 13f
+                            drawLine(color = glow.copy(alpha = (1f - p) * 0.7f), start = Offset(center.x - 25f - p * 145f, y), end = Offset(center.x + 25f + p * 145f, y - (i - 3) * 4f), strokeWidth = if (i == 3) 3f else 1.4f, cap = StrokeCap.Round)
                         }
                     } else {
                         // Éclats courts qui s'éloignent du point d'impact.
