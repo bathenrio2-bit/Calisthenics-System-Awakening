@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
             var showReward by rememberSaveable { mutableStateOf(false) }
             var showBattle by rememberSaveable { mutableStateOf(false) }
             var battleDay by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0) + 1) }
+            var bestiaryStartDate by rememberSaveable { mutableStateOf(prefs.getString("bestiary_cycle_start", null)) }
             var completedSessions by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0)) }
             var rewardTitle by rememberSaveable { mutableStateOf("") }
             var rewardBody by rememberSaveable { mutableStateOf("") }
@@ -154,7 +155,12 @@ class MainActivity : ComponentActivity() {
                         }
                         completed = true
                         lastWorkoutDate = today.toString()
-                        battleDay = completedSessions + 1
+                        if (bestiaryStartDate == null) {
+                            bestiaryStartDate = today.toString()
+                            prefs.edit().putString("bestiary_cycle_start", bestiaryStartDate).apply()
+                        }
+                        val bestiaryStart = runCatching { LocalDate.parse(bestiaryStartDate) }.getOrDefault(today)
+                        battleDay = ChronoUnit.DAYS.between(bestiaryStart, today).toInt().coerceAtLeast(0) + 1
                         completedSessions += 1
                         saveProgress()
                         rewardXp = if (daysAway in 6..10) 120 else if (daysAway >= 11) 120 else if (daysAway in 3..5) 120 else if (lastDate != null) 140 else 120
@@ -455,45 +461,89 @@ private fun ExerciseRow(name: String, detail: String) {
 
 @Composable
 private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
-    val monsters = listOf(
-        Triple("Minotaure", "Grèce antique", "🐂"),
-        Triple("Ammit", "Égypte ancienne", "🐊"),
-        Triple("Tengu", "Japon", "👺"),
-        Triple("Draugr", "Traditions nordiques", "💀"),
-        Triple("Kelpie", "Traditions celtiques", "🐎"),
-        Triple("Baba Yaga", "Traditions slaves", "🧙"),
-        Triple("Jiangshi", "Chine", "🧟"),
-        Triple("Manticore", "Perse antique", "🦂"),
-        Triple("Arachne", "Grèce antique", "🕷️"),
-        Triple("Kappa", "Japon", "🐢"),
-        Triple("Anzû", "Mésopotamie", "🦅"),
-        Triple("Banshee", "Traditions irlandaises", "👻"),
-        Triple("Apep", "Égypte ancienne", "🐍"),
-        Triple("Jörmungand", "Traditions nordiques", "🐉"),
-        Triple("Rakshasa", "Traditions hindoues", "👹"),
-        Triple("Qilin", "Chine", "🦌"),
-        Triple("Camazotz", "Traditions mayas", "🦇"),
-        Triple("Cipactli", "Traditions mexicas", "🐊"),
-        Triple("Fomorien", "Traditions irlandaises", "🗿"),
-        Triple("Nian", "Chine", "🦁"),
-        Triple("Yamata-no-Orochi", "Japon", "🐍"),
-        Triple("Fenrir", "Traditions nordiques", "🐺"),
-        Triple("Griffon", "Méditerranée antique", "🦅"),
-        Triple("Simurgh", "Perse", "🦚"),
-        Triple("Typhon", "Grèce antique", "🌪️"),
-        Triple("Léviathan", "Traditions proche-orientales", "🐋"),
-        Triple("Roc", "Traditions arabes et persanes", "🦅"),
-        Triple("Bakunawa", "Traditions philippines", "🐲"),
-        Triple("Dragon impérial", "Chine", "🐉"),
-        Triple("Surtr", "Traditions nordiques", "🔥")
+    // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
+    // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
+    val bestiarySeasons = listOf(
+        listOf(
+            Triple("Minotaure", "Grèce antique", "🐂"), Triple("Ammit", "Égypte ancienne", "🐊"),
+            Triple("Tengu", "Japon", "👺"), Triple("Draugr", "Traditions nordiques", "💀"),
+            Triple("Kelpie", "Traditions celtiques", "🐎"), Triple("Baba Yaga", "Traditions slaves", "🧙"),
+            Triple("Jiangshi", "Chine", "🧟"), Triple("Manticore", "Perse antique", "🦂"),
+            Triple("Arachne", "Grèce antique", "🕷️"), Triple("Kappa", "Japon", "🐢"),
+            Triple("Anzû", "Mésopotamie", "🦅"), Triple("Banshee", "Traditions irlandaises", "👻"),
+            Triple("Apep", "Égypte ancienne", "🐍"), Triple("Jörmungand", "Traditions nordiques", "🐉"),
+            Triple("Rakshasa", "Traditions hindoues", "👹"), Triple("Qilin", "Chine", "🦌"),
+            Triple("Camazotz", "Traditions mayas", "🦇"), Triple("Cipactli", "Traditions mexicas", "🐊"),
+            Triple("Fomorien", "Traditions irlandaises", "🗿"), Triple("Nian", "Chine", "🦁"),
+            Triple("Yamata-no-Orochi", "Japon", "🐍"), Triple("Fenrir", "Traditions nordiques", "🐺"),
+            Triple("Griffon", "Méditerranée antique", "🦅"), Triple("Simurgh", "Perse", "🦚"),
+            Triple("Typhon", "Grèce antique", "🌪️"), Triple("Léviathan", "Traditions proche-orientales", "🐋"),
+            Triple("Roc", "Traditions arabes et persanes", "🦅"), Triple("Bakunawa", "Traditions philippines", "🐲"),
+            Triple("Dragon impérial", "Chine", "🐉"), Triple("Surtr", "Traditions nordiques", "🔥")
+        ),
+        listOf(
+            Triple("Nue", "Japon", "☁️"), Triple("Mokèlé-mbემბé", "Traditions d'Afrique centrale", "🦕"),
+            Triple("Adze", "Traditions ewe", "🦇"), Triple("Grootslang", "Afrique australe", "🐘"),
+            Triple("Impundulu", "Traditions zouloues", "⚡"), Triple("Tokoloshe", "Traditions sotho", "👺"),
+            Triple("Asanbosam", "Traditions akan", "🧛"), Triple("Ahuizotl", "Traditions mexicas", "🦦"),
+            Triple("Cadejo", "Amérique centrale", "🐕"), Triple("La Llorona", "Folklore mexicain", "👻"),
+            Triple("Mapinguari", "Traditions amazoniennes", "🦍"), Triple("Iara", "Traditions tupi", "🧜"),
+            Triple("El Silbón", "Folklore vénézuélien", "💀"), Triple("Pishtaco", "Folklore andin", "🗡️"),
+            Triple("Humbaba", "Mésopotamie", "🌲"), Triple("Lamassu", "Mésopotamie", "🪽"),
+            Triple("Lamashtu", "Mésopotamie", "👹"), Triple("Pazuzu", "Mésopotamie", "🌬️"),
+            Triple("Ghul", "Traditions arabes", "🧟"), Triple("Nasnas", "Folklore arabe", "🧌"),
+            Triple("Alicanto", "Traditions chiliennes", "✨"), Triple("Culebrón", "Folklore chilien", "🐍"),
+            Triple("Pukwudgie", "Traditions wampanoag", "🧝"), Triple("Wendigo", "Traditions algonquiennes", "🦌"),
+            Triple("Thunderbird", "Traditions de peuples autochtones d'Amérique du Nord", "🦅"),
+            Triple("Uktena", "Traditions cherokee", "🐉"), Triple("Amarok", "Traditions inuit", "🐺"),
+            Triple("Tizheruk", "Folklore inuit", "🦎"), Triple("Qalupalik", "Traditions inuit", "🌊"),
+            Triple("Mishipeshu", "Traditions anishinaabe", "🐆")
+        ),
+        listOf(
+            Triple("Nuckelavee", "Traditions orcadiennes", "🐎"), Triple("Each-Uisge", "Traditions écossaises", "🌊"),
+            Triple("Dullahan", "Folklore irlandais", "💀"), Triple("Black Annis", "Folklore anglais", "🧙"),
+            Triple("Barghest", "Folklore anglais", "🐕"), Triple("Cockatrice", "Europe médiévale", "🐓"),
+            Triple("Lindworm", "Europe centrale", "🐉"), Triple("Tatzelwurm", "Alpes", "🦎"),
+            Triple("Basilic", "Traditions européennes", "🐍"), Triple("Strigoi", "Folklore roumain", "🧛"),
+            Triple("Mora", "Folklore slave", "🌙"), Triple("Leshy", "Traditions slaves", "🌳"),
+            Triple("Domovoï", "Traditions slaves", "🏚️"), Triple("Rusalka", "Traditions slaves", "🧜"),
+            Triple("Vodyanoï", "Traditions slaves", "🌊"), Triple("Zmey Gorynych", "Traditions slaves", "🐲"),
+            Triple("Alp", "Folklore germanique", "👤"), Triple("Wolpertinger", "Folklore bavarois", "🦌"),
+            Triple("Fossegrim", "Folklore scandinave", "🎻"), Triple("Huldra", "Folklore scandinave", "🌲"),
+            Triple("Mare", "Folklore germanique", "🌑"), Triple("Krampus", "Folklore alpin", "👹"),
+            Triple("Troll des montagnes", "Traditions scandinaves", "🗿"), Triple("Bäckahäst", "Folklore suédois", "🐴"),
+            Triple("Myrmécoléon", "Bestiaires médiévaux", "🦂"), Triple("Caladrius", "Bestiaires médiévaux", "🕊️"),
+            Triple("Tarasque", "Folklore provençal", "🐲"), Triple("Vouivre", "Folklore franc-comtois", "🐍"),
+            Triple("Drac", "Folklore occitan", "🐉"), Triple("Gargouille", "Folklore français", "🗿")
+        ),
+        listOf(
+            Triple("Bakunawa", "Traditions philippines", "🐲"), Triple("Manananggal", "Folklore philippin", "🦇"),
+            Triple("Aswang", "Folklore philippin", "👹"), Triple("Tikbalang", "Folklore philippin", "🐎"),
+            Triple("Pontianak", "Folklore malais", "👻"), Triple("Penanggalan", "Folklore malais", "🧛"),
+            Triple("Orang Minyak", "Folklore malais", "🖤"), Triple("Toyol", "Folklore malais", "👶"),
+            Triple("Barong Landung", "Traditions balinaises", "🎭"), Triple("Rangda", "Traditions balinaises", "👹"),
+            Triple("Leyak", "Folklore balinais", "🦉"), Triple("Naga", "Traditions d'Asie du Sud et du Sud-Est", "🐉"),
+            Triple("Garuda", "Traditions hindoues et bouddhiques", "🦅"), Triple("Makara", "Traditions indiennes", "🐊"),
+            Triple("Vetala", "Folklore indien", "🧟"), Triple("Brahmarakshasa", "Folklore indien", "👹"),
+            Triple("Pishacha", "Traditions indiennes", "👤"), Triple("Karkadann", "Folklore persan", "🦏"),
+            Triple("Hadhayosh", "Traditions iraniennes", "🐂"), Triple("Div", "Folklore persan", "👹"),
+            Triple("Shadhavar", "Folklore persan", "🦌"), Triple("Manticore royale", "Folklore persan", "🦂"),
+            Triple("Al", "Folklore arménien", "🌬️"), Triple("Deev", "Folklore caucasien", "👹"),
+            Triple("Abaasy", "Traditions sakha", "🧌"), Triple("Charybde", "Mythologie grecque", "🌊"),
+            Triple("Scylla", "Mythologie grecque", "🐙"), Triple("Empousa", "Mythologie grecque", "🔥"),
+            Triple("Lamia", "Mythologie grecque", "🐍"), Triple("Orthros", "Mythologie grecque", "🐕")
+        )
     )
-    val monster = monsters[(day - 1).mod(monsters.size)]
+    val cycleNumber = ((day - 1).coerceAtLeast(0) / 30)
+    val seasonIndex = cycleNumber % bestiarySeasons.size
+    val dayInSeason = (day - 1).coerceAtLeast(0) % 30
+    val monster = bestiarySeasons[seasonIndex][dayInSeason]
     val monsterName = monster.first
     val monsterCulture = monster.second
     val monsterSymbol = monster.third
-    val isBoss = day >= 25
+    val isBoss = dayInSeason >= 24
     val bossLabel = if (isBoss) " • BOSS" else ""
-    val rankLabel = if (day < 6) "E" else if (day < 13) "D" else if (day < 20) "C" else if (day < 25) "B" else "A"
+    val rankLabel = if (dayInSeason < 6) "E" else if (dayInSeason < 13) "D" else if (dayInSeason < 20) "C" else if (dayInSeason < 25) "B" else "A"
     val evolution = when (playerXp) {
         in 0..499 -> "APPRENTI"
         in 500..1499 -> "COMBATTANT"
@@ -539,8 +589,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                Text("AWAKENING • BESTIAIRE MONDIAL", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text("ÉPREUVE DU JOUR $day", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("AWAKENING • BESTIAIRE SAISONNIER", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("SAISON ${seasonIndex + 1} • JOUR ${dayInSeason + 1} / 30", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Box(
                     Modifier.fillMaxWidth().height(116.dp).background(Color(0xFF202D4A), RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
