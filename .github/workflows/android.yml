@@ -42,6 +42,17 @@ jobs:
           python3 -m pip install --user numpy pillow
           python3 tools/generate_arena_textures.py
           test "$(stat -c%s app/src/main/assets/textures/arena_basalt_albedo.png)" -gt 1000000
+          test -s app/src/main/assets/textures/arena_basalt_normal.png
+          test -s app/src/main/assets/textures/arena_basalt_roughness.png
+      - name: Compile custom Filament PBR shader
+        run: |
+          mkdir -p /tmp/filament app/src/main/assets/materials
+          curl --fail --location --retry 3 "https://github.com/google/filament/releases/download/v1.72.1/filament-v1.72.1-linux.tgz" --output /tmp/filament/filament.tgz
+          tar -xzf /tmp/filament/filament.tgz -C /tmp/filament
+          MATC="$(find /tmp/filament -type f -name matc -perm -u+x | head -n 1)"
+          test -n "$MATC"
+          "$MATC" -p mobile -a all -o app/src/main/assets/materials/dark_fantasy_surface.filamat app/src/main/assets/materials/dark_fantasy_surface.mat
+          test -s app/src/main/assets/materials/dark_fantasy_surface.filamat
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
