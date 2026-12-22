@@ -54,6 +54,7 @@ import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberModelInstance
+import io.github.sceneview.node.ModelNode
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -597,6 +598,40 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
     val haptic = LocalHapticFeedback.current
     val seasonalEnemyTint = listOf(Color(0xFF704052), Color(0xFF4E665A), Color(0xFF62508A), Color(0xFF80613E))[seasonIndex]
+    val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
+    val gearLabel = listOf("Équipement du novice", "Épaulières renforcées", "Armure runique", "Armure du chasseur", "Panoplie éveillée")[gearTier - 1]
+    var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
+    var enemyModelNode by remember { mutableStateOf<ModelNode?>(null) }
+
+    LaunchedEffect(chosenAction, round, heroModelNode, enemyModelNode) {
+        heroModelNode?.let { node ->
+            node.playingAnimations.clear()
+            val clip = when {
+                round >= 3 -> "Hero Victory"
+                chosenAction == "Attaque" -> "Hero Attack"
+                chosenAction == "Parade" -> "Hero Parry"
+                chosenAction == "Pouvoir" -> "Hero Power"
+                else -> "Hero Idle"
+            }
+            node.playAnimation(clip, loop = clip == "Hero Idle")
+        }
+        enemyModelNode?.let { node ->
+            node.playingAnimations.clear()
+            val clip = when {
+                round >= 3 -> "Brute Defeat"
+                round == 0 && isBoss -> "Brute Roar"
+                round == 0 -> "Brute Idle"
+                chosenAction == "Parade" -> "Brute Attack"
+                else -> "Brute Hit"
+            }
+            node.playAnimation(clip, loop = clip == "Brute Idle")
+        }
+        if (round in 1..2) {
+            delay(900)
+            heroModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Hero Idle") }
+            enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Idle") }
+        }
+    }
 
     Dialog(onDismissRequest = {}) {
         Card(
@@ -617,6 +652,16 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val modelLoader = rememberModelLoader(engine)
                     val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
                     val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
+                    val gearMaterial = remember(materialLoader, gearTier) {
+                        val color = when (gearTier) {
+                            1 -> Color(0xFF75533C)
+                            2 -> Color(0xFF8A9AB5)
+                            3 -> Color(0xFF42BDEB)
+                            4 -> Color(0xFF9B7BFF)
+                            else -> Color(0xFFFFD166)
+                        }
+                        materialLoader.createColorInstance(color, metallic = 0.82f, roughness = 0.24f)
+                    }
                     val floorMaterial = remember(materialLoader) {
                         materialLoader.createColorInstance(Color(0xFF101827), metallic = 0.18f, roughness = 0.82f)
                     }
@@ -654,17 +699,35 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             ModelNode(
                                 modelInstance = model,
                                 scaleToUnits = 1.72f,
-                                position = Position(x = -0.95f, y = 0f, z = 0.05f),
-                                autoAnimate = true
+                                position = Position(x = -0.95f + playerLunge / 100f, y = 0f, z = 0.05f),
+                                autoAnimate = false,
+                                apply = { heroModelNode = this }
                             )
                         }
                         enemyModel?.let { model ->
                             ModelNode(
                                 modelInstance = model,
                                 scaleToUnits = 1.92f,
-                                position = Position(x = 1.05f, y = 0f, z = -0.05f),
-                                autoAnimate = true
+                                position = Position(x = 1.05f + enemyShift / 100f, y = 0f, z = -0.05f + monsterRecoil / 100f),
+                                autoAnimate = false,
+                                apply = { enemyModelNode = this }
                             )
+                        }
+
+                        // Équipement visuel évolutif : les pièces se débloquent avec l'XP du joueur.
+                        if (gearTier >= 2) {
+                            CubeNode(size = Size(x = 0.27f, y = 0.16f, z = 0.30f), materialInstance = gearMaterial, position = Position(x = -1.17f, y = 1.12f, z = 0.10f))
+                            CubeNode(size = Size(x = 0.27f, y = 0.16f, z = 0.30f), materialInstance = gearMaterial, position = Position(x = -0.73f, y = 1.12f, z = 0.10f))
+                        }
+                        if (gearTier >= 3) {
+                            CubeNode(size = Size(x = 0.34f, y = 0.25f, z = 0.09f), materialInstance = gearMaterial, position = Position(x = -0.95f, y = 0.99f, z = 0.24f))
+                        }
+                        if (gearTier >= 4) {
+                            CylinderNode(radius = 0.48f, height = 0.035f, materialInstance = gearMaterial, position = Position(x = -0.95f, y = 0.04f, z = 0.05f))
+                        }
+                        if (gearTier >= 5) {
+                            CubeNode(size = Size(x = 0.08f, y = 0.30f, z = 0.08f), materialInstance = gearMaterial, position = Position(x = -0.95f, y = 1.62f, z = 0.05f))
+                            CubeNode(size = Size(x = 0.18f, y = 0.07f, z = 0.10f), materialInstance = gearMaterial, position = Position(x = -0.95f, y = 1.48f, z = 0.08f))
                         }
                     }
                     Column(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp)) {
@@ -747,6 +810,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             Text("TON COMBATTANT • NIVEAU " + (playerXp / 500 + 1), color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Text(evolution + " éveillé", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text("Équipement : $weapon", color = Muted, fontSize = 10.sp)
+                            Text("Apparence : $gearLabel", color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
