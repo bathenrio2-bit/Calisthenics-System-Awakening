@@ -37,6 +37,11 @@ jobs:
             "https://vinish-models.pages.dev/monsters/horned-demon.glb" \
             --output app/src/main/assets/models/mythic_brute.glb
           test "$(stat -c%s app/src/main/assets/models/mythic_brute.glb)" -gt 1000000
+      - name: Generate high-resolution arena PBR textures
+        run: |
+          python3 -m pip install --user numpy pillow
+          python3 tools/generate_arena_textures.py
+          test "$(stat -c%s app/src/main/assets/textures/arena_basalt_albedo.png)" -gt 1000000
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
