@@ -1052,7 +1052,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     CylinderNode(
                         radius = tileRadius,
                         height = if (index % 2 == 0) 0.13f else 0.075f,
-                        materialInstance = if (index % 3 == 0) coldIronMaterial else wornStoneMaterial,
+                        materialInstance = if (index % 3 == 0) ironSurfaceMaterial else wornStoneMaterial,
                         position = Position(x = x, y = 0.075f, z = z)
                     )
                 }
