@@ -44,6 +44,9 @@ jobs:
           test "$(stat -c%s app/src/main/assets/textures/arena_basalt_albedo.png)" -gt 1000000
           test -s app/src/main/assets/textures/arena_basalt_normal.png
           test -s app/src/main/assets/textures/arena_basalt_roughness.png
+          test -s app/src/main/assets/textures/arena_black_iron_albedo.png
+          test -s app/src/main/assets/textures/arena_black_iron_normal.png
+          test -s app/src/main/assets/textures/arena_black_iron_roughness.png
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
