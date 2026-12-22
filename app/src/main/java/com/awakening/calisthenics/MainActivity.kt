@@ -733,7 +733,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             hero.position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1])
                             if (inputLength > 0.12f) {
                                 hero.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
-                                    facingDirection[0].toDouble(), (-facingDirection[1]).toDouble()
+                                    facingDirection[0].toDouble(), facingDirection[1].toDouble()
                                 )).toFloat())
                             }
                         }
@@ -751,7 +751,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             enemy.position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1])
                             if (enemyDistance > 0.1f) {
                                 enemy.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
-                                    (-enemyDx).toDouble(), enemyDz.toDouble()
+                                    enemyDx.toDouble(), enemyDz.toDouble()
                                 )).toFloat())
                             }
                         }
