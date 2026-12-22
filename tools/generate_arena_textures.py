@@ -62,6 +62,15 @@ def iron():
     rough = np.clip(150 + n2 * 65 + patina * 30, 130, 245).astype(np.uint8)
     Image.fromarray(rough, "L").save(OUT / "arena_black_iron_roughness.png", optimize=True)
 
+    # Fine hammered grain and shallow corrosion relief for the blackened steel normal map.
+    height = (n2 * 0.62 + n3 * 0.38) * 255 + patina * 18
+    gy, gx = np.gradient(height)
+    nx, ny, nz = -gx * 0.075, -gy * 0.075, np.ones_like(gx) * 10
+    length = np.sqrt(nx * nx + ny * ny + nz * nz)
+    normal = np.stack([nx / length, ny / length, nz / length], axis=-1)
+    normal = np.clip((normal * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)
+    Image.fromarray(normal, "RGB").save(OUT / "arena_black_iron_normal.png", optimize=True)
+
 if __name__ == "__main__":
     basalt()
     iron()
