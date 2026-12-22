@@ -754,6 +754,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val emberMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF713B32), metallic = 0.5f, roughness = 0.48f)
             }
+            val ashMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF17191E), metallic = 0.08f, roughness = 0.96f)
+            }
+            val wornStoneMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF414047), metallic = 0.16f, roughness = 0.9f)
+            }
+            val runeMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF58352F), metallic = 0.62f, roughness = 0.52f)
+            }
             SceneView(
                 modifier = Modifier.fillMaxSize(),
                 engine = engine,
@@ -826,14 +835,58 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         )
                     }
                 },
-                mainLightNode = rememberMainLightNode(engine) { intensity = 34_000f }
+                mainLightNode = rememberMainLightNode(engine) { intensity = 25_000f }
             ) {
-                PlaneNode(size = Size(x = 12f, z = 12f), materialInstance = floorMaterial, position = Position(y = -0.22f))
-                CylinderNode(radius = 3.2f, height = 0.18f, materialInstance = stoneMaterial, position = Position(y = -0.12f))
-                CylinderNode(radius = 2.95f, height = 0.035f, materialInstance = emberMaterial, position = Position(y = -0.015f))
-                CylinderNode(radius = 2.72f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.012f))
-                listOf(-3.0f, -1.5f, 1.5f, 3.0f).forEach { x ->
-                    CylinderNode(radius = 0.19f, height = 3.5f, materialInstance = stoneMaterial, position = Position(x = x, y = 1.55f, z = -2.6f))
+                // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
+                PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = ashMaterial, position = Position(y = -0.28f))
+                CylinderNode(radius = 4.15f, height = 0.34f, materialInstance = ashMaterial, position = Position(y = -0.18f))
+                CylinderNode(radius = 3.82f, height = 0.12f, materialInstance = wornStoneMaterial, position = Position(y = -0.015f))
+                CylinderNode(radius = 3.55f, height = 0.035f, materialInstance = runeMaterial, position = Position(y = 0.055f))
+                CylinderNode(radius = 3.42f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.085f))
+                CylinderNode(radius = 2.45f, height = 0.018f, materialInstance = stoneMaterial, position = Position(y = 0.101f))
+
+                // Monolithes irréguliers : les hauteurs cassées évitent l'effet de colonnes uniformes.
+                listOf(
+                    Triple(-4.55f, -3.55f, 2.15f), Triple(-2.2f, -4.65f, 3.25f),
+                    Triple(0.35f, -4.85f, 1.75f), Triple(3.35f, -4.15f, 3.8f),
+                    Triple(4.65f, -1.45f, 2.55f), Triple(4.25f, 2.65f, 3.15f),
+                    Triple(1.9f, 4.55f, 2.0f), Triple(-1.75f, 4.65f, 3.55f),
+                    Triple(-4.45f, 2.35f, 2.7f), Triple(-4.8f, -0.75f, 1.85f)
+                ).forEachIndexed { index, pillar ->
+                    val (x, z, height) = pillar
+                    CylinderNode(
+                        radius = if (index % 3 == 0) 0.31f else 0.23f,
+                        height = height,
+                        materialInstance = if (index % 2 == 0) stoneMaterial else wornStoneMaterial,
+                        position = Position(x = x, y = height * 0.5f - 0.02f, z = z)
+                    )
+                    CylinderNode(
+                        radius = if (index % 3 == 0) 0.38f else 0.29f,
+                        height = 0.16f,
+                        materialInstance = ashMaterial,
+                        position = Position(x = x, y = 0.06f, z = z)
+                    )
+                }
+
+                // Vestiges effondrés au sol, autour du cercle de combat.
+                listOf(
+                    Triple(-3.8f, -1.8f, 0.42f), Triple(-2.9f, 3.1f, 0.3f),
+                    Triple(3.65f, 1.25f, 0.5f), Triple(2.75f, -3.0f, 0.34f),
+                    Triple(-1.25f, -4.0f, 0.26f), Triple(4.0f, 3.55f, 0.38f)
+                ).forEachIndexed { index, rubble ->
+                    val (x, z, radius) = rubble
+                    CylinderNode(
+                        radius = radius,
+                        height = 0.22f + (index % 3) * 0.07f,
+                        materialInstance = if (index % 2 == 0) ashMaterial else wornStoneMaterial,
+                        position = Position(x = x, y = 0.02f, z = z)
+                    )
+                }
+
+                // Autels de braises et pierres runiques aux abords de l'arène.
+                listOf(-2.8f, 0f, 2.8f).forEach { x ->
+                    CylinderNode(radius = 0.13f, height = 1.15f, materialInstance = ashMaterial, position = Position(x = x, y = 0.57f, z = -3.15f))
+                    CylinderNode(radius = 0.2f, height = 0.12f, materialInstance = emberMaterial, position = Position(x = x, y = 1.18f, z = -3.15f))
                 }
                 heroModel?.let { model ->
                     ModelNode(
