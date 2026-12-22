@@ -987,7 +987,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     } else {
                         // Éclats courts qui s'éloignent du point d'impact.
                         for (i in 0 until 14) {
-                            val angle = i * (Math.PI / 7.0) + p * 0.8
+                            val angle = i * (Math.PI / 7.0) + p.toDouble() * 0.8
                             val inner = 18f + p * 35f
                             val outer = inner + (1f - p) * (24f + (i % 4) * 8f)
                             drawLine(
