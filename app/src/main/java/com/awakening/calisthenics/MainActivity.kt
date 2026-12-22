@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -492,6 +493,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val monsterSymbol = monster.third
     val isBoss = day >= 25
     val bossLabel = if (isBoss) " • BOSS" else ""
+    val rankLabel = if (day < 6) "E" else if (day < 13) "D" else if (day < 20) "C" else if (day < 25) "B" else "A"
     val evolution = when (playerXp) {
         in 0..499 -> "APPRENTI"
         in 500..1499 -> "COMBATTANT"
@@ -548,7 +550,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     }
                 }
                 Text(monsterName, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                Text(monsterCulture.uppercase() + " • RANG " + if (day < 6) "E" else if (day < 13) "D" else if (day < 20) "C" else if (day < 25) "B" else "A" + bossLabel, color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(monsterCulture.uppercase() + " • RANG " + rankLabel + bossLabel, color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 Text("Chaque tradition apporte ses propres légendes et créatures à l'arène.", color = Muted, fontSize = 10.sp)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
