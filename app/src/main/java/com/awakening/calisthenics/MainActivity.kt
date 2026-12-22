@@ -645,6 +645,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
     val movementVelocity = remember(day) { floatArrayOf(0f, 0f) }
     val cameraPosition = remember(day) { floatArrayOf(-0.95f, 2.85f, 4.85f) }
+    // Impulsion de caméra brève pour donner du poids aux impacts sans perturber le suivi.
+    val cameraShake = remember(day) { floatArrayOf(0f, 0f) }
     val facingDirection = remember(day) { floatArrayOf(0f, -1f) }
     val previousFrameNanos = remember(day) { longArrayOf(0L) }
     var enemyAttackImpact by rememberSaveable(day) { mutableIntStateOf(0) }
@@ -678,6 +680,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
                     } else if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
                         heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                        cameraShake[0] = 0.15f
+                        cameraShake[1] = 1f
                         combatLog = if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
                     } else if (monsterHp > 0 && heroHp > 0) {
                         combatLog = "Tu as évité la frappe de $monsterName."
@@ -772,6 +776,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 } else {
                     enemyKnockback[0] = dx / distance * 3.2f
                     enemyKnockback[1] = dz / distance * 3.2f
+                    cameraShake[0] = 0.12f
+                    cameraShake[1] = 1f
                     monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
                     combatBonus += 4
                     combatLog = "Impact ! Le gardien encaisse le coup."
@@ -786,6 +792,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     enemyAttackParried = true
                     enemyKnockback[0] = dx / distance * 2.8f
                     enemyKnockback[1] = dz / distance * 2.8f
+                    cameraShake[0] = 0.18f
+                    cameraShake[1] = 1f
                     val guardHeal = if (playerXp >= 500) 12 else 8
                     val counterDamage = if (playerXp >= 1500) 18 else 12
                     heroHp = (heroHp + guardHeal).coerceAtMost(100)
@@ -812,6 +820,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val powerForce = if (avatarAwakened) 6.5f else 5.0f
                 enemyKnockback[0] = dx / distance * powerForce
                 enemyKnockback[1] = dz / distance * powerForce
+                cameraShake[0] = 0.24f
+                cameraShake[1] = 1f
                 val powerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 combatBonus += if (avatarAwakened) 12 else 8
@@ -989,7 +999,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         val enemyDx = worldPosition[0] - enemyPosition[0]
                         val enemyDz = worldPosition[1] - enemyPosition[1]
                         val enemyDistance = kotlin.math.sqrt(enemyDx * enemyDx + enemyDz * enemyDz)
-                        if (enemyDistance > 1.65f) {
+                        val knockbackMagnitude = kotlin.math.sqrt(enemyKnockback[0] * enemyKnockback[0] + enemyKnockback[1] * enemyKnockback[1])
+                        if (enemyDistance > 1.65f && knockbackMagnitude < 0.35f) {
                             val enemyStep = (1.35f * dt / enemyDistance).coerceAtMost(0.08f)
                             enemyPosition[0] += enemyDx * enemyStep
                             enemyPosition[1] += enemyDz * enemyStep
@@ -1020,8 +1031,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         cameraPosition[0] += (cameraTargetX - cameraPosition[0]) * cameraEase
                         cameraPosition[1] += (2.9f - cameraPosition[1]) * cameraEase
                         cameraPosition[2] += (cameraTargetZ - cameraPosition[2]) * cameraEase
+                        cameraShake[0] *= kotlin.math.exp(-13f * dt)
+                        val shakeWave = kotlin.math.sin(frameNanos / 1_000_000.0 * 58.0).toFloat() * cameraShake[0]
+                        val shakeSide = kotlin.math.cos(frameNanos / 1_000_000.0 * 43.0).toFloat() * cameraShake[0] * 0.62f
                         cameraNode.lookAt(
-                            eye = Position(cameraPosition[0], cameraPosition[1], cameraPosition[2]),
+                            eye = Position(cameraPosition[0] + shakeWave, cameraPosition[1] + shakeSide, cameraPosition[2] - shakeWave * 0.45f),
                             center = Position(worldPosition[0], 1.05f, worldPosition[1]),
                             up = Direction(0f, 1f, 0f)
                         )
