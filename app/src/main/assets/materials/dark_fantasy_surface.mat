@@ -1,0 +1,26 @@
+material {
+    name : DarkFantasyBasalt,
+    shadingModel : lit,
+    parameters : [
+        { type : sampler2d, name : albedoMap },
+        { type : sampler2d, name : normalMap },
+        { type : sampler2d, name : roughnessMap },
+        { type : float, name : metallicFactor }
+    ],
+    requires : [ uv0 ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        float2 uv = getUV0();
+        float4 albedo = texture(materialParams.albedoMap, uv);
+        float3 tangentNormal = texture(materialParams.normalMap, uv).xyz * 2.0 - 1.0;
+        float roughness = texture(materialParams.roughnessMap, uv).r;
+
+        material.baseColor = albedo;
+        material.normal = normalize(tangentNormal);
+        material.roughness = clamp(roughness, 0.72, 1.0);
+        material.metallic = materialParams.metallicFactor;
+    }
+}
