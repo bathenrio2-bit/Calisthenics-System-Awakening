@@ -850,9 +850,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val arenaBasaltRoughness = remember(engine, context) {
                 loadArenaTexture(engine, context, "textures/arena_basalt_roughness.png", srgb = false)
             }
-            DisposableEffect(engine, arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness) {
+            val blackIronAlbedo = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_black_iron_albedo.png", srgb = true)
+            }
+            val blackIronNormal = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_black_iron_normal.png", srgb = false)
+            }
+            val blackIronRoughness = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_black_iron_roughness.png", srgb = false)
+            }
+            DisposableEffect(engine, arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness, blackIronAlbedo, blackIronNormal, blackIronRoughness) {
                 onDispose {
-                    listOfNotNull(arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness).forEach { texture ->
+                    listOfNotNull(arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness, blackIronAlbedo, blackIronNormal, blackIronRoughness).forEach { texture ->
                         runCatching { engine.destroyTexture(texture) }
                     }
                 }
@@ -911,6 +920,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val coldIronMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF202832), metallic = 0.78f, roughness = 0.38f)
             }
+            val blackIronPbrMaterial = remember(materialLoader, blackIronAlbedo, blackIronNormal, blackIronRoughness) {
+                if (blackIronAlbedo != null && blackIronNormal != null && blackIronRoughness != null) {
+                    runCatching {
+                        val shader = materialLoader.createMaterial("materials/dark_fantasy_surface.filamat")
+                        materialLoader.createInstance(shader).apply {
+                            setTexture("albedoMap", blackIronAlbedo)
+                            setTexture("normalMap", blackIronNormal)
+                            setTexture("roughnessMap", blackIronRoughness)
+                            setParameter("metallicFactor", 0.86f)
+                        }
+                    }.getOrNull()
+                } else null
+            }
+            val ironSurfaceMaterial = blackIronPbrMaterial ?: coldIronMaterial
             val obsidianMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF0B0D12), metallic = 0.32f, roughness = 0.72f)
             }
@@ -1015,7 +1038,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
 
                 // Anneaux concentriques de métal noir et de pierre taillée : le cercle devient un ancien sceau.
                 CylinderNode(radius = 3.18f, height = 0.045f, materialInstance = obsidianMaterial, position = Position(y = 0.112f))
-                CylinderNode(radius = 3.02f, height = 0.026f, materialInstance = coldIronMaterial, position = Position(y = 0.145f))
+                CylinderNode(radius = 3.02f, height = 0.026f, materialInstance = ironSurfaceMaterial, position = Position(y = 0.145f))
                 CylinderNode(radius = 2.91f, height = 0.018f, materialInstance = runeMaterial, position = Position(y = 0.163f))
                 CylinderNode(radius = 2.72f, height = 0.022f, materialInstance = obsidianMaterial, position = Position(y = 0.178f))
 
@@ -1118,10 +1141,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 listOf(-2.8f, 0f, 2.8f).forEachIndexed { index, x ->
                     // Autels reconstruits en plusieurs pièces : socle, fût cerclé, coupe et cœur incandescent.
                     CylinderNode(radius = 0.34f, height = 0.16f, materialInstance = obsidianMaterial, position = Position(x = x, y = 0.08f, z = -3.15f))
-                    CylinderNode(radius = 0.24f, height = 0.12f, materialInstance = coldIronMaterial, position = Position(x = x, y = 0.19f, z = -3.15f))
+                    CylinderNode(radius = 0.24f, height = 0.12f, materialInstance = ironSurfaceMaterial, position = Position(x = x, y = 0.19f, z = -3.15f))
                     CylinderNode(radius = 0.15f, height = 0.92f, materialInstance = ashMaterial, position = Position(x = x, y = 0.68f, z = -3.15f))
                     CylinderNode(radius = 0.19f, height = 0.075f, materialInstance = paleAshMaterial, position = Position(x = x, y = 0.42f, z = -3.15f))
-                    CylinderNode(radius = 0.27f, height = 0.13f, materialInstance = coldIronMaterial, position = Position(x = x, y = 1.13f, z = -3.15f))
+                    CylinderNode(radius = 0.27f, height = 0.13f, materialInstance = ironSurfaceMaterial, position = Position(x = x, y = 1.13f, z = -3.15f))
                     CylinderNode(radius = 0.17f, height = 0.16f, materialInstance = moltenCoreMaterial, position = Position(x = x, y = 1.27f, z = -3.15f))
                     CylinderNode(radius = 0.09f, height = 0.28f + (index % 2) * 0.08f, materialInstance = soulEmberMaterial, position = Position(x = x, y = 1.43f, z = -3.15f))
                 }
