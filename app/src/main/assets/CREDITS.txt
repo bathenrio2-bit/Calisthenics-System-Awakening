@@ -1,0 +1,9 @@
+3D CHARACTER ASSETS
+
+Black Knight (player character)
+Created by vinish.dev
+Source: https://vinish.dev/free-3d-models/knights
+License: Creative Commons Attribution 4.0 (CC BY 4.0)
+Model is used in the app as the rigged player character. Attribution retained as required by the license.
+
+The enemy model mythic_brute.glb remains the existing project prototype asset.
