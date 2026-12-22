@@ -617,7 +617,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
     var enemyModelNode by remember { mutableStateOf<ModelNode?>(null) }
 
-    LaunchedEffect(day, monsterHp) {
+    LaunchedEffect(day) {
         while (monsterHp > 0 && heroHp > 0) {
             delay(if (isBoss) 1900 else 2400)
             if (monsterHp > 0 && heroHp > 0) {
