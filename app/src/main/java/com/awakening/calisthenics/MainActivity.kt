@@ -42,7 +42,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -804,7 +803,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     if (monsterHp <= 0) {
                         FilledTonalButton(onClick = { onVictory(reward) }) { Text("RÉCUPÉRER LE BUTIN • +$reward XP") }
                     } else {
-                        FilledTonalButton(onClick = onVictory.let { { } }) { Text("FERMER") }
+                        FilledTonalButton(onClick = {
+                            heroHp = 100
+                            monsterHp = 100
+                            playerX = -0.95f
+                            playerZ = 0.35f
+                            combatBonus = 0
+                            combatLog = "Tu te relèves. Le combat reprend."
+                        }) { Text("SE RELEVER") }
                     }
                 }
             }
