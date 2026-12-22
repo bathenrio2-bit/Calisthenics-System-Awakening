@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 private val Night = Color(0xFF080D1B)
 private val Panel = Color(0xFF111B31)
@@ -34,17 +36,84 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("awakening_progress", MODE_PRIVATE)
         setContent {
             var completed by rememberSaveable { mutableStateOf(prefs.getBoolean("day1_done", false)) }
-            AwakeningScreen(completed) {
-                completed = it
-                prefs.edit().putBoolean("day1_done", it).apply()
+            var totalXp by rememberSaveable { mutableIntStateOf(prefs.getInt("total_xp", if (completed) 120 else 0)) }
+            var bonusXp by rememberSaveable { mutableIntStateOf(prefs.getInt("bonus_xp", 0)) }
+            var streak by rememberSaveable { mutableIntStateOf(prefs.getInt("streak", if (completed) 1 else 0)) }
+            var disciplineRank by rememberSaveable { mutableIntStateOf(prefs.getInt("discipline_rank", 1)) }
+            var lastWorkoutDate by rememberSaveable { mutableStateOf(prefs.getString("last_workout_date", if (completed) LocalDate.now().toString() else null)) }
+            var message by rememberSaveable { mutableStateOf("") }
+
+            val today = LocalDate.now()
+            val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val daysAway = lastDate?.let { ChronoUnit.DAYS.between(it, today).toInt().coerceAtLeast(0) } ?: 0
+            val bonusSuspended = lastDate != null && daysAway >= 3
+
+            fun saveProgress() {
+                prefs.edit()
+                    .putBoolean("day1_done", completed)
+                    .putInt("total_xp", totalXp)
+                    .putInt("bonus_xp", bonusXp)
+                    .putInt("streak", streak)
+                    .putInt("discipline_rank", disciplineRank)
+                    .putString("last_workout_date", lastWorkoutDate)
+                    .apply()
             }
+
+            AwakeningScreen(
+                completed, totalXp, bonusXp, streak, disciplineRank, daysAway,
+                lastDate != null, bonusSuspended, message,
+                onComplete = {
+                    if (lastDate == today) {
+                        message = "Séance déjà validée aujourd'hui. La récupération compte aussi."
+                    } else {
+                        when {
+                            lastDate == null -> {
+                                streak = 1
+                                message = "Première séance enregistrée. Ton éveil commence."
+                            }
+                            daysAway in 3..5 -> {
+                                streak = 1
+                                bonusXp = 0
+                                message = "Régularité interrompue : bonus remis à zéro. Tu repars sur une nouvelle série."
+                            }
+                            daysAway in 6..10 -> {
+                                bonusXp = (bonusXp * 0.95f).toInt()
+                                streak = 1
+                                message = "Pénalité modérée : 5 % de l'XP bonus perdue. Les bonus reprennent avec ta reprise."
+                            }
+                            daysAway >= 11 -> {
+                                totalXp = (totalXp * 0.90f).toInt()
+                                bonusXp = 0
+                                streak = 1
+                                disciplineRank = (disciplineRank - 1).coerceAtLeast(1)
+                                message = "Pénalité importante : 10 % de l'XP totale perdue et rang de discipline diminué. Tu peux reconstruire ta régularité."
+                            }
+                            else -> {
+                                streak = if (daysAway == 1) streak + 1 else 1
+                                message = "Bonne reprise. Ta régularité continue de progresser."
+                            }
+                        }
+                        totalXp += 120
+                        if (daysAway < 3 && lastDate != null) {
+                            bonusXp += 20
+                            totalXp += 20
+                        }
+                        completed = true
+                        lastWorkoutDate = today.toString()
+                        saveProgress()
+                    }
+                }
+            )
         }
     }
 }
 
 @Composable
-private fun AwakeningScreen(completed: Boolean, onCompletedChange: (Boolean) -> Unit) {
-    val xp = if (completed) 120 else 0
+private fun AwakeningScreen(
+    completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
+    daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
+    onComplete: () -> Unit
+) {
     MaterialTheme(colorScheme = darkColorScheme(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
         onBackground = Color.White, onSurface = Color.White
@@ -61,7 +130,7 @@ private fun AwakeningScreen(completed: Boolean, onCompletedChange: (Boolean) -> 
                         Text("AWAKENING", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black)
                     }
                     Surface(color = Color(0xFF172744), shape = RoundedCornerShape(14.dp)) {
-                        Text("V 0.1", color = Blue, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontWeight = FontWeight.Bold)
+                        Text("V 0.2", color = Blue, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -77,13 +146,31 @@ private fun AwakeningScreen(completed: Boolean, onCompletedChange: (Boolean) -> 
                             Icon(Icons.Default.FitnessCenter, null, tint = Blue, modifier = Modifier.size(42.dp))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("$xp / 500 XP", color = Muted, fontSize = 12.sp)
-                            Text(if (completed) "24%" else "0%", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("$totalXp XP  •  +$bonusXp XP bonus", color = Muted, fontSize = 12.sp)
+                            Text("\${(totalXp % 500) * 100 / 500}% du niveau", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        LinearProgressIndicator(progress = { xp / 500f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Blue, trackColor = Color(0xFF263550))
+                        LinearProgressIndicator(progress = { (totalXp % 500) / 500f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Blue, trackColor = Color(0xFF263550))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Stat("FORCE", "01"); Stat("ENDURANCE", "01"); Stat("DISCIPLINE", if (completed) "02" else "01")
+                            Stat("FORCE", "01")
+                            Stat("ENDURANCE", "01")
+                            Stat("DISCIPLINE", disciplineRank.toString().padStart(2, '0'))
                         }
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = if (bonusSuspended) Color(0xFF392B24) else Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (bonusSuspended) "DISCIPLINE • BONUS SUSPENDUS" else "DISCIPLINE • BONUS ACTIFS", color = if (bonusSuspended) Color(0xFFFFB36B) else Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(
+                            when {
+                                !hasWorkout -> "Enregistre ta première séance pour lancer ta progression."
+                                bonusSuspended -> "$daysAway jours depuis la dernière séance. Les bonus de régularité sont suspendus jusqu'à ta reprise."
+                                else -> "Série actuelle : $streak séance(s). Continue sur cette lancée."
+                            },
+                            color = Color.White, fontSize = 13.sp
+                        )
+                        Text("XP bonus de régularité : $bonusXp", color = Muted, fontSize = 12.sp)
                     }
                 }
             }
@@ -118,14 +205,14 @@ private fun AwakeningScreen(completed: Boolean, onCompletedChange: (Boolean) -> 
                         HorizontalDivider(color = Color(0xFF283650))
                         ExerciseRow("Mobilité des épaules", "5 minutes • contrôle lent")
                         FilledTonalButton(
-                            onClick = { onCompletedChange(!completed) },
-                            modifier = Modifier.fillMaxWidth(),
+                            onClick = onComplete, modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF173B58), contentColor = Blue)
                         ) {
                             Icon(Icons.Default.CheckCircle, null)
                             Spacer(Modifier.width(8.dp))
-                            Text(if (completed) "ANNULER LA VALIDATION" else "VALIDER LA SÉANCE • +120 XP", fontWeight = FontWeight.Bold)
+                            Text(if (completed) "VALIDER LA SÉANCE SUIVANTE" else "VALIDER LA SÉANCE • +120 XP", fontWeight = FontWeight.Bold)
                         }
+                        if (message.isNotBlank()) Text(message, color = Blue, fontSize = 12.sp)
                     }
                 }
             }
@@ -136,7 +223,7 @@ private fun AwakeningScreen(completed: Boolean, onCompletedChange: (Boolean) -> 
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("RÈGLE DU SYSTÈME", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text("La régularité avant l'intensité. Arrête en cas de douleur et adapte les répétitions à ton niveau.", color = Muted, fontSize = 12.sp)
+                            Text("Les jours de repos prévus et les pauses justifiées pour maladie ou blessure ne doivent pas déclencher de pénalité. La régularité avant l'intensité.", color = Muted, fontSize = 12.sp)
                         }
                     }
                 }
@@ -150,7 +237,7 @@ private fun AwakeningScreen(completed: Boolean, onCompletedChange: (Boolean) -> 
 private fun Stat(label: String, value: String) {
     Column {
         Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
 }
 
