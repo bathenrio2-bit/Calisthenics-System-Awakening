@@ -799,6 +799,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val runeMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF58352F), metallic = 0.62f, roughness = 0.52f)
             }
+            val coldIronMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF202832), metallic = 0.78f, roughness = 0.38f)
+            }
+            val obsidianMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF0B0D12), metallic = 0.32f, roughness = 0.72f)
+            }
+            val soulEmberMaterial = remember(materialLoader) {
+                materialLoader.createColorInstance(Color(0xFF9A4935), metallic = 0.42f, roughness = 0.36f)
+            }
             SceneView(
                 modifier = Modifier.fillMaxSize(),
                 engine = engine,
@@ -888,6 +897,40 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 CylinderNode(radius = 3.55f, height = 0.035f, materialInstance = runeMaterial, position = Position(y = 0.055f))
                 CylinderNode(radius = 3.42f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.085f))
                 CylinderNode(radius = 2.45f, height = 0.018f, materialInstance = stoneMaterial, position = Position(y = 0.101f))
+
+                // Anneaux concentriques de métal noir et de pierre taillée : le cercle devient un ancien sceau.
+                CylinderNode(radius = 3.18f, height = 0.045f, materialInstance = obsidianMaterial, position = Position(y = 0.112f))
+                CylinderNode(radius = 3.02f, height = 0.026f, materialInstance = coldIronMaterial, position = Position(y = 0.145f))
+                CylinderNode(radius = 2.91f, height = 0.018f, materialInstance = runeMaterial, position = Position(y = 0.163f))
+                CylinderNode(radius = 2.72f, height = 0.022f, materialInstance = obsidianMaterial, position = Position(y = 0.178f))
+
+                // Dalles brisées autour du sceau, avec des hauteurs alternées pour casser la répétition.
+                repeat(28) { index ->
+                    val angle = index * (2.0 * Math.PI / 28.0)
+                    val radius = if (index % 4 == 0) 3.72f else 3.88f
+                    val x = kotlin.math.cos(angle).toFloat() * radius
+                    val z = kotlin.math.sin(angle).toFloat() * radius
+                    val tileRadius = if (index % 3 == 0) 0.31f else 0.23f
+                    CylinderNode(
+                        radius = tileRadius,
+                        height = if (index % 2 == 0) 0.13f else 0.075f,
+                        materialInstance = if (index % 3 == 0) coldIronMaterial else wornStoneMaterial,
+                        position = Position(x = x, y = 0.075f, z = z)
+                    )
+                }
+
+                // Marques runiques rouge braise incrustées dans le pourtour du cercle.
+                repeat(16) { index ->
+                    val angle = index * (2.0 * Math.PI / 16.0)
+                    val x = kotlin.math.cos(angle).toFloat() * 3.31f
+                    val z = kotlin.math.sin(angle).toFloat() * 3.31f
+                    CylinderNode(
+                        radius = if (index % 4 == 0) 0.105f else 0.065f,
+                        height = 0.035f,
+                        materialInstance = soulEmberMaterial,
+                        position = Position(x = x, y = 0.19f, z = z)
+                    )
+                }
 
                 // Monolithes irréguliers : les hauteurs cassées évitent l'effet de colonnes uniformes.
                 listOf(
