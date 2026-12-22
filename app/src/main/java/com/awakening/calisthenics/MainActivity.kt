@@ -18,6 +18,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -585,7 +587,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             colors = CardDefaults.cardColors(containerColor = Color(0xFF0A1327))
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(16.dp),
+                Modifier.fillMaxWidth().heightIn(max = 680.dp).verticalScroll(rememberScrollState()).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
@@ -609,31 +611,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     }
                     LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFFF6868), trackColor = Color(0xFF392B3A))
                 }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF14233E)), shape = RoundedCornerShape(15.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(56.dp).background(Color(0xFF243B5D), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                            Text("🛡️", fontSize = 29.sp)
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("TON COMBATTANT • NIVEAU " + (playerXp / 500 + 1), color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            Text(evolution + " éveillé", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("Équipement : $weapon", color = Muted, fontSize = 10.sp)
-                        }
-                    }
-                }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101D34)), shape = RoundedCornerShape(13.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("ARBRE D'ÉVOLUTION", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        skills.forEach { skill ->
-                            val unlocked = playerXp >= skill.second
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (unlocked) "◆" else "◇", color = if (unlocked) Blue else Muted, fontSize = 12.sp)
-                                Spacer(Modifier.width(7.dp))
-                                Text(skill.first, color = if (unlocked) Color.White else Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
-                                Text(if (unlocked) "DÉBLOQUÉ" else skill.second.toString() + " XP", color = if (unlocked) Blue else Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF172744)), shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("ACTIONS DE COMBAT", color = Blue, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                        Text("ATTAQUER • dégâts directs pour affaiblir rapidement l'ennemi.", color = Color.White, fontSize = 10.sp)
+                        Text("PARER • bloque l'assaut et réalise une contre-attaque plus tactique.", color = Color.White, fontSize = 10.sp)
+                        Text("POUVOIR • libère une attaque énergétique, plus puissante selon ton évolution.", color = Color.White, fontSize = 10.sp)
                     }
                 }
                 Text(if (round < 3) phaseLabel else "COMBAT TERMINÉ", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -673,6 +656,34 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         Text("RÉCUPÉRER LE BUTIN • +$reward XP", fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     }
                 }
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF14233E)), shape = RoundedCornerShape(15.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(56.dp).background(Color(0xFF243B5D), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                            Text("🛡️", fontSize = 29.sp)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("TON COMBATTANT • NIVEAU " + (playerXp / 500 + 1), color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(evolution + " éveillé", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("Équipement : $weapon", color = Muted, fontSize = 10.sp)
+                        }
+                    }
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101D34)), shape = RoundedCornerShape(13.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("ARBRE D'ÉVOLUTION", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        skills.forEach { skill ->
+                            val unlocked = playerXp >= skill.second
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (unlocked) "◆" else "◇", color = if (unlocked) Blue else Muted, fontSize = 12.sp)
+                                Spacer(Modifier.width(7.dp))
+                                Text(skill.first, color = if (unlocked) Color.White else Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                Text(if (unlocked) "DÉBLOQUÉ" else skill.second.toString() + " XP", color = if (unlocked) Blue else Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+
                 Text("Aucune défaite ne retire d'XP et aucun exercice supplémentaire n'est imposé. Les références mythologiques seront documentées et respectées.", color = Muted, fontSize = 9.sp)
             }
         }
