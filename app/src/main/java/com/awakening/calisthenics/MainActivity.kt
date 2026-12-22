@@ -5,9 +5,6 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -680,8 +677,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         Text("ARÈNE 3D • FILAMENT", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Black)
                         Text(if (isBoss) "BOSS MYTHIQUE" else "MENACE", color = Color(0xFFFF9AAB), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     }
-                    AnimatedVisibility(visible = round > 0, modifier = Modifier.align(Alignment.Center), enter = fadeIn() + scaleIn()) {
-                        Text(when (chosenAction) { "Attaque" -> "IMPACT"; "Parade" -> "CONTRE"; "Pouvoir" -> "ÉVEIL"; else -> "✨" }, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    if (round > 0) {
+                        Text(
+                            when (chosenAction) { "Attaque" -> "IMPACT"; "Parade" -> "CONTRE"; "Pouvoir" -> "ÉVEIL"; else -> "✨" },
+                            modifier = Modifier.align(Alignment.Center),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black
+                        )
                     }
                     Text(monsterSymbol, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp), fontSize = 15.sp)
                 }
