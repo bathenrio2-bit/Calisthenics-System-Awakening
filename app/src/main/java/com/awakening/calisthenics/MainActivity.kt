@@ -15,6 +15,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +34,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -595,27 +600,87 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             ) {
                 Text("AWAKENING • BESTIAIRE SAISONNIER", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Text("SAISON ${seasonIndex + 1} • JOUR ${dayInSeason + 1} / 30", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Box(
-                    Modifier.fillMaxWidth().height(132.dp).background(Color(0xFF202D4A), RoundedCornerShape(20.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("TOI", color = Blue, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                            Text("🥷", fontSize = 43.sp, modifier = Modifier.graphicsLayer(translationX = playerLunge))
-                            Text(weapon, color = Muted, fontSize = 8.sp)
+                Box(Modifier.fillMaxWidth().height(218.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val w = size.width
+                        val h = size.height
+                        drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF101B35), Color(0xFF273454), Color(0xFF080D1B))))
+                        listOf(0.08f to 0.18f, 0.19f to 0.10f, 0.43f to 0.16f, 0.62f to 0.08f, 0.88f to 0.17f, 0.94f to 0.35f).forEach { (x, y) ->
+                            drawCircle(Color(0xFFB8D9FF).copy(alpha = 0.55f), 2.2f, Offset(w * x, h * y))
                         }
-                        AnimatedVisibility(visible = round > 0, enter = fadeIn() + scaleIn()) {
-                            Text(when (chosenAction) { "Attaque" -> "💥"; "Parade" -> "🛡️"; "Pouvoir" -> "⚡"; else -> "✨" }, fontSize = 28.sp)
+                        drawCircle(Color(0xFF6D63D9).copy(alpha = 0.13f), h * 0.42f, Offset(w * 0.76f, h * 0.50f))
+                        drawCircle(Color(0xFF39BFFF).copy(alpha = 0.10f), h * 0.34f, Offset(w * 0.25f, h * 0.54f))
+                        drawLine(Color(0xFF7789B2).copy(alpha = 0.5f), Offset(0f, h * 0.79f), Offset(w, h * 0.79f), 2f)
+                        for (i in 0..5) drawLine(Color(0xFF7182A8).copy(alpha = 0.16f), Offset(w * 0.5f, h * 0.79f), Offset(w * (i / 5f), h), 1.2f)
+                        drawOval(Color.Black.copy(alpha = 0.35f), Offset(w * 0.12f, h * 0.76f), androidx.compose.ui.geometry.Size(w * 0.25f, h * 0.10f))
+                        drawOval(Color.Black.copy(alpha = 0.42f), Offset(w * 0.63f, h * 0.75f), androidx.compose.ui.geometry.Size(w * 0.29f, h * 0.12f))
+
+                        // Silhouette du héros : heaume, armure, cape et lame lumineuse.
+                        val px = w * 0.27f + playerLunge * density
+                        drawCircle(Color(0xFF43C9FF).copy(alpha = 0.18f), h * 0.24f, Offset(px, h * 0.52f))
+                        drawCircle(Color(0xFF182A49), h * 0.075f, Offset(px, h * 0.29f))
+                        val helmet = Path().apply {
+                            moveTo(px - h * 0.09f, h * 0.30f); lineTo(px - h * 0.06f, h * 0.20f)
+                            lineTo(px + h * 0.04f, h * 0.18f); lineTo(px + h * 0.09f, h * 0.29f)
+                            lineTo(px + h * 0.04f, h * 0.34f); lineTo(px - h * 0.07f, h * 0.34f); close()
                         }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(if (isBoss) "BOSS" else "ENNEMI", color = Color(0xFFFF8888), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                            Box(Modifier.size(76.dp).graphicsLayer(scaleX = aura, scaleY = aura, translationX = monsterRecoil + enemyShift).background(Purple.copy(alpha = 0.18f), RoundedCornerShape(50.dp)), contentAlignment = Alignment.Center) {
-                                Text(monsterSymbol, fontSize = 48.sp)
-                            }
-                            Text(monsterName, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        drawPath(helmet, Color(0xFF9AB6D9))
+                        drawLine(Color(0xFF53D8FF), Offset(px - h * 0.045f, h * 0.29f), Offset(px + h * 0.045f, h * 0.29f), 3.2f)
+                        val torso = Path().apply {
+                            moveTo(px - h * 0.08f, h * 0.37f); lineTo(px + h * 0.08f, h * 0.37f)
+                            lineTo(px + h * 0.12f, h * 0.58f); lineTo(px, h * 0.66f)
+                            lineTo(px - h * 0.12f, h * 0.58f); close()
+                        }
+                        drawPath(torso, Color(0xFF263D60))
+                        drawLine(Color(0xFF83DFFF), Offset(px, h * 0.40f), Offset(px, h * 0.61f), 3f)
+                        drawLine(Color(0xFF9AB6D9), Offset(px - h * 0.07f, h * 0.42f), Offset(px - h * 0.17f, h * 0.58f), 9f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFF9AB6D9), Offset(px + h * 0.07f, h * 0.42f), Offset(px + h * 0.16f, h * 0.54f), 9f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFF263D60), Offset(px - h * 0.04f, h * 0.62f), Offset(px - h * 0.09f, h * 0.79f), 11f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFF263D60), Offset(px + h * 0.04f, h * 0.62f), Offset(px + h * 0.09f, h * 0.79f), 11f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFFBDEEFF), Offset(px + h * 0.15f, h * 0.53f), Offset(px + h * 0.25f, h * 0.34f), 4f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFF4BCBFF), Offset(px + h * 0.14f, h * 0.55f), Offset(px + h * 0.24f, h * 0.36f), 1.5f)
+
+                        // Créature adverse : silhouette massive, ailes, cornes et yeux incandescents.
+                        val mx = w * 0.75f + (monsterRecoil + enemyShift) * density
+                        drawCircle(Color(0xFFFF536F).copy(alpha = 0.12f * aura), h * 0.29f, Offset(mx, h * 0.53f))
+                        val wing = Path().apply {
+                            moveTo(mx - h * 0.08f, h * 0.43f); lineTo(mx - h * 0.28f, h * 0.24f)
+                            lineTo(mx - h * 0.24f, h * 0.52f); lineTo(mx - h * 0.13f, h * 0.62f); close()
+                        }
+                        drawPath(wing, Color(0xFF342D52))
+                        val body = Path().apply {
+                            moveTo(mx - h * 0.15f, h * 0.42f); lineTo(mx - h * 0.10f, h * 0.32f)
+                            lineTo(mx + h * 0.08f, h * 0.29f); lineTo(mx + h * 0.17f, h * 0.43f)
+                            lineTo(mx + h * 0.14f, h * 0.68f); lineTo(mx, h * 0.77f)
+                            lineTo(mx - h * 0.14f, h * 0.67f); close()
+                        }
+                        drawPath(body, Color(0xFF49334F))
+                        drawLine(Color(0xFF9C668D), Offset(mx - h * 0.10f, h * 0.48f), Offset(mx - h * 0.18f, h * 0.68f), 8f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFF9C668D), Offset(mx + h * 0.10f, h * 0.48f), Offset(mx + h * 0.19f, h * 0.67f), 8f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFFB98AA7), Offset(mx - h * 0.07f, h * 0.32f), Offset(mx - h * 0.16f, h * 0.15f), 7f, cap = StrokeCap.Round)
+                        drawLine(Color(0xFFB98AA7), Offset(mx + h * 0.07f, h * 0.32f), Offset(mx + h * 0.17f, h * 0.15f), 7f, cap = StrokeCap.Round)
+                        drawCircle(Color(0xFFFF526D), 3.5f, Offset(mx - h * 0.055f, h * 0.40f))
+                        drawCircle(Color(0xFFFF526D), 3.5f, Offset(mx + h * 0.055f, h * 0.40f))
+                        drawLine(Color(0xFFDAA6B8), Offset(mx - h * 0.07f, h * 0.72f), Offset(mx - h * 0.11f, h * 0.80f), 4f)
+                        drawLine(Color(0xFFDAA6B8), Offset(mx + h * 0.07f, h * 0.72f), Offset(mx + h * 0.11f, h * 0.80f), 4f)
+
+                        if (round > 0) {
+                            val fx = w * 0.51f
+                            val fy = h * 0.48f
+                            val flashColor = when (chosenAction) { "Attaque" -> Color(0xFFFFC46B); "Parade" -> Color(0xFF8EEBFF); else -> Color(0xFFB89BFF) }
+                            drawCircle(flashColor.copy(alpha = 0.22f), h * 0.13f, Offset(fx, fy))
+                            drawLine(flashColor, Offset(fx - h * 0.10f, fy + h * 0.10f), Offset(fx + h * 0.10f, fy - h * 0.10f), 5f, cap = StrokeCap.Round)
+                            drawLine(Color.White.copy(alpha = 0.9f), Offset(fx - h * 0.07f, fy - h * 0.02f), Offset(fx + h * 0.07f, fy + h * 0.02f), 2f)
                         }
                     }
+                    Column(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp)) {
+                        Text("HÉROS ÉVEILLÉ", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Black)
+                        Text(if (isBoss) "BOSS MYTHIQUE" else "MENACE", color = Color(0xFFFF9AAB), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    }
+                    AnimatedVisibility(visible = round > 0, modifier = Modifier.align(Alignment.Center), enter = fadeIn() + scaleIn()) {
+                        Text(when (chosenAction) { "Attaque" -> "IMPACT"; "Parade" -> "CONTRE"; "Pouvoir" -> "ÉVEIL"; else -> "✨" }, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    }
+                    Text(monsterSymbol, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp), fontSize = 15.sp)
                 }
                 Text(monsterName, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
                 Text(monsterCulture.uppercase() + " • RANG " + rankLabel + bossLabel, color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
