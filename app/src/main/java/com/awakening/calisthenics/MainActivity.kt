@@ -594,6 +594,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val hpLabel = monsterHp.toString() + " / 100"
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
     val haptic = LocalHapticFeedback.current
+    val seasonalEnemyTint = listOf(Color(0xFF704052), Color(0xFF4E665A), Color(0xFF62508A), Color(0xFF80613E))[seasonIndex]
 
     Dialog(onDismissRequest = {}) {
         Card(
@@ -626,9 +627,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val glowMaterial = remember(materialLoader) {
                         materialLoader.createColorInstance(Color(0xFF54CFFF), metallic = 0.35f, roughness = 0.24f, reflectance = 0.7f)
                     }
-                    val enemyMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFF512E4C), metallic = 0.25f, roughness = 0.58f)
+                    val enemyMaterial = remember(materialLoader, seasonalEnemyTint) {
+                        materialLoader.createColorInstance(seasonalEnemyTint, metallic = 0.32f, roughness = 0.52f)
                     }
+                    val heroOffset = playerLunge / 100f
+                    val enemyOffset = (enemyShift + monsterRecoil) / 100f
                     val emberMaterial = remember(materialLoader) {
                         materialLoader.createColorInstance(Color(0xFFE45B72), metallic = 0.3f, roughness = 0.25f)
                     }
@@ -642,7 +645,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         // Sol et estrade circulaire de l'arène.
                         PlaneNode(size = Size(x = 9f, z = 9f), materialInstance = floorMaterial, position = Position(y = -0.22f))
                         CylinderNode(radius = 2.35f, height = 0.18f, materialInstance = stoneMaterial, position = Position(y = -0.12f))
-                        CylinderNode(radius = 2.18f, height = 0.035f, materialInstance = trimMaterial, position = Position(y = -0.015f))
+                        CylinderNode(radius = 2.18f * aura, height = 0.035f, materialInstance = trimMaterial, position = Position(y = -0.015f))
                         CylinderNode(radius = 1.98f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.012f))
 
                         // Colonnes et arche monumentale en arrière-plan.
@@ -655,26 +658,26 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         CubeNode(size = Size(x = 0.12f, y = 2.0f, z = 0.12f), materialInstance = trimMaterial, position = Position(y = 1.1f, z = -1.18f))
 
                         // Combattant : armure, heaume, épaulières et lame lumineuse.
-                        SphereNode(radius = 0.19f, materialInstance = heroMaterial, position = Position(x = -0.95f, y = 0.88f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.34f, y = 0.19f, z = 0.3f), materialInstance = trimMaterial, position = Position(x = -0.95f, y = 1.02f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.48f, y = 0.58f, z = 0.28f), materialInstance = heroMaterial, position = Position(x = -0.95f, y = 0.48f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.12f, y = 0.58f, z = 0.14f), materialInstance = stoneMaterial, position = Position(x = -1.13f, y = 0.02f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.12f, y = 0.58f, z = 0.14f), materialInstance = stoneMaterial, position = Position(x = -0.77f, y = 0.02f, z = 0.05f))
-                        SphereNode(radius = 0.13f, materialInstance = trimMaterial, position = Position(x = -1.28f, y = 0.58f, z = 0.05f))
-                        SphereNode(radius = 0.13f, materialInstance = trimMaterial, position = Position(x = -0.62f, y = 0.58f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.055f, y = 0.78f, z = 0.07f), materialInstance = glowMaterial, position = Position(x = -0.48f, y = 0.67f, z = 0.08f), rotation = Rotation(z = -24f))
+                        SphereNode(radius = 0.19f, materialInstance = heroMaterial, position = Position(x = (-0.95f + heroOffset), y = 0.88f, z = 0.05f))
+                        CubeNode(size = Size(x = 0.34f, y = 0.19f, z = 0.3f), materialInstance = trimMaterial, position = Position(x = (-0.95f + heroOffset), y = 1.02f, z = 0.05f))
+                        CubeNode(size = Size(x = 0.48f, y = 0.58f, z = 0.28f), materialInstance = heroMaterial, position = Position(x = (-0.95f + heroOffset), y = 0.48f, z = 0.05f))
+                        CubeNode(size = Size(x = 0.12f, y = 0.58f, z = 0.14f), materialInstance = stoneMaterial, position = Position(x = (-1.13f + heroOffset), y = 0.02f, z = 0.05f))
+                        CubeNode(size = Size(x = 0.12f, y = 0.58f, z = 0.14f), materialInstance = stoneMaterial, position = Position(x = (-0.77f + heroOffset), y = 0.02f, z = 0.05f))
+                        SphereNode(radius = 0.13f, materialInstance = trimMaterial, position = Position(x = (-1.28f + heroOffset), y = 0.58f, z = 0.05f))
+                        SphereNode(radius = 0.13f, materialInstance = trimMaterial, position = Position(x = (-0.62f + heroOffset), y = 0.58f, z = 0.05f))
+                        CubeNode(size = Size(x = 0.055f, y = 0.78f, z = 0.07f), materialInstance = glowMaterial, position = Position(x = (-0.48f + heroOffset), y = 0.67f, z = 0.08f), rotation = Rotation(z = -24f))
 
                         // Créature adverse : silhouette massive, crâne, cornes et yeux ardents.
-                        CubeNode(size = Size(x = 0.82f, y = 0.88f, z = 0.52f), materialInstance = enemyMaterial, position = Position(x = 1.08f, y = 0.48f, z = -0.05f))
-                        SphereNode(radius = 0.34f, materialInstance = enemyMaterial, position = Position(x = 1.08f, y = 1.12f, z = -0.05f))
-                        SphereNode(radius = 0.075f, materialInstance = emberMaterial, position = Position(x = 0.94f, y = 1.16f, z = 0.24f))
-                        SphereNode(radius = 0.075f, materialInstance = emberMaterial, position = Position(x = 1.22f, y = 1.16f, z = 0.24f))
-                        CylinderNode(radius = 0.09f, height = 0.5f, materialInstance = trimMaterial, position = Position(x = 0.83f, y = 1.48f, z = -0.05f), rotation = Rotation(z = -28f))
-                        CylinderNode(radius = 0.09f, height = 0.5f, materialInstance = trimMaterial, position = Position(x = 1.33f, y = 1.48f, z = -0.05f), rotation = Rotation(z = 28f))
-                        CubeNode(size = Size(x = 0.2f, y = 0.62f, z = 0.2f), materialInstance = enemyMaterial, position = Position(x = 0.56f, y = 0.52f, z = -0.05f), rotation = Rotation(z = -18f))
-                        CubeNode(size = Size(x = 0.2f, y = 0.62f, z = 0.2f), materialInstance = enemyMaterial, position = Position(x = 1.6f, y = 0.52f, z = -0.05f), rotation = Rotation(z = 18f))
-                        CylinderNode(radius = 0.13f, height = 0.62f, materialInstance = enemyMaterial, position = Position(x = 0.86f, y = -0.05f, z = -0.05f))
-                        CylinderNode(radius = 0.13f, height = 0.62f, materialInstance = enemyMaterial, position = Position(x = 1.3f, y = -0.05f, z = -0.05f))
+                        CubeNode(size = Size(x = 0.82f, y = 0.88f, z = 0.52f), materialInstance = enemyMaterial, position = Position(x = (1.08f + enemyOffset), y = 0.48f, z = -0.05f))
+                        SphereNode(radius = 0.34f, materialInstance = enemyMaterial, position = Position(x = (1.08f + enemyOffset), y = 1.12f, z = -0.05f))
+                        SphereNode(radius = 0.075f, materialInstance = emberMaterial, position = Position(x = (0.94f + enemyOffset), y = 1.16f, z = 0.24f))
+                        SphereNode(radius = 0.075f, materialInstance = emberMaterial, position = Position(x = (1.22f + enemyOffset), y = 1.16f, z = 0.24f))
+                        CylinderNode(radius = 0.09f, height = 0.5f, materialInstance = trimMaterial, position = Position(x = (0.83f + enemyOffset), y = 1.48f, z = -0.05f), rotation = Rotation(z = -28f))
+                        CylinderNode(radius = 0.09f, height = 0.5f, materialInstance = trimMaterial, position = Position(x = (1.33f + enemyOffset), y = 1.48f, z = -0.05f), rotation = Rotation(z = 28f))
+                        CubeNode(size = Size(x = 0.2f, y = 0.62f, z = 0.2f), materialInstance = enemyMaterial, position = Position(x = (0.56f + enemyOffset), y = 0.52f, z = -0.05f), rotation = Rotation(z = -18f))
+                        CubeNode(size = Size(x = 0.2f, y = 0.62f, z = 0.2f), materialInstance = enemyMaterial, position = Position(x = (1.6f + enemyOffset), y = 0.52f, z = -0.05f), rotation = Rotation(z = 18f))
+                        CylinderNode(radius = 0.13f, height = 0.62f, materialInstance = enemyMaterial, position = Position(x = (0.86f + enemyOffset), y = -0.05f, z = -0.05f))
+                        CylinderNode(radius = 0.13f, height = 0.62f, materialInstance = enemyMaterial, position = Position(x = (1.3f + enemyOffset), y = -0.05f, z = -0.05f))
                     }
                     Column(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp)) {
                         Text("ARÈNE 3D • FILAMENT", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Black)
