@@ -602,6 +602,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     // directement dans la boucle de rendu pour éviter les recompositions à chaque frame.
     val worldPosition = remember(day) { floatArrayOf(-0.95f, 0.35f) }
     val enemyPosition = remember(day) { floatArrayOf(0.95f, -0.55f) }
+    // Impulsion physique appliquée au gardien après chaque impact du joueur.
+    val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
     val movementVelocity = remember(day) { floatArrayOf(0f, 0f) }
     val cameraPosition = remember(day) { floatArrayOf(-0.95f, 2.85f, 4.85f) }
     val facingDirection = remember(day) { floatArrayOf(0f, -1f) }
@@ -703,12 +705,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
         if (monsterHp <= 0 || heroHp <= 0) return
         when (action) {
             "Attaque" -> {
+                val dx = enemyPosition[0] - worldPosition[0]
+                val dz = enemyPosition[1] - worldPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                enemyKnockback[0] = dx / distance * 3.2f
+                enemyKnockback[1] = dz / distance * 3.2f
                 monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
                 combatBonus += 4
                 combatLog = "Ta lame frappe le gardien. Reste mobile."
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
             "Parade" -> {
+                val dx = enemyPosition[0] - worldPosition[0]
+                val dz = enemyPosition[1] - worldPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                enemyKnockback[0] = dx / distance * 2.0f
+                enemyKnockback[1] = dz / distance * 2.0f
                 heroHp = (heroHp + 8).coerceAtMost(100)
                 monsterHp = (monsterHp - 12).coerceAtLeast(0)
                 combatBonus += 6
@@ -720,6 +732,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     combatLog = "Le pouvoir éveillé nécessite 500 XP."
                     return
                 }
+                val dx = enemyPosition[0] - worldPosition[0]
+                val dz = enemyPosition[1] - worldPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                enemyKnockback[0] = dx / distance * 5.0f
+                enemyKnockback[1] = dz / distance * 5.0f
                 monsterHp = (monsterHp - if (playerXp >= 3000) 42 else 32).coerceAtLeast(0)
                 combatBonus += 8
                 combatLog = "Une onde runique déchire la brume."
@@ -815,6 +832,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             enemyPosition[0] += enemyDx * enemyStep
                             enemyPosition[1] += enemyDz * enemyStep
                         }
+                        // Recul amorti : l'ennemi encaisse physiquement les coups puis reprend sa poursuite.
+                        enemyPosition[0] += enemyKnockback[0] * dt
+                        enemyPosition[1] += enemyKnockback[1] * dt
+                        val knockbackDamping = kotlin.math.exp(-7.5f * dt)
+                        enemyKnockback[0] *= knockbackDamping
+                        enemyKnockback[1] *= knockbackDamping
+                        if (kotlin.math.abs(enemyKnockback[0]) < 0.035f) enemyKnockback[0] = 0f
+                        if (kotlin.math.abs(enemyKnockback[1]) < 0.035f) enemyKnockback[1] = 0f
                         val nextEnemyLocomotion = if (enemyDistance > 1.8f) "Run" else "Idle"
                         if (enemyLocomotion != nextEnemyLocomotion) enemyLocomotion = nextEnemyLocomotion
                         enemyModelNode?.let { enemy ->
@@ -1095,6 +1120,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             worldPosition[1] = 0.35f
                             enemyPosition[0] = 0.95f
                             enemyPosition[1] = -0.55f
+                            enemyKnockback[0] = 0f
+                            enemyKnockback[1] = 0f
                             movementVelocity[0] = 0f
                             movementVelocity[1] = 0f
                             combatBonus = 0
