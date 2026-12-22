@@ -37,6 +37,11 @@ jobs:
             "https://vinish-models.pages.dev/monsters/horned-demon.glb" \
             --output app/src/main/assets/models/mythic_brute.glb
           test "$(stat -c%s app/src/main/assets/models/mythic_brute.glb)" -gt 1000000
+      - name: Refine character materials for dark fantasy rendering
+        run: |
+          python3 tools/refine_character_materials.py
+          test "$(stat -c%s app/src/main/assets/models/awakening_hero.glb)" -gt 1000000
+          test "$(stat -c%s app/src/main/assets/models/mythic_brute.glb)" -gt 1000000
       - name: Generate high-resolution arena PBR textures
         run: |
           python3 -m pip install --user numpy pillow
