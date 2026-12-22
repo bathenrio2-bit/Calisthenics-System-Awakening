@@ -622,7 +622,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
                     enemyAttack += 1
                     combatLog = if (heroHp > 0) "$monsterName frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
-                    enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Attack", loop = false) }
+                    enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Attack", loop = false) }
                 } else {
                     combatLog = "$monsterName te traque dans les ruines. Garde tes distances."
                 }
@@ -644,6 +644,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 else -> "Idle"
             }
             node.playAnimation(clip, loop = true)
+        }
+    }
+
+    LaunchedEffect(day, enemyModelNode) {
+        enemyModelNode?.let { node ->
+            node.playingAnimations.clear()
+            node.playAnimation("Idle", loop = true)
         }
     }
 
