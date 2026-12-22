@@ -654,6 +654,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     // Impulsion de caméra brève pour donner du poids aux impacts sans perturber le suivi.
     val cameraShake = remember(day) { floatArrayOf(0f, 0f) }
     val facingDirection = remember(day) { floatArrayOf(0f, -1f) }
+    // Angle visé et angle courant séparés pour lisser les rotations du chevalier.
+    val heroYaw = remember(day) { floatArrayOf(kotlin.math.PI.toFloat()) }
     val previousFrameNanos = remember(day) { longArrayOf(0L) }
     var enemyAttackImpact by rememberSaveable(day) { mutableIntStateOf(0) }
     var enemyAttackActive by remember(day) { mutableStateOf(false) }
@@ -1010,15 +1012,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             facingDirection[0] = inputX / inputLength
                             facingDirection[1] = inputZ / inputLength
                         }
+                        // Rotation amortie : évite les changements brusques de direction.
+                        val targetHeroYaw = kotlin.math.atan2(facingDirection[0], facingDirection[1])
+                        val yawDelta = ((targetHeroYaw - heroYaw[0] + Math.PI.toFloat()) %
+                            (2f * Math.PI.toFloat()) + (2f * Math.PI.toFloat())) %
+                            (2f * Math.PI.toFloat()) - Math.PI.toFloat()
+                        heroYaw[0] += yawDelta * (1f - kotlin.math.exp(-14f * dt))
                         heroModelNode?.let { hero ->
                             hero.position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1])
-                            // En déplacement, le chevalier suit le joystick ; pendant un impact,
-                            // il se réoriente vers l'adversaire qui vient de le frapper.
-                            if (inputLength > 0.12f || heroStagger[0] > 0f) {
-                                hero.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
-                                    facingDirection[0].toDouble(), facingDirection[1].toDouble()
-                                )).toFloat())
-                            }
+                            hero.rotation = Rotation(y = Math.toDegrees(heroYaw[0].toDouble()).toFloat())
                         }
 
                         // Le gardien poursuit le joueur au lieu de rester figé à son point de départ.
