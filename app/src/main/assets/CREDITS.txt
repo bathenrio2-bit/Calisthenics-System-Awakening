@@ -7,3 +7,8 @@ License: Creative Commons Attribution 4.0 (CC BY 4.0)
 Model is used in the app as the rigged player character. Attribution retained as required by the license.
 
 The enemy model mythic_brute.glb remains the existing project prototype asset.
+
+Horned Demon (combat enemy)
+Created by vinish.dev
+Source: https://vinish.dev/free-3d-models/monsters
+License: Creative Commons Attribution 4.0 (CC BY 4.0)
