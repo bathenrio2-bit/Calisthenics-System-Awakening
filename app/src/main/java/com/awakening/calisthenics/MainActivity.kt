@@ -1,6 +1,8 @@
 package com.awakening.calisthenics
 
 import android.os.Bundle
+import android.media.AudioManager
+import android.media.ToneGenerator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
@@ -23,6 +25,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -56,6 +61,9 @@ class MainActivity : ComponentActivity() {
             var rewardTitle by rememberSaveable { mutableStateOf("") }
             var rewardBody by rememberSaveable { mutableStateOf("") }
             var rewardXp by rememberSaveable { mutableIntStateOf(0) }
+            var rewardKind by rememberSaveable { mutableStateOf("quest") }
+            var cinematicsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("cinematics_enabled", true)) }
+            var soundEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -79,6 +87,11 @@ class MainActivity : ComponentActivity() {
                 rewardTitle = rewardTitle,
                 rewardBody = rewardBody,
                 rewardXp = rewardXp,
+                rewardKind = rewardKind,
+                cinematicsEnabled = cinematicsEnabled,
+                soundEnabled = soundEnabled,
+                onCinematicsEnabledChange = { cinematicsEnabled = it; prefs.edit().putBoolean("cinematics_enabled", it).apply() },
+                onSoundEnabledChange = { soundEnabled = it; prefs.edit().putBoolean("sound_enabled", it).apply() },
                 showReward = showReward,
                 onDismissReward = { showReward = false },
                 onComplete = {
@@ -86,6 +99,7 @@ class MainActivity : ComponentActivity() {
                         message = "Séance déjà validée aujourd'hui. La récupération compte aussi."
                     } else {
                         val previousLevel = totalXp / 500
+                        val previousRank = disciplineRank
                         val firstQuest = lastDate == null
                         when {
                             lastDate == null -> {
@@ -114,6 +128,9 @@ class MainActivity : ComponentActivity() {
                                 message = "Bonne reprise. Ta régularité continue de progresser."
                             }
                         }
+                        val rankEvolution = daysAway < 3 && streak > 0 && streak % 7 == 0
+                        val specialReward = daysAway < 3 && streak > 0 && streak % 5 == 0
+                        if (rankEvolution) disciplineRank += 1
                         totalXp += 120
                         if (daysAway < 3 && lastDate != null) {
                             bonusXp += 20
@@ -124,28 +141,43 @@ class MainActivity : ComponentActivity() {
                         saveProgress()
                         rewardXp = if (daysAway in 6..10) 120 else if (daysAway >= 11) 120 else if (daysAway in 3..5) 120 else if (lastDate != null) 140 else 120
                         when {
+                            rankEvolution && disciplineRank > previousRank -> {
+                                rewardKind = "rank"
+                                rewardTitle = "ÉVOLUTION DU RANG !"
+                                rewardBody = "Sept étapes de régularité franchies. Ton rang de discipline s’élève."
+                            }
                             totalXp / 500 > previousLevel -> {
+                                rewardKind = "level"
                                 rewardTitle = "NOUVEAU NIVEAU !"
                                 rewardBody = "Ton entraînement porte ses fruits. Un nouveau palier vient d'être atteint."
                             }
                             daysAway >= 11 -> {
+                                rewardKind = "comeback"
                                 rewardTitle = "ÉPREUVE SURMONTÉE"
                                 rewardBody = "La pénalité importante est appliquée. Ta reprise marque le début de ta reconstruction."
                             }
                             daysAway in 3..10 -> {
+                                rewardKind = "comeback"
                                 rewardTitle = "REPRISE ENREGISTRÉE"
                                 rewardBody = "Tu as repris le chemin de l'entraînement. Tes bonus de régularité pourront se reconstruire."
                             }
                             firstQuest -> {
+                                rewardKind = "quest"
                                 rewardTitle = "QUÊTE ACCOMPLIE"
                                 rewardBody = "Le protocole est lancé. Ton éveil commence maintenant."
                             }
+                            specialReward -> {
+                                rewardKind = "special"
+                                rewardTitle = "RÉCOMPENSE SPÉCIALE !"
+                                rewardBody = "Une série de cinq séances vient d’être accomplie. Un bonus symbolique récompense ta constance."
+                            }
                             else -> {
+                                rewardKind = "standard"
                                 rewardTitle = "RÉCOMPENSE OBTENUE"
                                 rewardBody = "Ta discipline fait progresser ton personnage. Continue ainsi."
                             }
                         }
-                        showReward = true
+                        showReward = cinematicsEnabled
                     }
                 }
             )
@@ -157,8 +189,10 @@ class MainActivity : ComponentActivity() {
 private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
-    rewardTitle: String, rewardBody: String, rewardXp: Int, showReward: Boolean,
-    onDismissReward: () -> Unit, onComplete: () -> Unit
+    rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
+    cinematicsEnabled: Boolean, soundEnabled: Boolean,
+    onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
+    showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
 ) {
     MaterialTheme(colorScheme = darkColorScheme(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
@@ -274,22 +308,48 @@ private fun AwakeningScreen(
                         }
                     }
                 }
+                SettingsCard(cinematicsEnabled, soundEnabled, onCinematicsEnabledChange, onSoundEnabledChange)
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, onDismissReward)
+        if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         }
     }
 }
 
 @Composable
-private fun RewardCinematic(title: String, body: String, xp: Int, onDismiss: () -> Unit) {
+private fun RewardCinematic(title: String, body: String, xp: Int, kind: String, soundEnabled: Boolean, onDismiss: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(kind, soundEnabled) {
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (soundEnabled) {
+            runCatching {
+                val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 65)
+                tone.startTone(if (kind == "level" || kind == "rank") ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_PROMPT, 260)
+                delay(320)
+                tone.release()
+            }
+        }
+    }
     val transition = rememberInfiniteTransition(label = "reward_glow")
     val pulse = transition.animateFloat(
         initialValue = 0.97f, targetValue = 1.03f,
         animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
         label = "reward_pulse"
     )
+    val accent = when (kind) {
+        "level", "rank" -> Color(0xFFFFD166)
+        "special" -> Color(0xFFC49BFF)
+        "comeback" -> Color(0xFFFFA66B)
+        else -> Blue
+    }
+    val emblem = when (kind) {
+        "level" -> "⬆"
+        "rank" -> "♛"
+        "special" -> "✦"
+        "comeback" -> "⚡"
+        else -> "★"
+    }
     Dialog(onDismissRequest = onDismiss) {
         AnimatedVisibility(visible = true, enter = fadeIn(tween(350)) + scaleIn(initialScale = 0.82f, animationSpec = tween(450))) {
             Card(
@@ -302,8 +362,10 @@ private fun RewardCinematic(title: String, body: String, xp: Int, onDismiss: () 
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Icon(Icons.Default.Star, null, tint = Blue, modifier = Modifier.size(54.dp))
-                    Text("SYSTEM • RÉCOMPENSE", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(82.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(24.dp))) {
+                        Text(emblem, color = accent, fontSize = 48.sp, fontWeight = FontWeight.Black)
+                    }
+                    Text("SYSTEM • ${kind.uppercase()}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Text(title, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
                     Text(body, color = Muted, fontSize = 14.sp)
                     Surface(color = Color(0xFF173B58), shape = RoundedCornerShape(14.dp)) {
@@ -314,6 +376,33 @@ private fun RewardCinematic(title: String, body: String, xp: Int, onDismiss: () 
                         Text("CONTINUER", fontWeight = FontWeight.Bold)
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun SettingsCard(
+    cinematicsEnabled: Boolean, soundEnabled: Boolean,
+    onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("OPTIONS DES CINÉMATIQUES", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    Text("Animations de récompense", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Afficher ou masquer les scènes spéciales.", color = Muted, fontSize = 11.sp)
+                }
+                Switch(checked = cinematicsEnabled, onCheckedChange = onCinematicsEnabledChange)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    Text("Effets sonores et vibrations", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Retour sonore et haptique lors des récompenses.", color = Muted, fontSize = 11.sp)
+                }
+                Switch(checked = soundEnabled, onCheckedChange = onSoundEnabledChange)
             }
         }
     }
