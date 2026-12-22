@@ -616,10 +616,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
         while (monsterHp > 0 && heroHp > 0) {
             delay(if (isBoss) 1900 else 2400)
             if (monsterHp > 0 && heroHp > 0) {
-                heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
-                enemyAttack += 1
-                combatLog = if (heroHp > 0) "$monsterName lance une attaque. Esquive ou pare au bon moment !" else "Tu es tombé dans l'arène. Le gardien attend ton retour."
-                enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Attack", loop = false) }
+                val dx = worldPosition[0] - enemyPosition[0]
+                val dz = worldPosition[1] - enemyPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz)
+                if (distance < 2.15f) {
+                    heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                    enemyAttack += 1
+                    combatLog = if (heroHp > 0) "$monsterName frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
+                    enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Attack", loop = false) }
+                } else {
+                    combatLog = "$monsterName te traque dans les ruines. Garde tes distances."
+                }
             }
         }
     }
