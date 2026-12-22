@@ -482,7 +482,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             Triple("Dragon impérial", "Chine", "🐉"), Triple("Surtr", "Traditions nordiques", "🔥")
         ),
         listOf(
-            Triple("Nue", "Japon", "☁️"), Triple("Mokèlé-mbემბé", "Traditions d'Afrique centrale", "🦕"),
+            Triple("Nue", "Japon", "☁️"), Triple("Mokélé-Mbembé", "Traditions d'Afrique centrale", "🦕"),
             Triple("Adze", "Traditions ewe", "🦇"), Triple("Grootslang", "Afrique australe", "🐘"),
             Triple("Impundulu", "Traditions zouloues", "⚡"), Triple("Tokoloshe", "Traditions sotho", "👺"),
             Triple("Asanbosam", "Traditions akan", "🧛"), Triple("Ahuizotl", "Traditions mexicas", "🦦"),
