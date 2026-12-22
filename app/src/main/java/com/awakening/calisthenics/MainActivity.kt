@@ -66,6 +66,8 @@ import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberModelInstance
+import io.github.sceneview.material.setTexture
+import io.github.sceneview.material.setParameter
 import io.github.sceneview.node.ModelNode
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -76,7 +78,7 @@ private val Blue = Color(0xFF48C8FF)
 private val Purple = Color(0xFF9B7BFF)
 private val Muted = Color(0xFF9AAAC5)
 
-private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String): Texture? {
+private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String, srgb: Boolean = true): Texture? {
     return runCatching {
         val bitmap = context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
             ?: return null
@@ -95,7 +97,7 @@ private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String
             .height(bitmap.height)
             .levels(1)
             .sampler(Texture.Sampler.SAMPLER_2D)
-            .format(Texture.InternalFormat.SRGB8_A8)
+            .format(if (srgb) Texture.InternalFormat.SRGB8_A8 else Texture.InternalFormat.RGBA8)
             .build(engine)
         texture.setImage(
             engine, 0,
@@ -839,21 +841,45 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             val engine = rememberEngine()
             val context = LocalContext.current
             val materialLoader = rememberMaterialLoader(engine)
-            val arenaBasaltTexture = remember(engine, context) {
-                loadArenaTexture(engine, context, "textures/arena_basalt_albedo.png")
+            val arenaBasaltAlbedo = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_basalt_albedo.png", srgb = true)
             }
-            DisposableEffect(engine, arenaBasaltTexture) {
+            val arenaBasaltNormal = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_basalt_normal.png", srgb = false)
+            }
+            val arenaBasaltRoughness = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_basalt_roughness.png", srgb = false)
+            }
+            DisposableEffect(engine, arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness) {
                 onDispose {
-                    arenaBasaltTexture?.let { texture -> runCatching { engine.destroyTexture(texture) } }
+                    listOfNotNull(arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness).forEach { texture ->
+                        runCatching { engine.destroyTexture(texture) }
+                    }
                 }
             }
-            val basaltTextureMaterial = remember(materialLoader, arenaBasaltTexture) {
-                arenaBasaltTexture?.let { texture ->
+            val basaltTextureMaterial = remember(materialLoader, arenaBasaltAlbedo) {
+                arenaBasaltAlbedo?.let { texture ->
                     materialLoader.createTextureInstance(
                         texture, metallic = 0.16f, roughness = 0.94f, reflectance = 0.32f
                     )
                 }
             }
+            val arenaPbrMaterial = remember(
+                materialLoader, arenaBasaltAlbedo, arenaBasaltNormal, arenaBasaltRoughness
+            ) {
+                if (arenaBasaltAlbedo != null && arenaBasaltNormal != null && arenaBasaltRoughness != null) {
+                    runCatching {
+                        val shader = materialLoader.createMaterial("materials/dark_fantasy_surface.filamat")
+                        materialLoader.createInstance(shader).apply {
+                            setTexture("albedoMap", arenaBasaltAlbedo)
+                            setTexture("normalMap", arenaBasaltNormal)
+                            setTexture("roughnessMap", arenaBasaltRoughness)
+                            setParameter("metallicFactor", 0.14f)
+                        }
+                    }.getOrNull()
+                } else null
+            }
+            val arenaSurfaceMaterial = arenaPbrMaterial ?: basaltTextureMaterial
             val modelLoader = rememberModelLoader(engine)
             val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
             val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
@@ -980,9 +1006,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 mainLightNode = rememberMainLightNode(engine) { intensity = 22_000f }
             ) {
                 // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
-                PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.28f))
+                PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = arenaSurfaceMaterial ?: ashMaterial, position = Position(y = -0.28f))
                 CylinderNode(radius = 4.15f, height = 0.34f, materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.18f))
-                CylinderNode(radius = 3.82f, height = 0.12f, materialInstance = basaltTextureMaterial ?: wornStoneMaterial, position = Position(y = -0.015f))
+                CylinderNode(radius = 3.82f, height = 0.12f, materialInstance = arenaSurfaceMaterial ?: wornStoneMaterial, position = Position(y = -0.015f))
                 CylinderNode(radius = 3.55f, height = 0.035f, materialInstance = runeMaterial, position = Position(y = 0.055f))
                 CylinderNode(radius = 3.42f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.085f))
                 CylinderNode(radius = 2.45f, height = 0.018f, materialInstance = stoneMaterial, position = Position(y = 0.101f))
@@ -1017,7 +1043,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     CylinderNode(
                         radius = if (index % 4 == 0) 0.19f else 0.145f,
                         height = 0.035f,
-                        materialInstance = if (index % 3 == 0) (basaltTextureMaterial ?: basaltDetailMaterial) else (basaltTextureMaterial ?: wornStoneMaterial),
+                        materialInstance = if (index % 3 == 0) (arenaSurfaceMaterial ?: basaltDetailMaterial) else (arenaSurfaceMaterial ?: wornStoneMaterial),
                         position = Position(x = x, y = 0.125f, z = z)
                     )
                     if (index % 3 == 0) {
