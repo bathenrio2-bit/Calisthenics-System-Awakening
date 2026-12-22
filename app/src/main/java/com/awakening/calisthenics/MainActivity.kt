@@ -3,6 +3,14 @@ package com.awakening.calisthenics
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,9 +26,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -42,6 +52,10 @@ class MainActivity : ComponentActivity() {
             var disciplineRank by rememberSaveable { mutableIntStateOf(prefs.getInt("discipline_rank", 1)) }
             var lastWorkoutDate by rememberSaveable { mutableStateOf(prefs.getString("last_workout_date", if (completed) LocalDate.now().toString() else null)) }
             var message by rememberSaveable { mutableStateOf("") }
+            var showReward by rememberSaveable { mutableStateOf(false) }
+            var rewardTitle by rememberSaveable { mutableStateOf("") }
+            var rewardBody by rememberSaveable { mutableStateOf("") }
+            var rewardXp by rememberSaveable { mutableIntStateOf(0) }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -62,10 +76,17 @@ class MainActivity : ComponentActivity() {
             AwakeningScreen(
                 completed, totalXp, bonusXp, streak, disciplineRank, daysAway,
                 lastDate != null, bonusSuspended, message,
+                rewardTitle = rewardTitle,
+                rewardBody = rewardBody,
+                rewardXp = rewardXp,
+                showReward = showReward,
+                onDismissReward = { showReward = false },
                 onComplete = {
                     if (lastDate == today) {
                         message = "Séance déjà validée aujourd'hui. La récupération compte aussi."
                     } else {
+                        val previousLevel = totalXp / 500
+                        val firstQuest = lastDate == null
                         when {
                             lastDate == null -> {
                                 streak = 1
@@ -101,6 +122,30 @@ class MainActivity : ComponentActivity() {
                         completed = true
                         lastWorkoutDate = today.toString()
                         saveProgress()
+                        rewardXp = if (daysAway in 6..10) 120 else if (daysAway >= 11) 120 else if (daysAway in 3..5) 120 else if (lastDate != null) 140 else 120
+                        when {
+                            totalXp / 500 > previousLevel -> {
+                                rewardTitle = "NOUVEAU NIVEAU !"
+                                rewardBody = "Ton entraînement porte ses fruits. Un nouveau palier vient d'être atteint."
+                            }
+                            daysAway >= 11 -> {
+                                rewardTitle = "ÉPREUVE SURMONTÉE"
+                                rewardBody = "La pénalité importante est appliquée. Ta reprise marque le début de ta reconstruction."
+                            }
+                            daysAway in 3..10 -> {
+                                rewardTitle = "REPRISE ENREGISTRÉE"
+                                rewardBody = "Tu as repris le chemin de l'entraînement. Tes bonus de régularité pourront se reconstruire."
+                            }
+                            firstQuest -> {
+                                rewardTitle = "QUÊTE ACCOMPLIE"
+                                rewardBody = "Le protocole est lancé. Ton éveil commence maintenant."
+                            }
+                            else -> {
+                                rewardTitle = "RÉCOMPENSE OBTENUE"
+                                rewardBody = "Ta discipline fait progresser ton personnage. Continue ainsi."
+                            }
+                        }
+                        showReward = true
                     }
                 }
             )
@@ -112,12 +157,14 @@ class MainActivity : ComponentActivity() {
 private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
-    onComplete: () -> Unit
+    rewardTitle: String, rewardBody: String, rewardXp: Int, showReward: Boolean,
+    onDismissReward: () -> Unit, onComplete: () -> Unit
 ) {
     MaterialTheme(colorScheme = darkColorScheme(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
         onBackground = Color.White, onSurface = Color.White
     )) {
+        Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().background(Night),
             contentPadding = PaddingValues(20.dp),
@@ -228,6 +275,45 @@ private fun AwakeningScreen(
                     }
                 }
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+            }
+        }
+        if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, onDismissReward)
+        }
+    }
+}
+
+@Composable
+private fun RewardCinematic(title: String, body: String, xp: Int, onDismiss: () -> Unit) {
+    val transition = rememberInfiniteTransition(label = "reward_glow")
+    val pulse = transition.animateFloat(
+        initialValue = 0.97f, targetValue = 1.03f,
+        animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
+        label = "reward_pulse"
+    )
+    Dialog(onDismissRequest = onDismiss) {
+        AnimatedVisibility(visible = true, enter = fadeIn(tween(350)) + scaleIn(initialScale = 0.82f, animationSpec = tween(450))) {
+            Card(
+                modifier = Modifier.fillMaxWidth().graphicsLayer(scaleX = pulse.value, scaleY = pulse.value),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF101D36))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(26.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Icon(Icons.Default.Star, null, tint = Blue, modifier = Modifier.size(54.dp))
+                    Text("SYSTEM • RÉCOMPENSE", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text(title, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    Text(body, color = Muted, fontSize = 14.sp)
+                    Surface(color = Color(0xFF173B58), shape = RoundedCornerShape(14.dp)) {
+                        Text("+$xp XP", color = Blue, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+                    }
+                    Text("AWAKENING", color = Muted, fontSize = 10.sp, letterSpacing = 3.sp)
+                    FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                        Text("CONTINUER", fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
     }
