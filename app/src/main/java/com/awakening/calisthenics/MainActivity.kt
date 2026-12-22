@@ -52,6 +52,8 @@ import io.github.sceneview.rememberCameraManipulator
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
+import io.github.sceneview.rememberModelLoader
+import io.github.sceneview.rememberModelInstance
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -612,6 +614,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
                     val engine = rememberEngine()
                     val materialLoader = rememberMaterialLoader(engine)
+                    val modelLoader = rememberModelLoader(engine)
+                    val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
+                    val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
                     val floorMaterial = remember(materialLoader) {
                         materialLoader.createColorInstance(Color(0xFF101827), metallic = 0.18f, roughness = 0.82f)
                     }
@@ -621,24 +626,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val trimMaterial = remember(materialLoader) {
                         materialLoader.createColorInstance(Color(0xFF8A78C8), metallic = 0.62f, roughness = 0.34f)
                     }
-                    val heroMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFF315D83), metallic = 0.72f, roughness = 0.3f)
-                    }
-                    val glowMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFF54CFFF), metallic = 0.35f, roughness = 0.24f, reflectance = 0.7f)
-                    }
-                    val enemyMaterial = remember(materialLoader, seasonalEnemyTint) {
-                        materialLoader.createColorInstance(seasonalEnemyTint, metallic = 0.32f, roughness = 0.52f)
-                    }
-                    val heroOffset = playerLunge / 100f
-                    val enemyOffset = (enemyShift + monsterRecoil) / 100f
-                    val emberMaterial = remember(materialLoader) {
-                        materialLoader.createColorInstance(Color(0xFFE45B72), metallic = 0.3f, roughness = 0.25f)
-                    }
                     SceneView(
                         modifier = Modifier.fillMaxSize(),
                         engine = engine,
                         materialLoader = materialLoader,
+                        modelLoader = modelLoader,
                         cameraManipulator = rememberCameraManipulator(orbitRadius = 6.4f),
                         mainLightNode = rememberMainLightNode(engine) { intensity = 42_000f }
                     ) {
@@ -657,27 +649,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         CubeNode(size = Size(x = 5.25f, y = 0.22f, z = 0.3f), materialInstance = stoneMaterial, position = Position(y = 2.32f, z = -1.35f))
                         CubeNode(size = Size(x = 0.12f, y = 2.0f, z = 0.12f), materialInstance = trimMaterial, position = Position(y = 1.1f, z = -1.18f))
 
-                        // Combattant : armure, heaume, épaulières et lame lumineuse.
-                        SphereNode(radius = 0.19f, materialInstance = heroMaterial, position = Position(x = (-0.95f + heroOffset), y = 0.88f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.34f, y = 0.19f, z = 0.3f), materialInstance = trimMaterial, position = Position(x = (-0.95f + heroOffset), y = 1.02f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.48f, y = 0.58f, z = 0.28f), materialInstance = heroMaterial, position = Position(x = (-0.95f + heroOffset), y = 0.48f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.12f, y = 0.58f, z = 0.14f), materialInstance = stoneMaterial, position = Position(x = (-1.13f + heroOffset), y = 0.02f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.12f, y = 0.58f, z = 0.14f), materialInstance = stoneMaterial, position = Position(x = (-0.77f + heroOffset), y = 0.02f, z = 0.05f))
-                        SphereNode(radius = 0.13f, materialInstance = trimMaterial, position = Position(x = (-1.28f + heroOffset), y = 0.58f, z = 0.05f))
-                        SphereNode(radius = 0.13f, materialInstance = trimMaterial, position = Position(x = (-0.62f + heroOffset), y = 0.58f, z = 0.05f))
-                        CubeNode(size = Size(x = 0.055f, y = 0.78f, z = 0.07f), materialInstance = glowMaterial, position = Position(x = (-0.48f + heroOffset), y = 0.67f, z = 0.08f), rotation = Rotation(z = -24f))
-
-                        // Créature adverse : silhouette massive, crâne, cornes et yeux ardents.
-                        CubeNode(size = Size(x = 0.82f, y = 0.88f, z = 0.52f), materialInstance = enemyMaterial, position = Position(x = (1.08f + enemyOffset), y = 0.48f, z = -0.05f))
-                        SphereNode(radius = 0.34f, materialInstance = enemyMaterial, position = Position(x = (1.08f + enemyOffset), y = 1.12f, z = -0.05f))
-                        SphereNode(radius = 0.075f, materialInstance = emberMaterial, position = Position(x = (0.94f + enemyOffset), y = 1.16f, z = 0.24f))
-                        SphereNode(radius = 0.075f, materialInstance = emberMaterial, position = Position(x = (1.22f + enemyOffset), y = 1.16f, z = 0.24f))
-                        CylinderNode(radius = 0.09f, height = 0.5f, materialInstance = trimMaterial, position = Position(x = (0.83f + enemyOffset), y = 1.48f, z = -0.05f), rotation = Rotation(z = -28f))
-                        CylinderNode(radius = 0.09f, height = 0.5f, materialInstance = trimMaterial, position = Position(x = (1.33f + enemyOffset), y = 1.48f, z = -0.05f), rotation = Rotation(z = 28f))
-                        CubeNode(size = Size(x = 0.2f, y = 0.62f, z = 0.2f), materialInstance = enemyMaterial, position = Position(x = (0.56f + enemyOffset), y = 0.52f, z = -0.05f), rotation = Rotation(z = -18f))
-                        CubeNode(size = Size(x = 0.2f, y = 0.62f, z = 0.2f), materialInstance = enemyMaterial, position = Position(x = (1.6f + enemyOffset), y = 0.52f, z = -0.05f), rotation = Rotation(z = 18f))
-                        CylinderNode(radius = 0.13f, height = 0.62f, materialInstance = enemyMaterial, position = Position(x = (0.86f + enemyOffset), y = -0.05f, z = -0.05f))
-                        CylinderNode(radius = 0.13f, height = 0.62f, materialInstance = enemyMaterial, position = Position(x = (1.3f + enemyOffset), y = -0.05f, z = -0.05f))
+                        // Modèles GLB animés : mesh détaillé, matériaux PBR et clips intégrés.
+                        heroModel?.let { model ->
+                            ModelNode(
+                                modelInstance = model,
+                                scaleToUnits = 1.72f,
+                                position = Position(x = -0.95f, y = 0f, z = 0.05f),
+                                autoAnimate = true
+                            )
+                        }
+                        enemyModel?.let { model ->
+                            ModelNode(
+                                modelInstance = model,
+                                scaleToUnits = 1.92f,
+                                position = Position(x = 1.05f, y = 0f, z = -0.05f),
+                                autoAnimate = true
+                            )
+                        }
                     }
                     Column(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp)) {
                         Text("ARÈNE 3D • FILAMENT", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Black)
