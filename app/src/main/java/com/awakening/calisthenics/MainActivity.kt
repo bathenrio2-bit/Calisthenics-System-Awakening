@@ -51,7 +51,6 @@ import kotlinx.coroutines.delay
 import io.github.sceneview.SceneView
 import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.math.Direction
-import io.github.sceneview.FrameRatePolicy
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
@@ -706,7 +705,6 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 modelLoader = modelLoader,
                 cameraNode = cameraNode,
                 cameraManipulator = null,
-                frameRatePolicy = FrameRatePolicy.Continuous(),
                 onFrame = { frameNanos ->
                     val previous = previousFrameNanos[0]
                     previousFrameNanos[0] = frameNanos
