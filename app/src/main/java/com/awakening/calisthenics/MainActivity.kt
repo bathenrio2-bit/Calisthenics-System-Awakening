@@ -451,144 +451,177 @@ private fun ExerciseRow(name: String, detail: String) {
 }
 
 
+
 @Composable
 private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val monsters = listOf(
-        "Minotaure des ruines|BÊTE MYTHIQUE • RANG E|Une créature massive garde les portes de l’arène.",
-        "Cerbère cendré|GARDIEN INFERNAL • RANG E|Trois gueules grondent dans les flammes.",
-        "Méduse d’obsidienne|GORGONE • RANG E|Son regard pétrifie ceux qui hésitent.",
-        "Cyclope des montagnes|GÉANT • RANG E|Un colosse approche, son marteau traçant des sillons.",
-        "Sphinx des sables|ÉNIGME VIVANTE • RANG E|Le gardien jauge ta détermination.",
-        "Hydre des marais|MONSTRE ANCESTRAL • RANG D|Ses têtes se dressent au-dessus des eaux noires.",
-        "Loup Fenrir|PRÉDATEUR • RANG D|Un hurlement fend le silence de l’arène.",
-        "Basilic royal|REPTILE ANCESTRAL • RANG D|Ses écailles reflètent une lueur toxique.",
-        "Golem runique|CONSTRUCT • RANG D|Les runes de pierre s’illuminent une à une.",
-        "Harpie des tempêtes|CHASSEUSE CÉLESTE • RANG D|Des ailes sombres plongent depuis les hauteurs.",
-        "Griffon d’acier|BÊTE CÉLESTE • RANG D|Serres et bec brillent comme des lames.",
-        "Spectre du tombeau|ESPRIT • RANG D|Une silhouette froide traverse le brouillard.",
-        "Troll des cavernes|GÉANT • RANG C|La terre tremble sous ses pas.",
-        "Manticoresang|CHASSEUR • RANG C|Sa queue venimeuse fouette l’air.",
-        "Vampire ancien|SEIGNEUR NOCTURNE • RANG C|Une cape se déploie dans l’obscurité.",
-        "Dragonnet volcanique|DRACONIQUE • RANG C|Des braises s’échappent de ses écailles.",
-        "Kraken abyssal|TITAN MARIN • RANG C|Des tentacules surgissent d’un océan spectral.",
-        "Dullahan sans tête|CHEVALIER MAUDIT • RANG C|Un cavalier noir barre la route.",
-        "Chimère des cimes|HYBRIDE • RANG B|Trois instincts féroces ne font qu’un.",
-        "Oni écarlate|DÉMON • RANG B|Son armure craque sous une énergie rouge.",
-        "Liche des rois|ARCHIMAGE • RANG B|Des glyphes interdits tournent autour du trône.",
-        "Phénix obscur|OISEAU IMMORTEL • RANG B|Des cendres renaît une flamme noire.",
-        "Colosse de givre|TITAN • RANG B|Le froid envahit toute l’arène.",
-        "Dragon des abysses|DRACONIQUE • RANG A|Une présence immense ouvre les yeux.",
-        "Jörmungand|SERPENT-MONDE • RANG A|Son corps enlace les piliers de l’arène.",
-        "Titan de cendre|TITAN ANCESTRAL • RANG A|Un ancien pouvoir se réveille sous la roche.",
-        "Roi des spectres|SEIGNEUR DES OMBRES • RANG A|Les ombres s’inclinent devant leur souverain.",
-        "Léviathan|FLÉAU PRIMORDIAL • RANG A|La voûte céleste semble se fissurer.",
-        "Dragon primordial|BOSS ANCESTRAL • RANG S|Une aura écrasante emplit l’arène.",
-        "Dévoreur d’étoiles|BOSS FINAL • RANG S|La dernière épreuve de ce cycle se tient devant toi."
+        Triple("Minotaure", "Grèce antique", "🐂"),
+        Triple("Ammit", "Égypte ancienne", "🐊"),
+        Triple("Tengu", "Japon", "👺"),
+        Triple("Draugr", "Traditions nordiques", "💀"),
+        Triple("Kelpie", "Traditions celtiques", "🐎"),
+        Triple("Baba Yaga", "Traditions slaves", "🧙"),
+        Triple("Jiangshi", "Chine", "🧟"),
+        Triple("Manticore", "Perse antique", "🦂"),
+        Triple("Arachne", "Grèce antique", "🕷️"),
+        Triple("Kappa", "Japon", "🐢"),
+        Triple("Anzû", "Mésopotamie", "🦅"),
+        Triple("Banshee", "Traditions irlandaises", "👻"),
+        Triple("Apep", "Égypte ancienne", "🐍"),
+        Triple("Jörmungand", "Traditions nordiques", "🐉"),
+        Triple("Rakshasa", "Traditions hindoues", "👹"),
+        Triple("Qilin", "Chine", "🦌"),
+        Triple("Camazotz", "Traditions mayas", "🦇"),
+        Triple("Cipactli", "Traditions mexicas", "🐊"),
+        Triple("Fomorien", "Traditions irlandaises", "🗿"),
+        Triple("Nian", "Chine", "🦁"),
+        Triple("Yamata-no-Orochi", "Japon", "🐍"),
+        Triple("Fenrir", "Traditions nordiques", "🐺"),
+        Triple("Griffon", "Méditerranée antique", "🦅"),
+        Triple("Simurgh", "Perse", "🦚"),
+        Triple("Typhon", "Grèce antique", "🌪️"),
+        Triple("Léviathan", "Traditions proche-orientales", "🐋"),
+        Triple("Roc", "Traditions arabes et persanes", "🦅"),
+        Triple("Bakunawa", "Traditions philippines", "🐲"),
+        Triple("Dragon impérial", "Chine", "🐉"),
+        Triple("Surtr", "Traditions nordiques", "🔥")
     )
-    val monster = monsters[(day - 1).mod(monsters.size)].split("|")
+    val monster = monsters[(day - 1).mod(monsters.size)]
+    val monsterName = monster.first
+    val monsterCulture = monster.second
+    val monsterSymbol = monster.third
+    val isBoss = day >= 25
+    val bossLabel = if (isBoss) " • BOSS" else ""
     val evolution = when (playerXp) {
-        in 0..499 -> "APPRENTI • ARMES : AUCUNE"
-        in 500..1499 -> "COMBATTANT • LAME D’ENTRAÎNEMENT"
-        in 1500..2999 -> "ÉVEILLÉ • LAME RUNIQUE"
-        in 3000..5999 -> "CHASSEUR • ÉPÉE DE CHASSEUR"
-        else -> "ÉLITE • ARME ÉVEILLÉE"
+        in 0..499 -> "APPRENTI"
+        in 500..1499 -> "COMBATTANT"
+        in 1500..2999 -> "ÉVEILLÉ"
+        in 3000..5999 -> "CHASSEUR"
+        else -> "ÉLITE"
     }
+    val weapon = when (playerXp) {
+        in 0..499 -> "Poings • style de base"
+        in 500..1499 -> "Lame d'entraînement"
+        in 1500..2999 -> "Épée runique"
+        in 3000..5999 -> "Lame du chasseur"
+        else -> "Arme éveillée"
+    }
+    val skills = listOf(
+        Pair("Frappe instinctive", 0),
+        Pair("Garde du rempart", 500),
+        Pair("Pas fantôme", 1500),
+        Pair("Onde éveillée", 3000),
+        Pair("Avatar ancestral", 6000)
+    )
     var round by rememberSaveable(day) { mutableIntStateOf(0) }
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
-    var combatLog by rememberSaveable(day) { mutableStateOf("Choisis ta première action. Le système adaptera le déroulement à ton style.") }
-    var lastAction by rememberSaveable(day) { mutableStateOf("Aucune action engagée") }
-    val glow = rememberInfiniteTransition(label = "arena")
-    val pulse by glow.animateFloat(0.94f, 1.04f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "arena_pulse")
+    var combatLog by rememberSaveable(day) { mutableStateOf("Le monstre entre dans l'arène. Choisis ta tactique.") }
+    var chosenAction by rememberSaveable(day) { mutableStateOf("En attente") }
+    val transition = rememberInfiniteTransition(label = "battle_aura")
+    val aura by transition.animateFloat(0.90f, 1.08f, infiniteRepeatable(tween(720), RepeatMode.Reverse), label = "aura")
+    val enemyShift by animateFloatAsState(targetValue = if (round % 2 == 0) 7f else -7f, animationSpec = tween(260), label = "enemy_shift")
+    val phaseLabel = "PHASE " + (round + 1) + " / 3 • COMBAT HYBRIDE"
+    val hpLabel = monsterHp.toString() + " / 100"
+    val reward = 30 + combatBonus + if (isBoss) 25 else 0
+    val haptic = LocalHapticFeedback.current
 
     Dialog(onDismissRequest = {}) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF0B1428))
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF0A1327))
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(20.dp),
+                Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                Text("AWAKENING SYSTEM • ARÈNE", color = Blue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("JOUR $day", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("AWAKENING • BESTIAIRE MONDIAL", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("ÉPREUVE DU JOUR $day", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Box(
-                    Modifier.fillMaxWidth().height(116.dp).background(Color(0xFF17233C), RoundedCornerShape(20.dp)),
+                    Modifier.fillMaxWidth().height(116.dp).background(Color(0xFF202D4A), RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(if (round >= 3) "✦" else "♞", color = if (round >= 3) Color(0xFFFFD166) else Purple, fontSize = 68.sp, modifier = Modifier.graphicsLayer(scaleX = pulse, scaleY = pulse))
+                    Box(Modifier.size(100.dp).graphicsLayer(scaleX = aura, scaleY = aura).background(Purple.copy(alpha = 0.18f), RoundedCornerShape(60.dp)), contentAlignment = Alignment.Center) {
+                        Text(monsterSymbol, fontSize = 64.sp, modifier = Modifier.graphicsLayer(translationX = enemyShift))
+                    }
                 }
-                Text(monster[0], color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                Text(monster[1], color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text(monster[2], color = Muted, fontSize = 12.sp)
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(monsterName, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                Text(monsterCulture.uppercase() + " • RANG " + if (day < 6) "E" else if (day < 13) "D" else if (day < 20) "C" else if (day < 25) "B" else "A" + bossLabel, color = Purple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text("Chaque tradition apporte ses propres légendes et créatures à l'arène.", color = Muted, fontSize = 10.sp)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("PV DU MONSTRE", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text("$monsterHp / 100", color = Color(0xFFFF8B8B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("VITALITÉ ENNEMIE", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(hpLabel, color = Color(0xFFFF8888), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
-                    LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFFFF6868), trackColor = Color(0xFF392B3A))
+                    LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFFF6868), trackColor = Color(0xFF392B3A))
                 }
-                Surface(color = Color(0xFF172744), shape = RoundedCornerShape(12.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("ÉVOLUTION DU COMBATTANT", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(evolution, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF14233E)), shape = RoundedCornerShape(15.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(56.dp).background(Color(0xFF243B5D), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                            Text("🛡️", fontSize = 29.sp)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("TON COMBATTANT • NIVEAU " + (playerXp / 500 + 1), color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(evolution + " éveillé", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("Équipement : $weapon", color = Muted, fontSize = 10.sp)
+                        }
                     }
                 }
-                Text("PHASE ${minOf(round + 1, 3)} / 3  •  COMBAT HYBRIDE", color = Blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text(combatLog, color = Color.White, fontSize = 12.sp)
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101D34)), shape = RoundedCornerShape(13.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("ARBRE D'ÉVOLUTION", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        skills.forEach { skill ->
+                            val unlocked = playerXp >= skill.second
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (unlocked) "◆" else "◇", color = if (unlocked) Blue else Muted, fontSize = 12.sp)
+                                Spacer(Modifier.width(7.dp))
+                                Text(skill.first, color = if (unlocked) Color.White else Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                Text(if (unlocked) "DÉBLOQUÉ" else skill.second.toString() + " XP", color = if (unlocked) Blue else Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+                Text(if (round < 3) phaseLabel else "COMBAT TERMINÉ", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(combatLog, color = Color.White, fontSize = 11.sp)
                 if (round < 3) {
-                    Text("Quelle action choisis-tu ?", color = Muted, fontSize = 11.sp)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        FilledTonalButton(
-                            onClick = {
-                                val damage = if (round == 2) monsterHp else 32
-                                monsterHp = (monsterHp - damage).coerceAtLeast(0)
-                                combatBonus += 4
-                                lastAction = "Frappe"
-                                combatLog = if (round == 2) "Coup décisif ! Le monstre s’effondre." else "Tu attaques avec détermination. Le monstre recule et prépare sa riposte."
-                                round += 1
-                                if (round == 3) onVictory(30 + combatBonus)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF263B59))
-                        ) { Text("ATTAQUER", fontSize = 10.sp, fontWeight = FontWeight.Bold) }
-                        FilledTonalButton(
-                            onClick = {
-                                val damage = if (round == 2) monsterHp else 25
-                                monsterHp = (monsterHp - damage).coerceAtLeast(0)
-                                combatBonus += 7
-                                lastAction = "Parade"
-                                combatLog = if (round == 2) "Tu détournes sa dernière attaque et ripostes. Victoire !" else "Tu anticipes le mouvement ennemi et contre-attaques."
-                                round += 1
-                                if (round == 3) onVictory(30 + combatBonus)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF263B59))
-                        ) { Text("PARER", fontSize = 10.sp, fontWeight = FontWeight.Bold) }
-                        FilledTonalButton(
-                            onClick = {
-                                val damage = if (round == 2) monsterHp else 42
-                                monsterHp = (monsterHp - damage).coerceAtLeast(0)
-                                combatBonus += 9
-                                lastAction = "Technique"
-                                combatLog = if (round == 2) "Ta technique éveillée libère toute sa puissance. Victoire !" else "Une technique spéciale frappe le monstre de plein fouet."
-                                round += 1
-                                if (round == 3) onVictory(30 + combatBonus)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF3B2D60))
-                        ) { Text("POUVOIR", fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                    Text("Choisis ton action", color = Muted, fontSize = 10.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        FilledTonalButton(onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            monsterHp = (monsterHp - if (playerXp >= 3000) 40 else 32).coerceAtLeast(0)
+                            combatBonus += 4
+                            chosenAction = "Attaque"
+                            combatLog = "Tu avances et frappes. L'impact fait reculer " + monsterName + "."
+                            round += 1
+                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("ATTAQUER", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+                        FilledTonalButton(onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            monsterHp = (monsterHp - 25).coerceAtLeast(0)
+                            combatBonus += 7
+                            chosenAction = "Parade"
+                            combatLog = "Tu bloques l'assaut et contre-attaques avec précision."
+                            round += 1
+                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("PARER", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+                        FilledTonalButton(onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            monsterHp = (monsterHp - if (playerXp >= 1500) 48 else 38).coerceAtLeast(0)
+                            combatBonus += 9
+                            chosenAction = "Pouvoir"
+                            combatLog = "Une onde d'énergie jaillit de ton combattant et frappe l'ennemi."
+                            round += 1
+                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("POUVOIR", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
                     }
-                    Text("Action précédente : $lastAction", color = Muted, fontSize = 10.sp)
+                    Text("Dernière action : $chosenAction", color = Muted, fontSize = 9.sp)
                 } else {
-                    Text("VICTOIRE • +${30 + combatBonus} XP DE COMBAT", color = Color(0xFFFFD166), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    FilledTonalButton(onClick = { onVictory(30 + combatBonus) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("RÉCUPÉRER LE BUTIN", fontWeight = FontWeight.Bold)
+                    Text("VICTOIRE • " + monsterName + " est vaincu !", color = Color(0xFFFFD166), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    FilledTonalButton(onClick = { onVictory(reward) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("RÉCUPÉRER LE BUTIN • +$reward XP", fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     }
                 }
-                Text("Le combat est une récompense ludique : aucune défaite ne retire d’XP ni ne demande d’effort physique supplémentaire.", color = Muted, fontSize = 10.sp)
+                Text("Aucune défaite ne retire d'XP et aucun exercice supplémentaire n'est imposé. Les références mythologiques seront documentées et respectées.", color = Muted, fontSize = 9.sp)
             }
         }
     }
