@@ -610,6 +610,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val previousFrameNanos = remember(day) { longArrayOf(0L) }
     var enemyAttack by rememberSaveable(day) { mutableIntStateOf(0) }
     var enemyAttackActive by remember(day) { mutableStateOf(false) }
+    var showSkillTree by rememberSaveable(day) { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
@@ -1138,6 +1139,38 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     Text("$heroHp / 100", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
                 LinearProgressIndicator(progress = { heroHp / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF718B70), trackColor = Color(0xFF303A32))
+                TextButton(onClick = { showSkillTree = !showSkillTree }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                    Text(if (showSkillTree) "FERMER LES COMPÉTENCES" else "VOIR L’ARBRE DE COMPÉTENCES", color = Color(0xFFD5B47D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("COMMANDES  •  JOYSTICK : DÉPLACER   •   ATTAQUER : FRAPPER", color = Color(0xFFE0D6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text("GARDER : PARRER   •   ESQUIVE : ÉVITER   •   ✦ POUVOIR : 500 XP", color = Color(0xFFB7B0A5), fontSize = 8.sp)
+            }
+
+            if (showSkillTree) {
+                Column(
+                    Modifier.align(Alignment.Center).fillMaxWidth(0.86f)
+                        .background(Color(0xF20D1017), RoundedCornerShape(18.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("ARBRE DE COMPÉTENCES", color = Color(0xFFD5B47D), fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    Text("Progression liée à ton expérience • ${playerXp} XP", color = Color(0xFFB7B0A5), fontSize = 10.sp)
+                    skills.forEachIndexed { index, skill ->
+                        val unlocked = playerXp >= skill.second
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${index + 1}.", color = Color(0xFFD5B47D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                                Text(skill.first, color = if (unlocked) Color.White else Color(0xFF89909A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(if (unlocked) "DÉBLOQUÉ" else "NÉCESSITE ${skill.second} XP", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 8.sp)
+                            }
+                            Text(if (unlocked) "✓" else "🔒", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 13.sp)
+                        }
+                    }
+                    Divider(color = Color(0x553F4651))
+                    Text("ÉQUIPEMENT ACTUEL : $weapon", color = Color(0xFFE0D6C7), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("PALIER $gearTier / 5  •  $gearLabel", color = Color(0xFFD5B47D), fontSize = 9.sp)
+                    TextButton(onClick = { showSkillTree = false }, modifier = Modifier.align(Alignment.End)) { Text("REPRENDRE LE COMBAT") }
+                }
             }
 
             if (combatLog.isNotBlank()) {
@@ -1177,7 +1210,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0) { Text("✦", fontSize = 18.sp) }
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && playerXp >= 500) { Text(if (playerXp >= 500) "✦ POUVOIR" else "✦ 500 XP", fontSize = 8.sp) }
                     FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0) { Text("GARDER", fontSize = 9.sp) }
                     FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0) { Text("ESQUIVE", fontSize = 9.sp) }
                 }
