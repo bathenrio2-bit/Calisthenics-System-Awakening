@@ -649,7 +649,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         CubeNode(size = Size(x = 5.25f, y = 0.22f, z = 0.3f), materialInstance = stoneMaterial, position = Position(y = 2.32f, z = -1.35f))
                         CubeNode(size = Size(x = 0.12f, y = 2.0f, z = 0.12f), materialInstance = trimMaterial, position = Position(y = 1.1f, z = -1.18f))
 
-                        // Modèles GLB animés : mesh détaillé, matériaux PBR et clips intégrés.
+                        // Modèles GLB avec skinning squelettique : os, poids, matériaux PBR et animation glTF.
                         heroModel?.let { model ->
                             ModelNode(
                                 modelInstance = model,
