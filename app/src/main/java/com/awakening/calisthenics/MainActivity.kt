@@ -647,7 +647,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val cameraPosition = remember(day) { floatArrayOf(-0.95f, 2.85f, 4.85f) }
     val facingDirection = remember(day) { floatArrayOf(0f, -1f) }
     val previousFrameNanos = remember(day) { longArrayOf(0L) }
-    var enemyAttack by rememberSaveable(day) { mutableIntStateOf(0) }
+    var enemyAttackImpact by rememberSaveable(day) { mutableIntStateOf(0) }
     var enemyAttackActive by remember(day) { mutableStateOf(false) }
     var enemyAttackParried by remember(day) { mutableStateOf(false) }
     var showSkillTree by rememberSaveable(day) { mutableStateOf(false) }
@@ -668,9 +668,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 if (distance < 2.15f) {
                     // Télégraphie : le joueur dispose d'un court instant pour esquiver.
                     enemyAttackActive = true
-                    enemyAttack += 1
-                    combatLog = "$monsterName prépare une frappe ! Esquive maintenant."
+                    combatLog = "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
                     delay(420)
+                    enemyAttackImpact += 1
                     val impactDx = worldPosition[0] - enemyPosition[0]
                     val impactDz = worldPosition[1] - enemyPosition[1]
                     val impactDistance = kotlin.math.sqrt(impactDx * impactDx + impactDz * impactDz)
@@ -739,22 +739,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             if (chosenAction != "Exploration") chosenAction = "Exploration"
         }
     }
-    // The demon has native Idle / Walk / Run / Attack / Roar / Die clips.
-    // Attack is driven by its own trigger so locomotion updates cannot restart it.
-    LaunchedEffect(enemyAttack, enemyModelNode) {
-        if (enemyAttack > 0) {
-            enemyModelNode?.let { node ->
-                node.playingAnimations.clear()
-                node.playAnimation("Attack", loop = false)
+    // Le rugissement annonce le coup pendant la fenêtre d’esquive/parade.
+    // Le clip Attack prend le relais au moment précis de l’impact.
+    LaunchedEffect(enemyAttackActive, enemyLocomotion, monsterHp, enemyModelNode) {
+        enemyModelNode?.let { node ->
+            node.playingAnimations.clear()
+            when {
+                monsterHp <= 0 -> node.playAnimation("Die", loop = false)
+                enemyAttackActive -> node.playAnimation("Roar", loop = false)
+                else -> node.playAnimation(enemyLocomotion, loop = true)
             }
         }
     }
-    LaunchedEffect(enemyLocomotion, enemyAttackActive, monsterHp, enemyModelNode) {
-        if (!enemyAttackActive) {
+    LaunchedEffect(enemyAttackImpact, enemyModelNode) {
+        if (enemyAttackImpact > 0 && enemyAttackActive && monsterHp > 0) {
             enemyModelNode?.let { node ->
                 node.playingAnimations.clear()
-                if (monsterHp <= 0) node.playAnimation("Die", loop = false)
-                else node.playAnimation(enemyLocomotion, loop = true)
+                node.playAnimation("Attack", loop = false)
             }
         }
     }
