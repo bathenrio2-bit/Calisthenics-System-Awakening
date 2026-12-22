@@ -610,6 +610,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val previousFrameNanos = remember(day) { longArrayOf(0L) }
     var enemyAttack by rememberSaveable(day) { mutableIntStateOf(0) }
     var enemyAttackActive by remember(day) { mutableStateOf(false) }
+    var enemyAttackParried by remember(day) { mutableStateOf(false) }
     var showSkillTree by rememberSaveable(day) { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
@@ -634,13 +635,16 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val impactDx = worldPosition[0] - enemyPosition[0]
                     val impactDz = worldPosition[1] - enemyPosition[1]
                     val impactDistance = kotlin.math.sqrt(impactDx * impactDx + impactDz * impactDz)
-                    if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
+                    if (enemyAttackParried) {
+                        combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
+                    } else if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
                         heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
                         combatLog = if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
                     } else if (monsterHp > 0 && heroHp > 0) {
                         combatLog = "Tu as évité la frappe de $monsterName."
                     }
                     delay(480)
+                    enemyAttackParried = false
                     enemyAttackActive = false
                 } else {
                     combatLog = "$monsterName te traque dans les ruines. Garde tes distances."
@@ -717,31 +721,40 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     }
 
     fun strike(action: String) {
-        if (monsterHp <= 0 || heroHp <= 0) return
+        if (monsterHp <= 0 || heroHp <= 0 || chosenAction != "Exploration") return
         when (action) {
             "Attaque" -> {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
-                enemyKnockback[0] = dx / distance * 3.2f
-                enemyKnockback[1] = dz / distance * 3.2f
-                monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
-                combatBonus += 4
-                combatLog = "Ta lame frappe le gardien. Reste mobile."
+                if (distance > 2.35f) {
+                    combatLog = "Ta lame fend l'air : rapproche-toi du gardien."
+                } else {
+                    enemyKnockback[0] = dx / distance * 3.2f
+                    enemyKnockback[1] = dz / distance * 3.2f
+                    monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
+                    combatBonus += 4
+                    combatLog = "Impact ! Le gardien encaisse le coup."
+                }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
             "Parade" -> {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
-                enemyKnockback[0] = dx / distance * 2.0f
-                enemyKnockback[1] = dz / distance * 2.0f
-                val guardHeal = if (playerXp >= 500) 12 else 8
-                val counterDamage = if (playerXp >= 1500) 18 else 12
-                heroHp = (heroHp + guardHeal).coerceAtMost(100)
-                monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
-                combatBonus += 6
-                combatLog = if (playerXp >= 1500) "Garde du rempart : parade renforcée et contre dévastateur !" else "Tu détournes le coup et ripostes."
+                if (enemyAttackActive && distance < 2.8f) {
+                    enemyAttackParried = true
+                    enemyKnockback[0] = dx / distance * 2.8f
+                    enemyKnockback[1] = dz / distance * 2.8f
+                    val guardHeal = if (playerXp >= 500) 12 else 8
+                    val counterDamage = if (playerXp >= 1500) 18 else 12
+                    heroHp = (heroHp + guardHeal).coerceAtMost(100)
+                    monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
+                    combatBonus += 6
+                    combatLog = "PARADE PARFAITE ! Contre immédiat : le gardien est repoussé."
+                } else {
+                    combatLog = "Garde levée trop tôt : attends le signal d'attaque pour parer."
+                }
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
             "Pouvoir" -> {
@@ -752,6 +765,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                if (distance > 3.2f) {
+                    combatLog = "Le sceau runique se dissipe : rapproche-toi de ta cible."
+                } else {
                 val avatarAwakened = playerXp >= 6000
                 val powerForce = if (avatarAwakened) 6.5f else 5.0f
                 enemyKnockback[0] = dx / distance * powerForce
@@ -761,6 +777,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 combatBonus += if (avatarAwakened) 12 else 8
                 combatLog = if (avatarAwakened) "AVATAR ANCESTRAL : une déflagration dorée pulvérise les défenses !" else if (playerXp >= 3000) "Onde éveillée : la déflagration runique gagne en puissance." else "Une onde runique déchire la brume."
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
             }
             "Esquive" -> {
                 val dodgeDistance = if (playerXp >= 1500) 1.3f else 0.9f
