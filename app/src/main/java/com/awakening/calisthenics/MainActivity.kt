@@ -575,6 +575,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val transition = rememberInfiniteTransition(label = "battle_aura")
     val aura by transition.animateFloat(0.90f, 1.08f, infiniteRepeatable(tween(720), RepeatMode.Reverse), label = "aura")
     val enemyShift by animateFloatAsState(targetValue = if (round % 2 == 0) 7f else -7f, animationSpec = tween(260), label = "enemy_shift")
+    val playerLunge by animateFloatAsState(targetValue = if (round % 2 == 1) 26f else 0f, animationSpec = tween(300), label = "player_lunge")
+    val monsterRecoil by animateFloatAsState(targetValue = if (round % 2 == 1) -18f else 0f, animationSpec = tween(300), label = "monster_recoil")
     val phaseLabel = "PHASE " + (round + 1) + " / 3 • COMBAT HYBRIDE"
     val hpLabel = monsterHp.toString() + " / 100"
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
@@ -594,11 +596,25 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 Text("AWAKENING • BESTIAIRE SAISONNIER", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Text("SAISON ${seasonIndex + 1} • JOUR ${dayInSeason + 1} / 30", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Box(
-                    Modifier.fillMaxWidth().height(116.dp).background(Color(0xFF202D4A), RoundedCornerShape(20.dp)),
+                    Modifier.fillMaxWidth().height(132.dp).background(Color(0xFF202D4A), RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(Modifier.size(100.dp).graphicsLayer(scaleX = aura, scaleY = aura).background(Purple.copy(alpha = 0.18f), RoundedCornerShape(60.dp)), contentAlignment = Alignment.Center) {
-                        Text(monsterSymbol, fontSize = 64.sp, modifier = Modifier.graphicsLayer(translationX = enemyShift))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("TOI", color = Blue, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("🥷", fontSize = 43.sp, modifier = Modifier.graphicsLayer(translationX = playerLunge))
+                            Text(weapon, color = Muted, fontSize = 8.sp)
+                        }
+                        AnimatedVisibility(visible = round > 0, enter = fadeIn() + scaleIn()) {
+                            Text(when (chosenAction) { "Attaque" -> "💥"; "Parade" -> "🛡️"; "Pouvoir" -> "⚡"; else -> "✨" }, fontSize = 28.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(if (isBoss) "BOSS" else "ENNEMI", color = Color(0xFFFF8888), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Box(Modifier.size(76.dp).graphicsLayer(scaleX = aura, scaleY = aura, translationX = monsterRecoil + enemyShift).background(Purple.copy(alpha = 0.18f), RoundedCornerShape(50.dp)), contentAlignment = Alignment.Center) {
+                                Text(monsterSymbol, fontSize = 48.sp)
+                            }
+                            Text(monsterName, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 Text(monsterName, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
