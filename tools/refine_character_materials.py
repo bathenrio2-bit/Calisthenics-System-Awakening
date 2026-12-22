@@ -101,7 +101,10 @@ def main():
     refine(hero, HERO_RULES, [0.18, 0.34, 0.72])
     refine(brute, ENEMY_RULES, [0.85, 0.16, 0.035])
     for path in (hero, brute):
-        read_glb(path)
+        _, _, _, document = read_glb(path)
+        animations = document.get("animations", [])
+        animation_names = [clip.get("name", f"Animation {index + 1}") for index, clip in enumerate(animations)]
+        print(f"{path}: {len(animations)} animation clip(s): {', '.join(animation_names) if animation_names else 'none embedded'}")
         print(f"Validated GLB: {path} ({path.stat().st_size} bytes)")
 
 if __name__ == "__main__":
