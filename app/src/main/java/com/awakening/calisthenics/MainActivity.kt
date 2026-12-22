@@ -611,6 +611,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 chosenAction == "Attaque" -> "Hero Attack"
                 chosenAction == "Parade" -> "Hero Parry"
                 chosenAction == "Pouvoir" -> "Hero Power"
+                chosenAction == "Esquive" -> "Hero Dodge"
                 else -> "Hero Idle"
             }
             node.playAnimation(clip, loop = clip == "Hero Idle")
@@ -626,7 +627,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             }
             node.playAnimation(clip, loop = clip == "Brute Idle")
         }
-        if (round in 1..2) {
+        if (round in 0..2) {
             delay(900)
             heroModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Hero Idle") }
             enemyModelNode?.let { it.playingAnimations.clear(); it.playAnimation("Brute Idle") }
@@ -761,6 +762,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         Text("ATTAQUER • dégâts directs pour affaiblir rapidement l'ennemi.", color = Color.White, fontSize = 10.sp)
                         Text("PARER • bloque l'assaut et réalise une contre-attaque plus tactique.", color = Color.White, fontSize = 10.sp)
                         Text("POUVOIR • libère une attaque énergétique, plus puissante selon ton évolution.", color = Color.White, fontSize = 10.sp)
+                Text("ESQUIVER • évite l’assaut et repositionne ton combattant.", color = Color.White, fontSize = 10.sp)
                     }
                 }
                 Text(if (round < 3) phaseLabel else "COMBAT TERMINÉ", color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -792,6 +794,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             combatLog = "Une onde d'énergie jaillit de ton combattant et frappe l'ennemi."
                             round += 1
                         }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("POUVOIR", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+                        FilledTonalButton(onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            monsterHp = (monsterHp - 18).coerceAtLeast(0)
+                            combatBonus += 8
+                            chosenAction = "Esquive"
+                            combatLog = "Tu évites la charge de " + monsterName + " et te replaces pour la prochaine attaque."
+                            round += 1
+                        }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(3.dp)) { Text("ESQUIVER", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
                     }
                     Text("Dernière action : $chosenAction", color = Muted, fontSize = 9.sp)
                 } else {
