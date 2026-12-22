@@ -1012,7 +1012,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         }
                         heroModelNode?.let { hero ->
                             hero.position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1])
-                            if (inputLength > 0.12f) {
+                            // En déplacement, le chevalier suit le joystick ; pendant un impact,
+                            // il se réoriente vers l'adversaire qui vient de le frapper.
+                            if (inputLength > 0.12f || heroStagger[0] > 0f) {
                                 hero.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
                                     facingDirection[0].toDouble(), facingDirection[1].toDouble()
                                 )).toFloat())
