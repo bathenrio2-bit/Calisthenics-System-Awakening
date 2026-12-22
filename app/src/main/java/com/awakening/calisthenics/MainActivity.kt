@@ -1,6 +1,8 @@
 package com.awakening.calisthenics
 
 import android.os.Bundle
+import android.content.Context
+import android.graphics.BitmapFactory
 import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.activity.ComponentActivity
@@ -33,6 +35,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +51,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
+import com.google.android.filament.Engine
+import com.google.android.filament.Texture
+import java.nio.ByteBuffer
 import io.github.sceneview.SceneView
 import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.math.Direction
@@ -69,6 +75,37 @@ private val Panel = Color(0xFF111B31)
 private val Blue = Color(0xFF48C8FF)
 private val Purple = Color(0xFF9B7BFF)
 private val Muted = Color(0xFF9AAAC5)
+
+private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String): Texture? {
+    return runCatching {
+        val bitmap = context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+            ?: return null
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val buffer = ByteBuffer.allocateDirect(bitmap.width * bitmap.height * 4)
+        pixels.forEach { pixel ->
+            buffer.put(((pixel shr 16) and 0xFF).toByte())
+            buffer.put(((pixel shr 8) and 0xFF).toByte())
+            buffer.put((pixel and 0xFF).toByte())
+            buffer.put(((pixel ushr 24) and 0xFF).toByte())
+        }
+        buffer.flip()
+        val texture = Texture.Builder()
+            .width(bitmap.width)
+            .height(bitmap.height)
+            .levels(1)
+            .sampler(Texture.Sampler.SAMPLER_2D)
+            .format(Texture.InternalFormat.SRGB8_A8)
+            .build(engine)
+        texture.setImage(
+            engine, 0,
+            Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE)
+        )
+        bitmap.recycle()
+        texture
+    }.getOrNull()
+}
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -800,7 +837,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color(0xFF08090D))) {
             val engine = rememberEngine()
+            val context = LocalContext.current
             val materialLoader = rememberMaterialLoader(engine)
+            val arenaBasaltTexture = remember(engine, context) {
+                loadArenaTexture(engine, context, "textures/arena_basalt_albedo.png")
+            }
+            DisposableEffect(engine, arenaBasaltTexture) {
+                onDispose {
+                    arenaBasaltTexture?.let { texture -> runCatching { engine.destroyTexture(texture) } }
+                }
+            }
+            val basaltTextureMaterial = remember(materialLoader, arenaBasaltTexture) {
+                arenaBasaltTexture?.let { texture ->
+                    materialLoader.createTextureInstance(
+                        texture, metallic = 0.16f, roughness = 0.94f, reflectance = 0.32f
+                    )
+                }
+            }
             val modelLoader = rememberModelLoader(engine)
             val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
             val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
@@ -927,9 +980,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 mainLightNode = rememberMainLightNode(engine) { intensity = 22_000f }
             ) {
                 // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
-                PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = ashMaterial, position = Position(y = -0.28f))
-                CylinderNode(radius = 4.15f, height = 0.34f, materialInstance = ashMaterial, position = Position(y = -0.18f))
-                CylinderNode(radius = 3.82f, height = 0.12f, materialInstance = wornStoneMaterial, position = Position(y = -0.015f))
+                PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.28f))
+                CylinderNode(radius = 4.15f, height = 0.34f, materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.18f))
+                CylinderNode(radius = 3.82f, height = 0.12f, materialInstance = basaltTextureMaterial ?: wornStoneMaterial, position = Position(y = -0.015f))
                 CylinderNode(radius = 3.55f, height = 0.035f, materialInstance = runeMaterial, position = Position(y = 0.055f))
                 CylinderNode(radius = 3.42f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.085f))
                 CylinderNode(radius = 2.45f, height = 0.018f, materialInstance = stoneMaterial, position = Position(y = 0.101f))
@@ -964,7 +1017,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     CylinderNode(
                         radius = if (index % 4 == 0) 0.19f else 0.145f,
                         height = 0.035f,
-                        materialInstance = if (index % 3 == 0) basaltDetailMaterial else wornStoneMaterial,
+                        materialInstance = if (index % 3 == 0) (basaltTextureMaterial ?: basaltDetailMaterial) else (basaltTextureMaterial ?: wornStoneMaterial),
                         position = Position(x = x, y = 0.125f, z = z)
                     )
                     if (index % 3 == 0) {
