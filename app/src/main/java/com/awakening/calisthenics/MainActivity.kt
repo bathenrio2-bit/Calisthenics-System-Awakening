@@ -670,7 +670,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
             "Esquive" -> {
-                worldPosition[0] = (worldPosition[0] - 0.35f).coerceAtLeast(-2.2f)
+                worldPosition[0] = (worldPosition[0] + facingDirection[0] * 0.9f).coerceIn(-3.2f, 3.2f)
+                worldPosition[1] = (worldPosition[1] + facingDirection[1] * 0.9f).coerceIn(-2.8f, 2.8f)
+                movementVelocity[0] = facingDirection[0] * 1.8f
+                movementVelocity[1] = facingDirection[1] * 1.8f
                 heroHp = (heroHp + 3).coerceAtMost(100)
                 combatBonus += 3
                 combatLog = "Tu esquives et te replaces sur le flanc."
@@ -714,9 +717,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         val inputZ = if (monsterHp > 0 && heroHp > 0) joystickVector.y else 0f
 
                         // Accélération douce, vitesse de course et freinage progressif.
-                        val desiredX = inputX * 3.6f
-                        val desiredZ = inputZ * 3.6f
-                        val response = 1f - kotlin.math.exp(-14f * dt)
+                        val desiredX = inputX * 5.2f
+                        val desiredZ = inputZ * 5.2f
+                        val response = 1f - kotlin.math.exp(-18f * dt)
                         movementVelocity[0] += (desiredX - movementVelocity[0]) * response
                         movementVelocity[1] += (desiredZ - movementVelocity[1]) * response
                         worldPosition[0] = (worldPosition[0] + movementVelocity[0] * dt).coerceIn(-3.2f, 3.2f)
@@ -741,7 +744,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         val enemyDz = worldPosition[1] - enemyPosition[1]
                         val enemyDistance = kotlin.math.sqrt(enemyDx * enemyDx + enemyDz * enemyDz)
                         if (enemyDistance > 1.65f) {
-                            val enemyStep = (1.05f * dt / enemyDistance).coerceAtMost(0.08f)
+                            val enemyStep = (1.35f * dt / enemyDistance).coerceAtMost(0.08f)
                             enemyPosition[0] += enemyDx * enemyStep
                             enemyPosition[1] += enemyDz * enemyStep
                         }
@@ -755,9 +758,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         }
 
                         // Caméra troisième personne : suit le dos du personnage avec amortissement.
-                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 4.35f
-                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 4.35f
-                        val cameraEase = 1f - kotlin.math.exp(-7.5f * dt)
+                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 4.0f
+                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 4.0f
+                        val cameraEase = 1f - kotlin.math.exp(-9.5f * dt)
                         cameraPosition[0] += (cameraTargetX - cameraPosition[0]) * cameraEase
                         cameraPosition[1] += (2.65f - cameraPosition[1]) * cameraEase
                         cameraPosition[2] += (cameraTargetZ - cameraPosition[2]) * cameraEase
