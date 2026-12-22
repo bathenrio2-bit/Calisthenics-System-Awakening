@@ -5,7 +5,7 @@ plugins {
 }
 android {
     namespace = "com.awakening.calisthenics"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.awakening.calisthenics"
         minSdk = 26
@@ -15,10 +15,10 @@ android {
     }
     buildFeatures { compose = true }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlinOptions { jvmTarget = "21" }
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
@@ -28,5 +28,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("io.github.sceneview:sceneview:4.34.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
