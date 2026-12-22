@@ -645,6 +645,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
     // Court temps de déséquilibre après un impact : le gardien marque le coup avant de repartir.
     val enemyStagger = remember(day) { floatArrayOf(0f) }
+    // Réaction physique du chevalier lorsqu'une frappe ennemie atteint sa cible.
+    val heroKnockback = remember(day) { floatArrayOf(0f, 0f) }
+    val heroStagger = remember(day) { floatArrayOf(0f) }
+    val heroDamageFlash = remember(day) { floatArrayOf(0f) }
     val movementVelocity = remember(day) { floatArrayOf(0f, 0f) }
     val cameraPosition = remember(day) { floatArrayOf(-0.95f, 2.85f, 4.85f) }
     // Impulsion de caméra brève pour donner du poids aux impacts sans perturber le suivi.
@@ -682,6 +686,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
                     } else if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
                         heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                        val recoilDistance = impactDistance.coerceAtLeast(0.01f)
+                        heroKnockback[0] = impactDx / recoilDistance * if (isBoss) 3.8f else 3.0f
+                        heroKnockback[1] = impactDz / recoilDistance * if (isBoss) 3.8f else 3.0f
+                        heroStagger[0] = if (isBoss) 0.42f else 0.32f
+                        heroDamageFlash[0] = 1f
+                        facingDirection[0] = -impactDx / recoilDistance
+                        facingDirection[1] = -impactDz / recoilDistance
                         cameraShake[0] = 0.15f
                         cameraShake[1] = 1f
                         combatLog = if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
@@ -974,17 +985,25 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     previousFrameNanos[0] = frameNanos
                     if (previous != 0L) {
                         val dt = ((frameNanos - previous) / 1_000_000_000f).coerceIn(0f, 0.05f)
-                        val inputX = if (monsterHp > 0 && heroHp > 0) -joystickVector.x else 0f
-                        val inputZ = if (monsterHp > 0 && heroHp > 0) -joystickVector.y else 0f
+                        heroStagger[0] = (heroStagger[0] - dt).coerceAtLeast(0f)
+                        heroDamageFlash[0] = (heroDamageFlash[0] - dt * 2.8f).coerceAtLeast(0f)
+                        val canControlHero = monsterHp > 0 && heroHp > 0 && heroStagger[0] <= 0f
+                        val inputX = if (canControlHero) -joystickVector.x else 0f
+                        val inputZ = if (canControlHero) -joystickVector.y else 0f
 
-                        // Accélération douce, vitesse de course et freinage progressif.
+                        // Accélération douce, suspension momentanée du contrôle pendant le choc.
                         val desiredX = inputX * 3.35f
                         val desiredZ = inputZ * 3.35f
                         val response = 1f - kotlin.math.exp(-13f * dt)
                         movementVelocity[0] += (desiredX - movementVelocity[0]) * response
                         movementVelocity[1] += (desiredZ - movementVelocity[1]) * response
-                        worldPosition[0] = (worldPosition[0] + movementVelocity[0] * dt).coerceIn(-3.2f, 3.2f)
-                        worldPosition[1] = (worldPosition[1] + movementVelocity[1] * dt).coerceIn(-2.8f, 2.8f)
+                        worldPosition[0] = (worldPosition[0] + (movementVelocity[0] + heroKnockback[0]) * dt).coerceIn(-3.2f, 3.2f)
+                        worldPosition[1] = (worldPosition[1] + (movementVelocity[1] + heroKnockback[1]) * dt).coerceIn(-2.8f, 2.8f)
+                        val heroRecoilDamping = kotlin.math.exp(-8.5f * dt)
+                        heroKnockback[0] *= heroRecoilDamping
+                        heroKnockback[1] *= heroRecoilDamping
+                        if (kotlin.math.abs(heroKnockback[0]) < 0.035f) heroKnockback[0] = 0f
+                        if (kotlin.math.abs(heroKnockback[1]) < 0.035f) heroKnockback[1] = 0f
 
                         val inputLength = kotlin.math.sqrt(inputX * inputX + inputZ * inputZ)
                         if (inputLength > 0.12f) {
