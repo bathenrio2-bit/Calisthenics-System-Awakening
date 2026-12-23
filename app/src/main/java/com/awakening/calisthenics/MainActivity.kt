@@ -1910,10 +1910,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         if (nextPhase > bossPhase) {
             bossPhase = nextPhase
             combatLog = when (nextPhase) {
-                2 -> "$monsterName se métamorphose : $bossFormName ! Sa carapace se renforce et ses assauts s'accélèrent."
+                2 -> "$monsterName se métamorphose ! Sa carapace se renforce et ses assauts s'accélèrent."
                 else -> {
                     deityAscended = selectedTower != null
-                    "$monsterName accomplit sa transformation finale : $bossFormName ! " + if (deityAscended) "ASCENSION DIVINE : son pouvoir signature est renforcé." else "Sa puissance atteint son apogée : survie à son déchaînement !"
+                    if (deityAscended) "$monsterName accomplit son ASCENSION DIVINE ! Son pouvoir signature atteint son apogée." else "$monsterName libère sa forme apocalyptique ! Survis à son déchaînement !"
                 }
             }
             cameraShake[0] = 0.22f
