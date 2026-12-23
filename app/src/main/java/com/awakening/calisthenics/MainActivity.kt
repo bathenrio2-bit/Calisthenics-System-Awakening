@@ -883,7 +883,7 @@ private fun AwakeningScreen(
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
         val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
         var showPerformanceHistory by rememberSaveable { mutableStateOf(false) }
-        var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+        var selectedTab by rememberSaveable { mutableStateOf(0) }
         Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().background(Night),
