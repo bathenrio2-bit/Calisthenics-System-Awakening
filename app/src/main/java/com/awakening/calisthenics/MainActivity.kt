@@ -1567,6 +1567,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         CylinderNode(radius = 0.22f, height = 0.12f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 1.48f + (index % 3) * 0.38f, z = z))
                     }
                 }
+                // Porte du sanctuaire : une arche monumentale apparaît uniquement pour les boss.
+                // Elle reste derrière le gardien, hors de la trajectoire de combat.
+                if (isBoss) {
+                    listOf(-2.35f, 2.35f).forEach { x ->
+                        CylinderNode(radius = 0.34f, height = 4.35f, materialInstance = arenaThemeStone, position = Position(x = x, y = 2.175f, z = -7.05f))
+                        CylinderNode(radius = 0.48f, height = 0.24f, materialInstance = arenaThemeAccent, position = Position(x = x, y = 4.28f, z = -7.05f))
+                        CylinderNode(radius = 0.22f, height = 0.38f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 4.58f, z = -7.05f))
+                    }
+                    CylinderNode(radius = 0.29f, height = 4.95f, materialInstance = arenaThemeAccent,
+                        position = Position(x = 0f, y = 4.12f, z = -7.05f), rotation = Rotation(z = 1.5708f))
+                    CylinderNode(radius = 0.62f, height = 0.24f, materialInstance = arenaThemeGlow,
+                        position = Position(x = 0f, y = 4.45f, z = -7.05f))
+                    // Pierres de seuil gravées, aux deux pieds de l'arche.
+                    listOf(-1.35f, 1.35f).forEach { x ->
+                        CylinderNode(radius = 0.58f, height = 0.18f, materialInstance = arenaThemeAccent, position = Position(x = x, y = 0.12f, z = -6.72f))
+                        CylinderNode(radius = 0.22f, height = 0.09f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 0.255f, z = -6.72f))
+                    }
+                }
 
                 heroModel?.let { model ->
                     ModelNode(
@@ -1819,6 +1837,29 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         radius = phaseRadius,
                         center = phaseCenter
                     )
+                    // Le sanctuaire réagit aux trois phases : les anneaux runiques s'éveillent progressivement.
+                    val awakening = when (bossPhase) { 3 -> 1f; 2 -> 0.68f; else -> 0.38f }
+                    for (ring in 0 until 3) {
+                        val ringRadius = phaseRadius * (0.48f + ring * 0.22f + phasePulse * 0.025f)
+                        drawCircle(
+                            color = arenaPalette[2].copy(alpha = (0.12f + phasePulse * 0.10f) * awakening),
+                            radius = ringRadius,
+                            center = phaseCenter,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f + ring * 0.7f)
+                        )
+                    }
+                    for (i in 0 until 16) {
+                        val angle = i * (Math.PI / 8.0) + atmospherePhase * (0.18 + bossPhase * 0.08)
+                        val inner = phaseRadius * 0.62f
+                        val outer = phaseRadius * (0.72f + phasePulse * 0.09f)
+                        drawLine(
+                            color = arenaPalette[2].copy(alpha = (0.12f + phasePulse * 0.16f) * awakening),
+                            start = Offset(phaseCenter.x + kotlin.math.cos(angle).toFloat() * inner, phaseCenter.y + kotlin.math.sin(angle).toFloat() * inner),
+                            end = Offset(phaseCenter.x + kotlin.math.cos(angle).toFloat() * outer, phaseCenter.y + kotlin.math.sin(angle).toFloat() * outer),
+                            strokeWidth = 1.3f,
+                            cap = StrokeCap.Round
+                        )
+                    }
                 }
                 // Télégraphie visuelle propre aux boss : une menace lisible avant l'impact.
                 if (isBoss && enemyAttackActive && enemyAttackImpact == 0) {
