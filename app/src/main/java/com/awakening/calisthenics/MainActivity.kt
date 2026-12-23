@@ -2726,6 +2726,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val classDamage = when (playerClass) { "Guerrier" -> 1.35f; "Mage" -> 0.9f; "Voleur" -> 1.12f; else -> 1.0f }
                     comboCount = (comboCount + 1).coerceAtMost(5)
                     comboResetSerial += 1
+                    val comboFinisher = comboCount >= 5
                     val critical = playerClass == "Voleur" &&
                         ((day + combatBonus) % 3 == 0 || (comboCount >= 3 && (day + combatBonus + comboCount) % 4 == 0))
                     val comboMultiplier = 1f + (comboCount - 1) * 0.07f
@@ -2743,7 +2744,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * bossWeaknessMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val finisherMultiplier = if (comboFinisher) 1.65f else 1f
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * bossWeaknessMultiplier * finisherMultiplier * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -2755,6 +2757,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * (0.10f + relicRank * 0.02f)).toInt()).coerceAtMost(heroMaxHp)
                     combatBonus += 4
                     combatLog = when {
+                        comboFinisher -> "FINISSEUR ! Ta cinquième frappe brise la garde : $dealtDamage dégâts et +10 vigueur."
                         critical -> "COUP CRITIQUE ! La lame du voleur frappe un point vital. COMBO x$comboCount !"
                         comboCount >= 2 -> "COMBO x$comboCount ! +${(comboCount - 1) * 7}% de dégâts. L'enchaînement continue !"
                         playerClass == "Guerrier" -> "Frappe brutale ! Le gardien est écrasé par ta puissance."
@@ -2762,6 +2765,19 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."
                         else -> "Impact ! Le gardien encaisse le coup."
                     } + bossWeaknessHint
+                    if (comboFinisher) {
+                        heroStamina = (heroStamina + 10).coerceAtMost(heroMaxStamina)
+                        enemyStagger[0] = if (isBoss) 0.58f else 0.46f
+                        cameraShake[0] = 0.20f
+                        cameraShake[1] = 1f
+                        if (isBoss) {
+                            bossExposed = true
+                            bossExposureSerial += 1
+                            combatEffectKind = "BossExpose"
+                            combatEffectSerial += 1
+                        }
+                        comboCount = 0
+                    }
                     updateBossPhase()
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
