@@ -5,6 +5,7 @@ Primitive helpers are shared; complete body/head recipes are deity-specific.
 from pathlib import Path
 import math
 import trimesh
+import numpy as np
 
 OUT=Path("app/src/main/assets/models/deities/egypt")
 OUT.mkdir(parents=True,exist_ok=True)
@@ -20,7 +21,7 @@ def add(s,n,m,c,metal=.35):
 def ball(s,n,p,sz,c):
  m=trimesh.creation.icosphere(subdivisions=2,radius=1);m.apply_scale(sz);m.apply_translation(p);add(s,n,m,c)
 def rod(s,n,a,b,r,c):
- a=trimesh.util.array(a);b=trimesh.util.array(b);d=b-a
+ a=np.asarray(a, dtype=float);b=np.asarray(b, dtype=float);d=b-a
  m=trimesh.creation.cylinder(radius=r,height=float((d@d)**.5),sections=12)
  m.apply_transform(trimesh.geometry.align_vectors([0,0,1],d));m.apply_translation((a+b)/2);add(s,n,m,c,.65)
 def cone(s,n,a,b,r,c):
