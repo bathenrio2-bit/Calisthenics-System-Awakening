@@ -148,7 +148,7 @@ def deity(name,skin,cloth,metal,kind):
    spike(s,"bident_tip",(x,2.96,0),(x,3.25,0),.07,"purple")
   for i in range(3):ring(s,"soul_aura",(0,1.2+i*.42,-.48),.55+i*.12,.025,"purple")
  ring(s,"base_sig",(0,.025,0),.72,.035,metal)
- s.export(OUT/(kind+".glb"))
+ s.export(OUT/({"apollo":"apollon"}.get(kind,kind)+".glb"))
 DEITIES=[
  ("Zeus","ivory","white","gold","zeus"),("Hera","ivory","purple","gold","hera"),
  ("Poseidon","sea","blue","silver","poseidon"),("Athena","ivory","blue","gold","athena"),
