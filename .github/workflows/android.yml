@@ -60,6 +60,19 @@ jobs:
           for model in zeus hera poseidon athena ares apollon artemis demeter aphrodite hermes hephaistos hades; do
             test -s "app/src/main/assets/models/deities/greek/$model.glb"
           done
+      - name: Generate 132 individually designed deity GLB models across eleven pantheons
+        run: |
+          python3 -m pip install --user trimesh numpy
+          python3 tools/generate_remaining_deities.py
+          test "$(find app/src/main/assets/models/deities -mindepth 2 -name '*.glb' | wc -l)" -eq 144
+          python3 - <<'PY'
+          import json, pathlib
+          m=json.loads(pathlib.Path("app/src/main/assets/models/mythic_model_manifest.json").read_text())
+          missing=[d["asset"] for d in m["deities"] if not pathlib.Path("app/src/main/assets").joinpath(d["asset"]).is_file()]
+          assert len(m["deities"]) == 144, len(m["deities"])
+          assert not missing, missing
+          print("Validated all 144 deity GLB assets.")
+          PY
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
