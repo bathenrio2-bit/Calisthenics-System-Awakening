@@ -2244,6 +2244,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var enemyAttackImpact by rememberSaveable(day) { mutableIntStateOf(0) }
     var enemyAttackActive by remember(day) { mutableStateOf(false) }
     var enemyAttackParried by remember(day) { mutableStateOf(false) }
+    var perfectDodgeWindow by remember(day) { mutableStateOf(false) }
+    var perfectDodgeSerial by remember(day) { mutableIntStateOf(0) }
     var showSkillTree by rememberSaveable(day) { mutableStateOf(false) }
     // Les boss peuvent éveiller des zones dangereuses dans leur sanctuaire.
     var bossHazardWarning by remember(day) { mutableStateOf(false) }
@@ -2330,6 +2332,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var enemyModelNode by remember { mutableStateOf<ModelNode?>(null) }
     var heroClassOrnaments by remember { mutableStateOf<List<CylinderNode>>(emptyList()) }
 
+    LaunchedEffect(perfectDodgeSerial) {
+        if (perfectDodgeSerial > 0) {
+            perfectDodgeWindow = true
+            delay(380L)
+            perfectDodgeWindow = false
+        }
+    }
+
     LaunchedEffect(day) {
         while (monsterHp > 0 && heroHp > 0) {
             delay(((if (isBoss) when (bossPhase) { 1 -> 1900L; 2 -> 1550L; else -> 1250L } else 2400L) * towerAttackIntervalMultiplier).toLong().coerceAtLeast(700L))
@@ -2379,6 +2389,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         } else {
                             combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
                         }
+                    } else if (perfectDodgeWindow) {
+                        perfectDodgeWindow = false
+                        comboCount = (comboCount + 1).coerceAtMost(5)
+                        comboResetSerial += 1
+                        combatBonus += 8
+                        if (isBoss) {
+                            bossExposed = true
+                            bossExposureSerial += 1
+                            combatEffectKind = "BossExpose"
+                            combatEffectSerial += 1
+                        }
+                        heroStamina = (heroStamina + 12).coerceAtMost(heroMaxStamina)
+                        combatLog = if (isBoss) "ESQUIVE PARFAITE ! Tu traverses l'attaque de $monsterName : +12 vigueur et fenêtre de contre !" else "ESQUIVE PARFAITE ! Tu évites l'impact et récupères 12 vigueur."
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     } else if (monsterHp > 0 && heroHp > 0 && impactDistance < (if (isBoss) bossAttackRange + if (bossUltimateStrike) 1.15f else 0.35f else 2.45f)) {
                         val styleDamage = when (bossAttackStyle) {
                             "Souffle", "Marée" -> 3
@@ -2615,6 +2639,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         if (actionAtStart != "Exploration") {
             val clip = when (actionAtStart) {
                 "Attaque" -> "Sword Slash"
+                "Attaque lourde" -> "Sword Slash"
                 "Parade" -> "Sword Block"
                 "Pouvoir" -> "Sword Slash"
                 "Esquive" -> "Run"
@@ -2630,6 +2655,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             delay(
                 when (actionAtStart) {
                     "Attaque" -> 1120
+                    "Attaque lourde" -> 1380
                     "Parade" -> 980
                     "Pouvoir" -> 1280
                     "Esquive" -> 520
@@ -2663,6 +2689,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         if (monsterHp <= 0 || heroHp <= 0 || chosenAction != "Exploration") return
         val staminaCost = when (action) {
             "Attaque" -> 8
+            "Attaque lourde" -> 26
             "Parade" -> 14
             "Esquive" -> 22
             "Pouvoir" -> 30
@@ -2735,6 +2762,40 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."
                         else -> "Impact ! Le gardien encaisse le coup."
                     } + bossWeaknessHint
+                    updateBossPhase()
+                }
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            "Attaque lourde" -> {
+                val dx = enemyPosition[0] - worldPosition[0]
+                val dz = enemyPosition[1] - worldPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                if (distance > 2.65f) {
+                    combatLog = "La frappe lourde manque sa cible : approche-toi avant de t'engager."
+                } else {
+                    val heavyClassMultiplier = when (playerClass) {
+                        "Guerrier" -> 1.65f
+                        "Mage" -> 0.92f
+                        "Voleur" -> 1.18f
+                        "Chevalier de la mort" -> 1.28f
+                        else -> 1f
+                    }
+                    val comboMultiplier = 1f + (comboCount.coerceAtMost(4) * 0.045f)
+                    val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
+                    val heavyDamage = (42 * heavyClassMultiplier * comboMultiplier * exposureMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier).toInt().coerceAtLeast(1)
+                    monsterHp = (monsterHp - heavyDamage).coerceAtLeast(0)
+                    enemyKnockback[0] = dx / distance * 4.8f
+                    enemyKnockback[1] = dz / distance * 4.8f
+                    enemyStagger[0] = if (isBoss) 0.62f else 0.48f
+                    cameraShake[0] = 0.22f
+                    cameraShake[1] = 1f
+                    comboCount = 0
+                    combatBonus += 7
+                    if (isBoss) {
+                        bossExposed = true
+                        bossExposureSerial += 1
+                    }
+                    combatLog = "FRAPPE LOURDE ! $heavyDamage dégâts, garde ébranlée et enchaînement converti en impact."
                     updateBossPhase()
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -2923,6 +2984,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
             }
             "Esquive" -> {
+                if (enemyAttackActive) perfectDodgeSerial += 1
                 val dodgeDistance = (if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f) + physicalDodgeBonus + if (relicPower == "dragon") 0.35f + relicRank * 0.10f else 0f
                 worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-4.8f, 4.8f)
                 worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-4.2f, 4.2f)
@@ -2937,7 +2999,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         }
         chosenAction = action
         combatEffectKind = when {
-            action == "Attaque" -> "ClassAttack"
+            action == "Attaque" || action == "Attaque lourde" -> "ClassAttack"
             action == "Pouvoir" || action == "Ultime divin" -> "ClassPower"
             else -> action
         }
@@ -4257,6 +4319,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                     FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500, colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.24f), contentColor = classAccent)) { Text(if (playerXp >= 6000) "$classSigil ULTIME" else if (playerXp >= 500) "$classSigil $classPowerName" else "$classSigil 500 XP", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
+                    FilledTonalButton(onClick = { strike("Attaque lourde") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && heroStamina >= 26, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF70412F), contentColor = Color(0xFFFFD6B0))) { Text("LOURDE", fontSize = 9.sp) }
                     FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
                     FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("ESQUIVE", fontSize = 9.sp) }
                 }
