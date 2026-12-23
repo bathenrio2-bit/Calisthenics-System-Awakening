@@ -269,9 +269,11 @@ class MainActivity : ComponentActivity() {
                     }
                     rewardXp += gainedXp
                     if (bossName.isNotBlank()) {
-                        val entries = bossCodexEntries(bossCodex).toMutableMap()
-                        entries[bossName] = (entries[bossName] ?: 0) + 1
-                        bossCodex = entries.entries.joinToString("|") { "${it.key}=${it.value}" }
+                        val entries = bossCodexEntries(bossCodex).toMutableList()
+                        val previousWins = entries.firstOrNull { it.first == bossName }?.second ?: 0
+                        entries.removeAll { it.first == bossName }
+                        entries.add(bossName to (previousWins + 1))
+                        bossCodex = entries.joinToString("|") { "${it.first}=${it.second}" }
                         prefs.edit().putString("boss_codex", bossCodex).apply()
                     }
                     rewardTitle = "MONSTRE VAINCU"
