@@ -2278,8 +2278,16 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     enemyStagger[0] = 0.38f
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
-                    val guardHeal = (if (playerXp >= 500) 12 else 8) + (if (relicPower == "menhir") 6 + relicRank * 2 else 0) + specializationBonus.parryHealBonus
-                    val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier * physicalDamageMultiplier).toInt().plus(specializationBonus.counterDamageBonus).coerceAtLeast(1)
+                    val classParryMultiplier = when (playerClass) {
+                        "Mage" -> 1.35f
+                        "Guerrier" -> 1.25f
+                        "Chevalier de la mort" -> 1.15f
+                        "Voleur" -> 1.20f
+                        else -> 1f
+                    }
+                    val classParryHeal = if (playerClass == "Chevalier de la mort" && isBoss) 8 else 0
+                    val guardHeal = (if (playerXp >= 500) 12 else 8) + (if (relicPower == "menhir") 6 + relicRank * 2 else 0) + specializationBonus.parryHealBonus + classParryHeal
+                    val counterDamage = (((if (playerXp >= 1500) 18 else 12) * classParryMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt() + specializationBonus.counterDamageBonus).coerceAtLeast(1)
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
@@ -2288,10 +2296,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         bossExposureSerial += 1
                         combatEffectKind = "BossExpose"
                         combatEffectSerial += 1
+                        if (playerClass == "Guerrier") {
+                            enemyKnockback[0] = dx / distance * 4.2f
+                            enemyKnockback[1] = dz / distance * 4.2f
+                            enemyStagger[0] = 0.72f
+                        } else if (playerClass == "Voleur") {
+                            enemyStagger[0] = 0.52f
+                        }
                     }
                     bossRepeatedActionCount = 0
                     updateBossPhase()
-                    combatLog = if (isBoss) "PARADE PARFAITE ! Le boss est vulnérable : profite de l'ouverture !" else "PARADE PARFAITE ! Contre immédiat : le gardien est repoussé."
+                    combatLog = if (isBoss) when (playerClass) {
+                        "Mage" -> "CONTRE ARCANIQUE ! Ta parade fracture la garde du boss : $counterDamage dégâts et ouverture."
+                        "Guerrier" -> "RIPOSTE TITANESQUE ! Tu repousses et déséquilibres le boss : $counterDamage dégâts."
+                        "Chevalier de la mort" -> "PARADE NÉCROTIQUE ! Tu absorbes l'énergie du boss, récupères $guardHeal PV et infliges $counterDamage dégâts."
+                        "Voleur" -> "CONTRE DE L'OMBRE ! Tu exploites l'ouverture avec $counterDamage dégâts précis."
+                        else -> "PARADE PARFAITE ! Le boss est vulnérable : profite de l'ouverture !"
+                    } else "PARADE PARFAITE ! Contre immédiat : le gardien est repoussé."
                 } else {
                     combatLog = "Garde levée trop tôt : attends le signal d'attaque pour parer."
                 }
