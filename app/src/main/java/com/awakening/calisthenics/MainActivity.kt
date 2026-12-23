@@ -1364,6 +1364,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val collectionRank = relicCollectionRank(relicCollectionCount)
     val collectionDamageMultiplier = 1f + collectionRank * 0.03f
     val collectionHpBonus = if (collectionRank >= 3) 10 else if (collectionRank == 2) 5 else 0
+    val divineSealCount = divineSealIds(divineSeals).size
+    val divineUltimateUnlocked = divineSealCount >= 3
+    val divineUltimateName = when { divineSealCount >= 12 -> "CATACLYSME DU PANTHÉON"; divineSealCount >= 9 -> "JUGEMENT DES NEUF"; divineSealCount >= 6 -> "COLÈRE DES SIX"; divineSealCount >= 3 -> "ÉCLAT DIVIN"; else -> "ULTIME VERROUILLÉ" }
     val divineVitalityBonus = divineSealVitalityBonus(divineSeals)
     val divineDamageMultiplier = 1f + divineSealDamageBonus(divineSeals)
     val divineGuardMultiplier = 1f - divineSealGuardBonus(divineSeals)
@@ -1394,6 +1397,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var monsterHp by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(monsterMaxHp) }
     var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor, divineSeals) { mutableIntStateOf(heroMaxHp) }
     var deityWardActive by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
+    var divineUltimateUsed by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var deityAscended by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var bossPhase by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
@@ -1852,6 +1856,47 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
+            "Ultime divin" -> {
+                if (!divineUltimateUnlocked) {
+                    combatLog = "Réunis au moins 3 sceaux divins pour éveiller ton ultime."
+                    return
+                }
+                if (divineUltimateUsed) {
+                    combatLog = "L’ultime divin a déjà été libéré dans ce combat."
+                    return
+                }
+                val dx = enemyPosition[0] - worldPosition[0]
+                val dz = enemyPosition[1] - worldPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                if (distance > 4.8f) {
+                    combatLog = "La puissance des sceaux ne peut atteindre le gardien : rapproche-toi."
+                } else {
+                    val tierMultiplier = when { divineSealCount >= 12 -> 1.65f; divineSealCount >= 9 -> 1.35f; else -> 1f }
+                    val classMultiplier = when (playerClass) { "Mage" -> 1.35f; "Guerrier" -> 1.20f; "Voleur" -> 1.15f; else -> 1.25f }
+                    val baseDamage = 35 + divineSealCount * 7
+                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * collectionDamageMultiplier * divineDamageMultiplier).toInt().coerceAtLeast(1)
+                    monsterHp = (monsterHp - ultimateDamage).coerceAtLeast(0)
+                    if (divineSealCount >= 6) {
+                        val healingRatio = if (divineSealCount >= 12) 0.35f else 0.20f
+                        heroHp = (heroHp + (ultimateDamage * healingRatio).toInt()).coerceAtMost(heroMaxHp)
+                    }
+                    enemyKnockback[0] = dx / distance * if (divineSealCount >= 9) 8.0f else 6.0f
+                    enemyKnockback[1] = dz / distance * if (divineSealCount >= 9) 8.0f else 6.0f
+                    enemyStagger[0] = if (divineSealCount >= 12) 1.35f else 0.85f
+                    cameraShake[0] = if (divineSealCount >= 12) 0.48f else 0.34f
+                    cameraShake[1] = 1f
+                    divineUltimateUsed = true
+                    combatBonus += if (divineSealCount >= 12) 30 else if (divineSealCount >= 9) 22 else 15
+                    updateBossPhase()
+                    combatLog = when {
+                        divineSealCount >= 12 -> "CATACLYSME DU PANTHÉON ! Les douze sceaux convergent : $ultimateDamage dégâts et restauration divine !"
+                        divineSealCount >= 9 -> "JUGEMENT DES NEUF ! Une sentence divine frappe le gardien pour $ultimateDamage dégâts !"
+                        divineSealCount >= 6 -> "COLÈRE DES SIX ! $ultimateDamage dégâts et énergie vitale restaurée !"
+                        else -> "ÉCLAT DIVIN ! Les trois sceaux libèrent $ultimateDamage dégâts sacrés !"
+                    }
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+            }
             "Pouvoir" -> {
                 if (playerXp < 500) {
                     combatLog = "Le pouvoir éveillé nécessite 500 XP."
@@ -1927,7 +1972,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         chosenAction = action
         combatEffectKind = when {
             action == "Attaque" -> "ClassAttack"
-            action == "Pouvoir" -> "ClassPower"
+            action == "Pouvoir" || action == "Ultime divin" -> "ClassPower"
             else -> action
         }
         combatEffectSerial += 1
@@ -2967,7 +3012,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("AFFIXE : $towerAffixName • $towerAffixDescription", color = when (towerAffixIndex) { 0 -> Color(0xFF9FC7E8); 1 -> Color(0xFFFF8B68); 2 -> Color(0xFFC9A7F2); else -> Color(0xFFE7CB83) }, fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("POUVOIR DIVIN : $monsterName • $deitySignatureName", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Black)
-                    Text("PANTHÉON : ${divineSealIds(divineSeals).size}/12 • +${(divineSealDamageBonus(divineSeals) * 100).toInt()} % dégâts • +$divineVitalityBonus PV • -${(divineSealGuardBonus(divineSeals) * 100).toInt()} % dégâts subis", color = Color(0xFFE0C8F5), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                    Text("PANTHÉON : $divineSealCount/12 • +${(divineSealDamageBonus(divineSeals) * 100).toInt()} % dégâts • +$divineVitalityBonus PV • -${(divineSealGuardBonus(divineSeals) * 100).toInt()} % dégâts subis", color = Color(0xFFE0C8F5), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                    Text(if (divineUltimateUnlocked) "ULTIME : $divineUltimateName • ${if (divineUltimateUsed) "UTILISÉ" else "PRÊT"}" else "ULTIME DIVIN : ${3 - divineSealCount} sceau(x) restant(s) avant déblocage", color = Color(0xFFD8B6FF), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (mythicMusicEnabled) "MÉLODIE SACRÉE • $monsterName" else "BANDE-SON MYTHIQUE DÉSACTIVÉE", color = Color(0xFFB7C7D9), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (deityAscended) "ASCENSION DIVINE • pouvoir renforcé de 50 %" else deitySignatureDescription, color = if (deityAscended) Color(0xFFFFD166) else Color(0xFFC7BED8), fontSize = 7.sp)
                 }
@@ -3112,6 +3158,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
+                if (divineUltimateUnlocked) {
+                    FilledTonalButton(
+                        onClick = { strike("Ultime divin") },
+                        enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && !divineUltimateUsed,
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF5A347A), contentColor = Color(0xFFF0D7FF)),
+                        modifier = Modifier.width(224.dp)
+                    ) { Text(if (divineUltimateUsed) "ULTIME LIBÉRÉ" else "✦ $divineUltimateName", fontSize = 9.sp, fontWeight = FontWeight.Black) }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                     FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500, colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.24f), contentColor = classAccent)) { Text(if (playerXp >= 6000) "$classSigil ULTIME" else if (playerXp >= 500) "$classSigil $classPowerName" else "$classSigil 500 XP", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
                     FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
