@@ -52,6 +52,14 @@ jobs:
           test -s app/src/main/assets/textures/arena_black_iron_albedo.png
           test -s app/src/main/assets/textures/arena_black_iron_normal.png
           test -s app/src/main/assets/textures/arena_black_iron_roughness.png
+      - name: Generate twelve unique Greek deity GLB models
+        run: |
+          python3 -m pip install --user trimesh numpy
+          python3 tools/generate_greek_deities.py
+          test "$(find app/src/main/assets/models/deities/greek -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in zeus hera poseidon athena ares apollon artemis demeter aphrodite hermes hephaistos hades; do
+            test -s "app/src/main/assets/models/deities/greek/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
