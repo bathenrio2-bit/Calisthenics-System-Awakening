@@ -981,7 +981,6 @@ private fun AwakeningScreen(
             }
             }
             if (selectedTab == 4) {
-            if (selectedTab == 2) {
             item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
                 val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
@@ -998,6 +997,7 @@ private fun AwakeningScreen(
                 }
             }
             }
+            if (selectedTab == 2) {
             item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
                 val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
@@ -1206,6 +1206,7 @@ private fun AwakeningScreen(
                         }
                     }
                 }
+                }
             }
             item {
                 if (selectedTab == 1) {
@@ -1254,9 +1255,9 @@ private fun AwakeningScreen(
                     }
                 }
             }
+            if (selectedTab == 4) {
                 }
             }
-            if (selectedTab == 4) {
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101A2D)), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
