@@ -2204,6 +2204,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val towerAffixReward = if (towerAffixIndex == 3) 20 else 0
     var monsterHp by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(monsterMaxHp) }
     var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor, divineSeals) { mutableIntStateOf(heroMaxHp) }
+    // Ressource tactique commune : les actions fortes doivent être choisies, pas spammées.
+    val heroMaxStamina = 100
+    var heroStamina by rememberSaveable(day, playerClass, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(heroMaxStamina) }
     var deityWardActive by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var divineUltimateUsed by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var deityAscended by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
@@ -2253,6 +2256,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var bossRepeatedActionCount by remember(day) { mutableIntStateOf(0) }
     val bossHazardPosition = remember(day) { floatArrayOf(-2.8f, -2.2f) }
     val haptic = LocalHapticFeedback.current
+    // La vigueur revient progressivement hors des actions engagées et des impacts ennemis.
+    LaunchedEffect(day) {
+        while (monsterHp > 0 && heroHp > 0) {
+            delay(180L)
+            if (chosenAction == "Exploration" && !enemyAttackActive && heroStamina < heroMaxStamina) {
+                heroStamina = (heroStamina + 1).coerceAtMost(heroMaxStamina)
+            }
+        }
+    }
     fun updateBossPhase() {
         if (!isBoss || monsterHp <= 0) return
         val monsterHealthPercent = monsterHp.toFloat() / monsterMaxHp
@@ -2649,6 +2661,19 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
 
     fun strike(action: String) {
         if (monsterHp <= 0 || heroHp <= 0 || chosenAction != "Exploration") return
+        val staminaCost = when (action) {
+            "Attaque" -> 8
+            "Parade" -> 14
+            "Esquive" -> 22
+            "Pouvoir" -> 30
+            "Ultime divin" -> 45
+            else -> 0
+        }
+        if (heroStamina < staminaCost) {
+            combatLog = "Vigueur insuffisante : attends sa récupération avant cette action."
+            return
+        }
+        heroStamina = (heroStamina - staminaCost).coerceAtLeast(0)
         if (isBoss) {
             if (bossLastPlayerAction == action) {
                 bossRepeatedActionCount = (bossRepeatedActionCount + 1).coerceAtMost(5)
@@ -4070,6 +4095,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
                 LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("VIGUEUR • ACTIONS DE COMBAT", color = Color(0xFF9BD8C2), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text("$heroStamina / $heroMaxStamina", color = Color(0xFFD4E8DE), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                }
+                LinearProgressIndicator(progress = { (heroStamina.toFloat() / heroMaxStamina).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = Color(0xFF65C99A), trackColor = Color(0xFF263B35))
                 TextButton(onClick = { showSkillTree = !showSkillTree }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
                     Text(if (showSkillTree) "FERMER LES COMPÉTENCES" else "VOIR L’ARBRE DE COMPÉTENCES", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
