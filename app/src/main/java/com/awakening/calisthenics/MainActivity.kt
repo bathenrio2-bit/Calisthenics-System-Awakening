@@ -245,6 +245,32 @@ private data class SpecializationCombatBonus(
     val hitHealRatio: Float = 0f
 )
 
+private data class RelicSynergyBonus(
+    val damageMultiplier: Float = 1f,
+    val incomingDamageMultiplier: Float = 1f,
+    val dodgeDistanceBonus: Float = 0f,
+    val hitHealRatio: Float = 0f
+)
+
+/** Synergies mesurées entre la relique équipée et la voie physique dominante. */
+private fun relicSpecializationSynergy(relicPower: String, attribute: String, tier: Int): RelicSynergyBonus {
+    val rank = tier.coerceIn(0, 3).toFloat()
+    val step = rank / 3f
+    return when (relicPower) {
+        "solar" -> if (attribute == "ENDURANCE") RelicSynergyBonus(incomingDamageMultiplier = 1f - 0.045f * step) else RelicSynergyBonus()
+        "dragon" -> if (attribute == "MOBILITÉ") RelicSynergyBonus(dodgeDistanceBonus = 0.42f * step) else RelicSynergyBonus()
+        "yggdrasil" -> if (attribute == "ENDURANCE") RelicSynergyBonus(hitHealRatio = 0.045f * step) else RelicSynergyBonus()
+        "menhir" -> if (attribute == "ENDURANCE") RelicSynergyBonus(incomingDamageMultiplier = 1f - 0.035f * step) else RelicSynergyBonus()
+        "jaguar" -> if (attribute == "FORCE") RelicSynergyBonus(damageMultiplier = 1f + 0.045f * step) else RelicSynergyBonus()
+        "babylon" -> if (attribute == "FORCE") RelicSynergyBonus(damageMultiplier = 1f + 0.04f * step) else RelicSynergyBonus()
+        "lotus" -> if (attribute == "ENDURANCE") RelicSynergyBonus(hitHealRatio = 0.04f * step) else RelicSynergyBonus()
+        "bakunawa" -> if (attribute == "FORCE") RelicSynergyBonus(hitHealRatio = 0.04f * step) else RelicSynergyBonus()
+        "mask" -> if (attribute == "MOBILITÉ") RelicSynergyBonus(dodgeDistanceBonus = 0.30f * step) else RelicSynergyBonus()
+        "olympus" -> if (attribute == "FORCE") RelicSynergyBonus(damageMultiplier = 1f + 0.035f * step) else RelicSynergyBonus()
+        else -> RelicSynergyBonus()
+    }
+}
+
 /** Bonus de combat propres à chaque combinaison classe / voie physique. */
 private fun specializationCombatBonus(playerClass: String, attribute: String, tier: Int): SpecializationCombatBonus {
     val rank = tier.coerceIn(0, 3).toFloat()
@@ -1770,9 +1796,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val physicalPath = physicalSpecialization(playerClass, physicalStrength, physicalEndurance, physicalMobility)
     val physicalTier = when { physicalPath.score >= 50 -> 3; physicalPath.score >= 25 -> 2; physicalPath.score >= 10 -> 1; else -> 0 }
     val specializationBonus = specializationCombatBonus(playerClass, physicalPath.attribute, physicalTier)
-    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier
+    val relicSynergyBonus = relicSpecializationSynergy(relicPower, physicalPath.attribute, physicalTier)
+    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier
     val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
-    val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus
+    val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus
+    val incomingSpecializationMultiplier = specializationBonus.incomingDamageMultiplier * relicSynergyBonus.incomingDamageMultiplier
     val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
@@ -1937,7 +1965,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val deityRageDamage = if (deitySignatureTrigger && deityPowerIndex == 3) 5 else 0
                         val relicGuard = 0
                         val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage + deityBonusDamage + deityDrainDamage + deityRageDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
-                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier * divineGuardMultiplier * specializationBonus.incomingDamageMultiplier).toInt().coerceAtLeast(1)
+                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier * divineGuardMultiplier * incomingSpecializationMultiplier).toInt().coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         if (deitySignatureTrigger) {
                             when (deityPowerIndex) {
@@ -2215,7 +2243,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
-                    if (specializationBonus.hitHealRatio > 0f) heroHp = (heroHp + (dealtDamage * specializationBonus.hitHealRatio).toInt()).coerceAtMost(heroMaxHp)
+                    val specializationHealing = specializationBonus.hitHealRatio + relicSynergyBonus.hitHealRatio
+                    if (specializationHealing > 0f) heroHp = (heroHp + (dealtDamage * specializationHealing).toInt()).coerceAtMost(heroMaxHp)
                     if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * (0.10f + relicRank * 0.02f)).toInt()).coerceAtMost(heroMaxHp)
                     combatBonus += 4
                     combatLog = when {
