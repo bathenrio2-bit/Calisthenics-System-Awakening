@@ -1800,7 +1800,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier
     val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
     val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus
-    val incomingSpecializationMultiplier = specializationBonus.incomingDamageMultiplier * relicSynergyBonus.incomingDamageMultiplier
+    val incomingSpecializationMultiplier = incomingSpecializationMultiplier * relicSynergyBonus.incomingDamageMultiplier
     val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
@@ -2017,7 +2017,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             }
                             val chainMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
                             val baseChainDamage = ((when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + chainStyleDamage + if (bossRepeatedActionCount >= 3) 4 else 0) - chainMitigation).coerceAtLeast(1)
-                            val chainDamage = (baseChainDamage * towerDamageMultiplier * specializationBonus.incomingDamageMultiplier).toInt().coerceAtLeast(1)
+                            val chainDamage = (baseChainDamage * towerDamageMultiplier * incomingSpecializationMultiplier).toInt().coerceAtLeast(1)
                             heroHp = (heroHp - chainDamage).coerceAtLeast(0)
                             val chainDistanceSafe = chainDistance.coerceAtLeast(0.01f)
                             heroKnockback[0] = chainDx / chainDistanceSafe * 3.8f
@@ -2067,7 +2067,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val hazardDistance = kotlin.math.sqrt(hazardDx * hazardDx + hazardDz * hazardDz)
                 if (hazardDistance < 1.55f) {
                     val baseDamage = when (bossPhase) { 1 -> 10; 2 -> 14; else -> 18 }
-                    val damage = (baseDamage * towerDamageMultiplier * divineGuardMultiplier * specializationBonus.incomingDamageMultiplier).toInt().coerceAtLeast(1)
+                    val damage = (baseDamage * towerDamageMultiplier * divineGuardMultiplier * incomingSpecializationMultiplier).toInt().coerceAtLeast(1)
                     heroHp = (heroHp - damage).coerceAtLeast(0)
                     val recoil = (hazardDistance.coerceAtLeast(0.25f))
                     heroKnockback[0] = hazardDx / recoil * 2.7f
