@@ -915,7 +915,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     LaunchedEffect(bossExposureSerial) {
         if (bossExposed) {
             delay(3200L)
-            if (bossExposureSerial == bossExposureSerial) bossExposed = false
+            bossExposed = false
         }
     }
 
