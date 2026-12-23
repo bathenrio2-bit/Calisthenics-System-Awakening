@@ -73,6 +73,10 @@ jobs:
           assert not missing, missing
           print("Validated all 144 deity GLB assets.")
           PY
+      - name: Replace Egyptian placeholder bodies with twelve bespoke mythological anatomies
+        run: |
+          python3 tools/generate_egyptian_deities.py
+          test "$(find app/src/main/assets/models/deities/egypt -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
