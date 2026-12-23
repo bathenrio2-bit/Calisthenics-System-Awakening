@@ -891,7 +891,7 @@ private fun AwakeningScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             if (selectedTab == 0) {
-            item {
+item {
                 val classTint = when (playerClass) {
                     "Mage" -> Color(0xFF62B8FF)
                     "Guerrier" -> Color(0xFFFFB45C)
@@ -979,26 +979,92 @@ private fun AwakeningScreen(
                     }
                 }
             }
+item {
+                Card(colors = CardDefaults.cardColors(containerColor = if (bonusSuspended) Color(0xFF392B24) else Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (bonusSuspended) "DISCIPLINE • BONUS SUSPENDUS" else "DISCIPLINE • BONUS ACTIFS", color = if (bonusSuspended) Color(0xFFFFB36B) else Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(
+                            when {
+                                !hasWorkout -> "Enregistre ta première séance pour lancer ta progression."
+                                bonusSuspended -> "$daysAway jours depuis la dernière séance. Les bonus de régularité sont suspendus jusqu'à ta reprise."
+                                else -> "Série actuelle : $streak séance(s). Continue sur cette lancée."
+                            },
+                            color = Color.White, fontSize = 13.sp
+                        )
+                        Text("XP bonus de régularité : $bonusXp", color = Muted, fontSize = 12.sp)
+                    }
+                }
             }
-            if (selectedTab == 4) {
-            item {
-                val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
-                val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
-                val mobility = (1 + totalMobilityMinutes).coerceAtMost(99)
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF142238)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Text("CARACTÉRISTIQUES PHYSIQUES", color = Color(0xFF8FD6E8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
-                        Text("$completedSessions séance(s) validée(s) • performances cumulées", color = Muted, fontSize = 10.sp)
-                        PhysicalAttributeRow("FORCE", strength, "$totalPushups pompes • $totalSquats squats cumulés")
-                        PhysicalAttributeRow("ENDURANCE", endurance, "$totalPlankSeconds secondes de gainage cumulées")
-                        PhysicalAttributeRow("MOBILITÉ", mobility, "$totalMobilityMinutes minutes cumulées")
-                        Text("Les caractéristiques progressent désormais selon tes répétitions et durées réellement enregistrées.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
+item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocalFireDepartment, null, tint = Color(0xFFFF9C58))
+                    Spacer(Modifier.width(8.dp))
+                    Text("QUÊTE PRINCIPALE", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("PROTOCOLE — 30 JOURS", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text("Le commencement", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("Construis tes fondations : maîtrise du mouvement, régularité et récupération.", color = Muted, fontSize = 14.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Jour 1 sur 30", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(if (completed) "Terminé" else "À accomplir", color = if (completed) Blue else Muted, fontSize = 12.sp)
+                        }
+                        LinearProgressIndicator(progress = { if (completed) 1f else 0f }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Purple, trackColor = Color(0xFF2A3650))
                     }
                 }
             }
             }
+            if (selectedTab == 1) {
+item {
+Text("ENTRAÎNEMENT DU JOUR", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF132B3A)), shape = RoundedCornerShape(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("OBJECTIFS ADAPTATIFS", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                                Text("Estimations basées sur tes 7 dernières journées renseignées. Progression douce, sans obligation de forcer.", color = Muted, fontSize = 10.sp)
+                                Text("Pompes : ${adaptiveTargets[0]} répétitions au total", color = Color.White, fontSize = 11.sp)
+                                Text("Squats : ${adaptiveTargets[1]} répétitions au total", color = Color.White, fontSize = 11.sp)
+                                Text("Gainage : ${adaptiveTargets[2]} secondes au total", color = Color.White, fontSize = 11.sp)
+                                Text("Mobilité : ${adaptiveTargets[3]} minutes", color = Color.White, fontSize = 11.sp)
+                                Text("Ajustement indicatif d'environ 5 % par rapport à ta moyenne récente (plafond 10 %). Réduis ou arrête si douleur ou fatigue inhabituelle.", color = Color(0xFF9AAAC5), fontSize = 9.sp)
+                            }
+                        }
+                        ExerciseRow("Pompes inclinées", "3 séries • 6 à 10 répétitions")
+                        HorizontalDivider(color = Color(0xFF283650))
+                        ExerciseRow("Squats au poids du corps", "3 séries • 12 répétitions")
+                        HorizontalDivider(color = Color(0xFF283650))
+                        ExerciseRow("Gainage", "3 séries • 15 à 25 secondes")
+                        HorizontalDivider(color = Color(0xFF283650))
+                        ExerciseRow("Mobilité des épaules", "5 minutes • contrôle lent")
+                        OutlinedButton(
+                            onClick = { showPerformanceDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = lastPerformanceDate != LocalDate.now().toString(),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8FD6E8))
+                        ) {
+                            Text(if (lastPerformanceDate == LocalDate.now().toString()) "PERFORMANCES DU JOUR ENREGISTRÉES" else "SAISIR MES PERFORMANCES RÉELLES", fontWeight = FontWeight.Bold)
+                        }
+                        Text("Total enregistré : $totalPushups pompes • $totalSquats squats • ${totalPlankSeconds}s gainage • ${totalMobilityMinutes} min mobilité", color = Muted, fontSize = 10.sp)
+                        OutlinedButton(onClick = { showPerformanceHistory = true }, modifier = Modifier.fillMaxWidth(), enabled = performanceHistory.isNotBlank()) {
+                            Text("CONSULTER MON HISTORIQUE SPORTIF", fontWeight = FontWeight.Bold)
+                        }
+                        FilledTonalButton(
+                            onClick = onComplete, modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF173B58), contentColor = Blue)
+                        ) {
+                            Icon(Icons.Default.CheckCircle, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (completed) "VALIDER LA SÉANCE SUIVANTE" else "VALIDER LA SÉANCE • +120 XP", fontWeight = FontWeight.Bold)
+                        }
+                        if (message.isNotBlank()) Text(message, color = Blue, fontSize = 12.sp)
+                    }
+                }
+}
+            }
             if (selectedTab == 2) {
-            item {
+item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
                 val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
                 val mobility = (1 + totalMobilityMinutes).coerceAtMost(99)
@@ -1038,9 +1104,74 @@ private fun AwakeningScreen(
                     }
                 }
             }
+if (mythicRelics.isNotBlank()) {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("ARSENAL MYTHIQUE • ${mythicRelics.split("|").size} RELIQUE(S)", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+                            Text(relicCollectionDescription(mythicRelics.split("|").count { it.isNotBlank() }), color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            LinearProgressIndicator(progress = { (mythicRelics.split("|").count { it.isNotBlank() } / 10f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(4.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF453A4F))
+                            Surface(color = if (equippedRelic.isNotBlank()) Color(0xFF3A2D48) else Color(0xFF17233C), shape = RoundedCornerShape(12.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(if (equippedRelic.isNotBlank()) "RELIQUE ÉQUIPÉE" else "AUCUNE RELIQUE ÉQUIPÉE", color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                                    Text(if (equippedRelic.isNotBlank()) equippedRelic else "Choisis un artefact pour renforcer ton héros.", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    if (equippedRelic.isNotBlank()) {
+                                        val equippedPoints = relicMasteryPoints(relicMastery, equippedRelic)
+                                        Text(relicPassiveDescription(equippedRelic, relicMasteryLevel(equippedPoints)), color = Color(0xFFB8E8D0), fontSize = 11.sp)
+                                        Text(relicMasteryLabel(equippedPoints), color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        LinearProgressIndicator(progress = { relicMasteryProgress(equippedPoints) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF453A4F))
+                                    }
+                                }
+                            }
+                            mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(relic, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        val points = relicMasteryPoints(relicMastery, relic)
+                                        Text(relicMasteryLabel(points), color = if (relic == equippedRelic) Color(0xFFFFD166) else Muted, fontSize = 9.sp)
+                                        Text(relicPassiveDescription(relic, relicMasteryLevel(points)), color = if (relic == equippedRelic) Color(0xFFB8E8D0) else Muted, fontSize = 10.sp)
+                                    }
+                                    FilledTonalButton(onClick = { onEquipRelic(if (relic == equippedRelic) "" else relic) }) {
+                                        Text(if (relic == equippedRelic) "RETIRER" else "ÉQUIPER", fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Text("Une seule relique peut être portée à la fois. Chaque victoire contre un boss fait progresser la maîtrise de la relique équipée. Les rangs II, III et IV renforcent son pouvoir.", color = Muted, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+            }
+            if (selectedTab == 3) {
+item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("LES TOURS MYTHIQUES", color = Color(0xFFD5B47D), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
+                        Text("12 mythologies • 12 divinités par tour • 144 défis", color = Muted, fontSize = 11.sp)
+                        Text("Toutes les tours sont ouvertes dès maintenant, sans condition de niveau. Choisis librement une divinité à affronter.", color = Color(0xFFE0D6C7), fontSize = 12.sp)
+                        FilledTonalButton(onClick = onOpenTowers, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF3B2C26), contentColor = Color(0xFFE7C58F))) {
+                            Text("EXPLORER LES 12 TOURS", fontWeight = FontWeight.Black)
+                        }
+                    }
+                }}
             }
             if (selectedTab == 4) {
-            item {
+item {
+                val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
+                val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
+                val mobility = (1 + totalMobilityMinutes).coerceAtMost(99)
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF142238)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Text("CARACTÉRISTIQUES PHYSIQUES", color = Color(0xFF8FD6E8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                        Text("$completedSessions séance(s) validée(s) • performances cumulées", color = Muted, fontSize = 10.sp)
+                        PhysicalAttributeRow("FORCE", strength, "$totalPushups pompes • $totalSquats squats cumulés")
+                        PhysicalAttributeRow("ENDURANCE", endurance, "$totalPlankSeconds secondes de gainage cumulées")
+                        PhysicalAttributeRow("MOBILITÉ", mobility, "$totalMobilityMinutes minutes cumulées")
+                        Text("Les caractéristiques progressent désormais selon tes répétitions et durées réellement enregistrées.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
+                    }
+                }
+            }
+item {
                 val physicalMilestones = listOf(
                     Triple("POMPES", totalPushups, listOf(100, 500, 1500)),
                     Triple("SQUATS", totalSquats, listOf(150, 750, 2000)),
@@ -1085,27 +1216,7 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            }
-            if (selectedTab == 0) {
-            item {
-                Card(colors = CardDefaults.cardColors(containerColor = if (bonusSuspended) Color(0xFF392B24) else Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (bonusSuspended) "DISCIPLINE • BONUS SUSPENDUS" else "DISCIPLINE • BONUS ACTIFS", color = if (bonusSuspended) Color(0xFFFFB36B) else Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text(
-                            when {
-                                !hasWorkout -> "Enregistre ta première séance pour lancer ta progression."
-                                bonusSuspended -> "$daysAway jours depuis la dernière séance. Les bonus de régularité sont suspendus jusqu'à ta reprise."
-                                else -> "Série actuelle : $streak séance(s). Continue sur cette lancée."
-                            },
-                            color = Color.White, fontSize = 13.sp
-                        )
-                        Text("XP bonus de régularité : $bonusXp", color = Muted, fontSize = 12.sp)
-                    }
-                }
-            }
-            }
-            if (selectedTab == 4) {
-            if (bossCodex.isNotBlank()) {
+if (bossCodex.isNotBlank()) {
                 val codexEntries = bossCodexEntries(bossCodex).sortedByDescending { it.second }
                 val totalBossWins = codexEntries.sumOf { it.second }
                 item {
@@ -1133,132 +1244,7 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            }
-            if (selectedTab == 2) {
-            if (mythicRelics.isNotBlank()) {
-                item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("ARSENAL MYTHIQUE • ${mythicRelics.split("|").size} RELIQUE(S)", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
-                            Text(relicCollectionDescription(mythicRelics.split("|").count { it.isNotBlank() }), color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            LinearProgressIndicator(progress = { (mythicRelics.split("|").count { it.isNotBlank() } / 10f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(4.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF453A4F))
-                            Surface(color = if (equippedRelic.isNotBlank()) Color(0xFF3A2D48) else Color(0xFF17233C), shape = RoundedCornerShape(12.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(if (equippedRelic.isNotBlank()) "RELIQUE ÉQUIPÉE" else "AUCUNE RELIQUE ÉQUIPÉE", color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Black)
-                                    Text(if (equippedRelic.isNotBlank()) equippedRelic else "Choisis un artefact pour renforcer ton héros.", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    if (equippedRelic.isNotBlank()) {
-                                        val equippedPoints = relicMasteryPoints(relicMastery, equippedRelic)
-                                        Text(relicPassiveDescription(equippedRelic, relicMasteryLevel(equippedPoints)), color = Color(0xFFB8E8D0), fontSize = 11.sp)
-                                        Text(relicMasteryLabel(equippedPoints), color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                        LinearProgressIndicator(progress = { relicMasteryProgress(equippedPoints) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF453A4F))
-                                    }
-                                }
-                            }
-                            mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(relic, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        val points = relicMasteryPoints(relicMastery, relic)
-                                        Text(relicMasteryLabel(points), color = if (relic == equippedRelic) Color(0xFFFFD166) else Muted, fontSize = 9.sp)
-                                        Text(relicPassiveDescription(relic, relicMasteryLevel(points)), color = if (relic == equippedRelic) Color(0xFFB8E8D0) else Muted, fontSize = 10.sp)
-                                    }
-                                    FilledTonalButton(onClick = { onEquipRelic(if (relic == equippedRelic) "" else relic) }) {
-                                        Text(if (relic == equippedRelic) "RETIRER" else "ÉQUIPER", fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            }
-                            Text("Une seule relique peut être portée à la fois. Chaque victoire contre un boss fait progresser la maîtrise de la relique équipée. Les rangs II, III et IV renforcent son pouvoir.", color = Muted, fontSize = 11.sp)
-                        }
-                    }
-                }
-            }
-            }
-            if (selectedTab == 0) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocalFireDepartment, null, tint = Color(0xFFFF9C58))
-                    Spacer(Modifier.width(8.dp))
-                    Text("QUÊTE PRINCIPALE", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("PROTOCOLE — 30 JOURS", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        Text("Le commencement", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Text("Construis tes fondations : maîtrise du mouvement, régularité et récupération.", color = Muted, fontSize = 14.sp)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Jour 1 sur 30", color = Color.White, fontWeight = FontWeight.SemiBold)
-                            Text(if (completed) "Terminé" else "À accomplir", color = if (completed) Blue else Muted, fontSize = 12.sp)
-                        }
-                        LinearProgressIndicator(progress = { if (completed) 1f else 0f }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Purple, trackColor = Color(0xFF2A3650))
-                    }
-                }
-            }
-            }
-            item {
-                if (selectedTab == 3) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("LES TOURS MYTHIQUES", color = Color(0xFFD5B47D), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
-                        Text("12 mythologies • 12 divinités par tour • 144 défis", color = Muted, fontSize = 11.sp)
-                        Text("Toutes les tours sont ouvertes dès maintenant, sans condition de niveau. Choisis librement une divinité à affronter.", color = Color(0xFFE0D6C7), fontSize = 12.sp)
-                        FilledTonalButton(onClick = onOpenTowers, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF3B2C26), contentColor = Color(0xFFE7C58F))) {
-                            Text("EXPLORER LES 12 TOURS", fontWeight = FontWeight.Black)
-                        }
-                    }
-                }
-                }
-            }
-            item {
-                if (selectedTab == 1) {
-                Text("ENTRAÎNEMENT DU JOUR", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF132B3A)), shape = RoundedCornerShape(14.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("OBJECTIFS ADAPTATIFS", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Black, fontSize = 11.sp)
-                                Text("Estimations basées sur tes 7 dernières journées renseignées. Progression douce, sans obligation de forcer.", color = Muted, fontSize = 10.sp)
-                                Text("Pompes : ${adaptiveTargets[0]} répétitions au total", color = Color.White, fontSize = 11.sp)
-                                Text("Squats : ${adaptiveTargets[1]} répétitions au total", color = Color.White, fontSize = 11.sp)
-                                Text("Gainage : ${adaptiveTargets[2]} secondes au total", color = Color.White, fontSize = 11.sp)
-                                Text("Mobilité : ${adaptiveTargets[3]} minutes", color = Color.White, fontSize = 11.sp)
-                                Text("Ajustement indicatif d'environ 5 % par rapport à ta moyenne récente (plafond 10 %). Réduis ou arrête si douleur ou fatigue inhabituelle.", color = Color(0xFF9AAAC5), fontSize = 9.sp)
-                            }
-                        }
-                        ExerciseRow("Pompes inclinées", "3 séries • 6 à 10 répétitions")
-                        HorizontalDivider(color = Color(0xFF283650))
-                        ExerciseRow("Squats au poids du corps", "3 séries • 12 répétitions")
-                        HorizontalDivider(color = Color(0xFF283650))
-                        ExerciseRow("Gainage", "3 séries • 15 à 25 secondes")
-                        HorizontalDivider(color = Color(0xFF283650))
-                        ExerciseRow("Mobilité des épaules", "5 minutes • contrôle lent")
-                        OutlinedButton(
-                            onClick = { showPerformanceDialog = true },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = lastPerformanceDate != LocalDate.now().toString(),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8FD6E8))
-                        ) {
-                            Text(if (lastPerformanceDate == LocalDate.now().toString()) "PERFORMANCES DU JOUR ENREGISTRÉES" else "SAISIR MES PERFORMANCES RÉELLES", fontWeight = FontWeight.Bold)
-                        }
-                        Text("Total enregistré : $totalPushups pompes • $totalSquats squats • ${totalPlankSeconds}s gainage • ${totalMobilityMinutes} min mobilité", color = Muted, fontSize = 10.sp)
-                        OutlinedButton(onClick = { showPerformanceHistory = true }, modifier = Modifier.fillMaxWidth(), enabled = performanceHistory.isNotBlank()) {
-                            Text("CONSULTER MON HISTORIQUE SPORTIF", fontWeight = FontWeight.Bold)
-                        }
-                        FilledTonalButton(
-                            onClick = onComplete, modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF173B58), contentColor = Blue)
-                        ) {
-                            Icon(Icons.Default.CheckCircle, null)
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (completed) "VALIDER LA SÉANCE SUIVANTE" else "VALIDER LA SÉANCE • +120 XP", fontWeight = FontWeight.Bold)
-                        }
-                        if (message.isNotBlank()) Text(message, color = Blue, fontSize = 12.sp)
-                    }
-                }
-            }
-            if (selectedTab == 4) {
-                }
-            }
-            item {
+item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101A2D)), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Star, null, tint = Blue)
@@ -1273,7 +1259,7 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
             }
-        }
+}
         if (playerClass.isNotBlank()) {
             NavigationBar(
                 modifier = Modifier.align(Alignment.BottomCenter),
