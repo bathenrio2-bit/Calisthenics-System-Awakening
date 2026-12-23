@@ -82,6 +82,100 @@ private val Blue = Color(0xFF48C8FF)
 private val Purple = Color(0xFF9B7BFF)
 private val Muted = Color(0xFF9AAAC5)
 
+
+/** Composition procédurale originale et déterministe pour chaque divinité. */
+private object MythicSoundscape {
+    @Volatile private var activeTrack: android.media.AudioTrack? = null
+    private val generation = java.util.concurrent.atomic.AtomicInteger(0)
+
+    fun start(towerId: String, deityName: String, theme: String, floor: Int) {
+        val token = generation.incrementAndGet()
+        stopTrackOnly()
+        Thread({
+            val sampleRate = 11025
+            val seconds = 12
+            val count = sampleRate * seconds
+            val seed = deityName.hashCode() xor (towerId.hashCode() * 31) xor (floor * 7919)
+            val random = java.util.Random(seed.toLong())
+            val root = when (theme) {
+                "egypt" -> 110.0
+                "nordic" -> 98.0
+                "east_asian" -> 146.83
+                "celtic" -> 130.81
+                "indian" -> 123.47
+                "ancient_east" -> 116.54
+                "mesoamerican" -> 103.83
+                "african" -> 130.81
+                "tropical" -> 146.83
+                else -> 138.59
+            }
+            val scale = when (theme) {
+                "east_asian", "tropical" -> intArrayOf(0, 2, 4, 7, 9, 12, 14)
+                "indian" -> intArrayOf(0, 2, 3, 7, 8, 10, 12)
+                "egypt", "ancient_east" -> intArrayOf(0, 2, 5, 7, 8, 10, 12)
+                "nordic", "gothic" -> intArrayOf(0, 2, 3, 5, 7, 8, 11, 12)
+                else -> intArrayOf(0, 2, 4, 5, 7, 9, 11, 12)
+            }
+            val motif = IntArray(8) { scale[random.nextInt(scale.size)] }
+            val pcm = ShortArray(count)
+            val twoPi = Math.PI * 2.0
+            for (i in 0 until count) {
+                val t = i.toDouble() / sampleRate
+                val fade = (minOf(1.0, t / 1.8) * minOf(1.0, (seconds - t) / 1.8)).coerceAtLeast(0.0)
+                val padFreq = root * 0.5
+                val pad = kotlin.math.sin(twoPi * padFreq * t) * 0.12 +
+                    kotlin.math.sin(twoPi * padFreq * 1.5 * t) * 0.055 +
+                    kotlin.math.sin(twoPi * padFreq * 2.01 * t) * 0.025
+                val pulse = 0.5 + 0.5 * kotlin.math.sin(twoPi * (0.12 + (floor % 4) * 0.025) * t)
+                val beatIndex = (t / 1.5).toInt() % motif.size
+                val noteFreq = root * Math.pow(2.0, motif[beatIndex] / 12.0)
+                val local = t % 1.5
+                val envelope = kotlin.math.exp(-local * 1.8) *
+                    (0.5 + 0.5 * kotlin.math.sin(Math.PI * minOf(1.0, local / 1.5)))
+                val phase = twoPi * noteFreq * t
+                val bell = (kotlin.math.sin(phase) * 0.65 +
+                    kotlin.math.sin(phase * 2.01) * 0.22 +
+                    kotlin.math.sin(phase * 3.98) * 0.08) * envelope * 0.22
+                val lowPulse = kotlin.math.sin(twoPi * root * 0.25 * t) * 0.055 * pulse
+                pcm[i] = (((pad + bell + lowPulse) * fade * 0.72).coerceIn(-0.95, 0.95) *
+                    Short.MAX_VALUE).toInt().toShort()
+            }
+            runCatching {
+                val track = android.media.AudioTrack.Builder()
+                    .setAudioAttributes(android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_GAME)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    .setAudioFormat(android.media.AudioFormat.Builder()
+                        .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setBufferSizeInBytes(pcm.size * 2)
+                    .setTransferMode(android.media.AudioTrack.MODE_STATIC).build()
+                val written = track.write(pcm, 0, pcm.size)
+                if (written > 0) {
+                    track.setLoopPoints(0, written, -1)
+                    if (generation.get() == token) {
+                        activeTrack = track
+                        track.setVolume(0.24f)
+                        track.play()
+                    } else track.release()
+                } else track.release()
+            }
+        }, "Awakening-Mythic-Music").start()
+    }
+
+    private fun stopTrackOnly() {
+        val old = activeTrack
+        activeTrack = null
+        runCatching { old?.pause(); old?.flush(); old?.release() }
+    }
+
+    fun stop() {
+        generation.incrementAndGet()
+        stopTrackOnly()
+    }
+}
+
 private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String, srgb: Boolean = true): Texture? {
     return runCatching {
         // Les textures source peuvent être très grandes : on limite le côté le plus long
@@ -355,6 +449,7 @@ class MainActivity : ComponentActivity() {
             var rewardKind by rememberSaveable { mutableStateOf("quest") }
             var cinematicsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("cinematics_enabled", true)) }
             var soundEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
+            var mythicMusicEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("mythic_music_enabled", true)) }
             var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
             var mythicRelics by rememberSaveable { mutableStateOf(prefs.getString("mythic_relics", "") ?: "") }
             var equippedRelic by rememberSaveable { mutableStateOf(prefs.getString("equipped_mythic_relic", "") ?: "") }
@@ -468,6 +563,8 @@ class MainActivity : ComponentActivity() {
                 },
                 cinematicsEnabled = cinematicsEnabled,
                 soundEnabled = soundEnabled,
+                mythicMusicEnabled = mythicMusicEnabled,
+                onMythicMusicEnabledChange = { mythicMusicEnabled = it; prefs.edit().putBoolean("mythic_music_enabled", it).apply() },
                 onCinematicsEnabledChange = { cinematicsEnabled = it; prefs.edit().putBoolean("cinematics_enabled", it).apply() },
                 onSoundEnabledChange = { soundEnabled = it; prefs.edit().putBoolean("sound_enabled", it).apply() },
                 showReward = showReward,
@@ -578,7 +675,8 @@ private fun AwakeningScreen(
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
     showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
-    cinematicsEnabled: Boolean, soundEnabled: Boolean,
+    cinematicsEnabled: Boolean, soundEnabled: Boolean, mythicMusicEnabled: Boolean,
+    onMythicMusicEnabledChange: (Boolean) -> Unit,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
 ) {
@@ -771,11 +869,11 @@ private fun AwakeningScreen(
                         }
                     }
                 }
-                SettingsCard(cinematicsEnabled, soundEnabled, onCinematicsEnabledChange, onSoundEnabledChange)
+                SettingsCard(cinematicsEnabled, soundEnabled, mythicMusicEnabled, onCinematicsEnabledChange, onSoundEnabledChange, onMythicMusicEnabledChange)
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, mythicMusicEnabled, onBattleVictory)
         if (showTowers) MythicTowerDialog(towerProgress, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
@@ -868,8 +966,9 @@ private fun RewardCinematic(title: String, body: String, xp: Int, kind: String, 
 
 @Composable
 private fun SettingsCard(
-    cinematicsEnabled: Boolean, soundEnabled: Boolean,
-    onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit
+    cinematicsEnabled: Boolean, soundEnabled: Boolean, mythicMusicEnabled: Boolean,
+    onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
+    onMythicMusicEnabledChange: (Boolean) -> Unit
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -887,6 +986,13 @@ private fun SettingsCard(
                     Text("Retour sonore et haptique lors des récompenses.", color = Muted, fontSize = 11.sp)
                 }
                 Switch(checked = soundEnabled, onCheckedChange = onSoundEnabledChange)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    Text("Bande-son des divinités", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Composition ambient originale propre à chaque divinité mythique.", color = Muted, fontSize = 11.sp)
+                }
+                Switch(checked = mythicMusicEnabled, onCheckedChange = onMythicMusicEnabledChange)
             }
         }
     }
@@ -1009,7 +1115,7 @@ private fun MythicTowerDialog(
 }
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, onVictory: (Int, String, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, mythicMusicEnabled: Boolean, onVictory: (Int, String, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -1088,6 +1194,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val dayInSeason = (day - 1).coerceAtLeast(0) % 30
     val selectedTower = mythicTowers.firstOrNull { it.id == selectedTowerId }
     val monster = selectedTower?.deities?.getOrNull((selectedTowerFloor - 1).coerceIn(0, 11)) ?: bestiarySeasons[seasonIndex][dayInSeason]
+    DisposableEffect(selectedTowerId, selectedTowerFloor, mythicMusicEnabled) {
+        if (mythicMusicEnabled && selectedTower != null) {
+            MythicSoundscape.start(selectedTower.id, monster.first, selectedTower.theme, selectedTowerFloor)
+        } else {
+            MythicSoundscape.stop()
+        }
+        onDispose { MythicSoundscape.stop() }
+    }
     val monsterName = monster.first
     val deityPowerIndex = if (selectedTower != null) (selectedTowerFloor - 1) % 4 else -1
     val deitySignatureName = when (deityPowerIndex) {
@@ -2814,6 +2928,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("AFFIXE : $towerAffixName • $towerAffixDescription", color = when (towerAffixIndex) { 0 -> Color(0xFF9FC7E8); 1 -> Color(0xFFFF8B68); 2 -> Color(0xFFC9A7F2); else -> Color(0xFFE7CB83) }, fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("POUVOIR DIVIN : $monsterName • $deitySignatureName", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text(if (mythicMusicEnabled) "MÉLODIE SACRÉE • $monsterName" else "BANDE-SON MYTHIQUE DÉSACTIVÉE", color = Color(0xFFB7C7D9), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (deityAscended) "ASCENSION DIVINE • pouvoir renforcé de 50 %" else deitySignatureDescription, color = if (deityAscended) Color(0xFFFFD166) else Color(0xFFC7BED8), fontSize = 7.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
