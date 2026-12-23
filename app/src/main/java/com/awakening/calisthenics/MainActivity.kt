@@ -877,6 +877,9 @@ private fun AwakeningScreen(
                 }
             }
             item {
+                val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
+                val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
+                val mobility = (1 + totalMobilityMinutes).coerceAtMost(99)
                 val specialization = physicalSpecialization(playerClass, strength, endurance, mobility)
                 val rank = specializationRank(specialization.score)
                 val classTint = when (playerClass) {
