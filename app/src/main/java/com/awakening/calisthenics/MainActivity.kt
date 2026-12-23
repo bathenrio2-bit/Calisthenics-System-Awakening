@@ -3913,6 +3913,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
             }
 
+            // Présence évolutive du boss : chaque métamorphose possède son propre rythme.
+            val bossPresenceTransition = rememberInfiniteTransition(label = "boss_phase_presence")
+            val bossPresencePulse by bossPresenceTransition.animateFloat(
+                initialValue = 0.965f,
+                targetValue = if (bossPhase == 3) 1.045f else 1.025f,
+                animationSpec = infiniteRepeatable(
+                    tween(if (bossPhase == 1) 1900 else if (bossPhase == 2) 1050 else 620),
+                    RepeatMode.Reverse
+                ),
+                label = "boss_presence_pulse"
+            )
+            val bossPresenceColor = when (bossPhase) {
+                1 -> Color(0xFFD8C39A)
+                2 -> Color(0xFFFF8058)
+                else -> Color(0xFFFFC45C)
+            }
+
             // HUD directement superposé à l'arène.
             Column(
                 Modifier.align(Alignment.TopCenter).fillMaxWidth()
@@ -3945,8 +3962,19 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                 }
                 if (isBoss) {
-                    Text(bossFormName, color = if (bossPhase == 3) Color(0xFFFFC56B) else if (bossPhase == 2) Color(0xFFFF946E) else Color(0xFFD8C39A), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    Text(bossFormDescription, color = Color(0xFFC7BBA9), fontSize = 8.sp)
+                    Text(
+                        bossFormName,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = bossPresencePulse
+                            scaleY = bossPresencePulse
+                            alpha = 0.88f + (bossPresencePulse - 0.965f) * 1.5f
+                        },
+                        color = bossPresenceColor,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.sp
+                    )
+                    Text(bossFormDescription, color = bossPresenceColor.copy(alpha = 0.82f), fontSize = 8.sp)
                 }
                 Text(monsterCulture, color = Color(0xFFB7B0A5), fontSize = 10.sp)
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
