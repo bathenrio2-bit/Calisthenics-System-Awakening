@@ -75,7 +75,7 @@
       "culturalTheme": "classical",
       "emblem": "⚡",
       "asset": "models/deities/greek/zeus.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Zeus, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: ⚡.",
       "uniquenessRequirements": [
         "silhouette",
@@ -85,7 +85,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_02",
@@ -96,7 +99,7 @@
       "culturalTheme": "classical",
       "emblem": "👑",
       "asset": "models/deities/greek/hera.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Héra, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 👑.",
       "uniquenessRequirements": [
         "silhouette",
@@ -106,7 +109,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_03",
@@ -117,7 +123,7 @@
       "culturalTheme": "classical",
       "emblem": "🔱",
       "asset": "models/deities/greek/poseidon.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Poséidon, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🔱.",
       "uniquenessRequirements": [
         "silhouette",
@@ -127,7 +133,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_04",
@@ -138,7 +147,7 @@
       "culturalTheme": "classical",
       "emblem": "🦉",
       "asset": "models/deities/greek/athena.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Athéna, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🦉.",
       "uniquenessRequirements": [
         "silhouette",
@@ -148,7 +157,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_05",
@@ -159,7 +171,7 @@
       "culturalTheme": "classical",
       "emblem": "⚔️",
       "asset": "models/deities/greek/ares.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Arès, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: ⚔️.",
       "uniquenessRequirements": [
         "silhouette",
@@ -169,7 +181,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_06",
@@ -180,7 +195,7 @@
       "culturalTheme": "classical",
       "emblem": "☀️",
       "asset": "models/deities/greek/apollon.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Apollon, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: ☀️.",
       "uniquenessRequirements": [
         "silhouette",
@@ -190,7 +205,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_07",
@@ -201,7 +219,7 @@
       "culturalTheme": "classical",
       "emblem": "🏹",
       "asset": "models/deities/greek/artemis.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Artémis, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🏹.",
       "uniquenessRequirements": [
         "silhouette",
@@ -211,7 +229,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_08",
@@ -222,7 +243,7 @@
       "culturalTheme": "classical",
       "emblem": "🌾",
       "asset": "models/deities/greek/demeter.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Déméter, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🌾.",
       "uniquenessRequirements": [
         "silhouette",
@@ -232,7 +253,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_09",
@@ -243,7 +267,7 @@
       "culturalTheme": "classical",
       "emblem": "🌹",
       "asset": "models/deities/greek/aphrodite.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Aphrodite, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🌹.",
       "uniquenessRequirements": [
         "silhouette",
@@ -253,7 +277,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_10",
@@ -264,7 +291,7 @@
       "culturalTheme": "classical",
       "emblem": "🪽",
       "asset": "models/deities/greek/hermes.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Hermès, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🪽.",
       "uniquenessRequirements": [
         "silhouette",
@@ -274,7 +301,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_11",
@@ -285,7 +315,7 @@
       "culturalTheme": "classical",
       "emblem": "🔥",
       "asset": "models/deities/greek/hephaistos.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Héphaïstos, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🔥.",
       "uniquenessRequirements": [
         "silhouette",
@@ -295,7 +325,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "greek_12",
@@ -306,7 +339,7 @@
       "culturalTheme": "classical",
       "emblem": "💀",
       "asset": "models/deities/greek/hades.glb",
-      "assetStatus": "not_created",
+      "assetStatus": "generated_by_ci",
       "designBrief": "Créer une sculpture 3D originale de Hadès, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 💀.",
       "uniquenessRequirements": [
         "silhouette",
@@ -316,7 +349,10 @@
         "weapon_or_symbol",
         "signature_pose",
         "distinct_animation"
-      ]
+      ],
+      "modelFormat": "glb",
+      "renderer": "SceneView/Filament",
+      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
     },
     {
       "id": "egypt_01",
@@ -3090,5 +3126,12 @@
         "distinct_animation"
       ]
     }
-  ]
+  ],
+  "greekBatch": {
+    "status": "generator_added",
+    "generatedAtBuild": true,
+    "modelCount": 12,
+    "assetDirectory": "models/deities/greek",
+    "generator": "tools/generate_greek_deities.py"
+  }
 }
