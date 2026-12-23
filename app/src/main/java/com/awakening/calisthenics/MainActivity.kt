@@ -218,6 +218,12 @@ private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String
 
 
 
+private fun performanceHistoryEntries(serialized: String): List<List<String>> =
+    serialized.split("|").mapNotNull { row ->
+        val fields = row.split(",")
+        if (fields.size == 5 && runCatching { LocalDate.parse(fields[0]) }.isSuccess) fields else null
+    }.sortedByDescending { it[0] }
+
 private fun relicCollectionRank(count: Int): Int = when {
     count >= 10 -> 3
     count >= 6 -> 2
@@ -476,6 +482,7 @@ class MainActivity : ComponentActivity() {
             var totalPlankSeconds by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_plank_seconds", 0)) }
             var totalMobilityMinutes by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_mobility_minutes", 0)) }
             var lastPerformanceDate by rememberSaveable { mutableStateOf(prefs.getString("performance_last_date", "") ?: "") }
+            var performanceHistory by rememberSaveable { mutableStateOf(prefs.getString("performance_history", "") ?: "") }
             var rewardTitle by rememberSaveable { mutableStateOf("") }
             var rewardBody by rememberSaveable { mutableStateOf("") }
             var rewardXp by rememberSaveable { mutableIntStateOf(0) }
@@ -521,6 +528,7 @@ class MainActivity : ComponentActivity() {
                 totalPlankSeconds = totalPlankSeconds,
                 totalMobilityMinutes = totalMobilityMinutes,
                 lastPerformanceDate = lastPerformanceDate,
+                performanceHistory = performanceHistory,
                 playerClass = playerClass,
                 mythicRelics = mythicRelics,
                 equippedRelic = equippedRelic,
@@ -543,12 +551,16 @@ class MainActivity : ComponentActivity() {
                         totalPlankSeconds += plankSeconds
                         totalMobilityMinutes += mobilityMinutes
                         lastPerformanceDate = today.toString()
+                        performanceHistory = (performanceHistory.split("|").filter { it.isNotBlank() } +
+                            "${today},${pushups},${squats},${plankSeconds},${mobilityMinutes}")
+                            .takeLast(30).joinToString("|")
                         prefs.edit()
                             .putInt("performance_pushups", totalPushups)
                             .putInt("performance_squats", totalSquats)
                             .putInt("performance_plank_seconds", totalPlankSeconds)
                             .putInt("performance_mobility_minutes", totalMobilityMinutes)
                             .putString("performance_last_date", lastPerformanceDate)
+                            .putString("performance_history", performanceHistory)
                             .apply()
                         message = "Performances enregistrées : tes caractéristiques physiques sont actualisées."
                     }
@@ -734,7 +746,7 @@ private fun AwakeningScreen(
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
     showBattle: Boolean, battleDay: Int, completedSessions: Int,
-    totalPushups: Int, totalSquats: Int, totalPlankSeconds: Int, totalMobilityMinutes: Int, lastPerformanceDate: String,
+    totalPushups: Int, totalSquats: Int, totalPlankSeconds: Int, totalMobilityMinutes: Int, lastPerformanceDate: String, performanceHistory: String,
     playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, divineSeals: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean, mythicMusicEnabled: Boolean,
     onMythicMusicEnabledChange: (Boolean) -> Unit,
@@ -747,6 +759,7 @@ private fun AwakeningScreen(
         onBackground = Color.White, onSurface = Color.White
     )) {
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
+        var showPerformanceHistory by rememberSaveable { mutableStateOf(false) }
         Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().background(Night),
@@ -933,6 +946,9 @@ private fun AwakeningScreen(
                             Text(if (lastPerformanceDate == LocalDate.now().toString()) "PERFORMANCES DU JOUR ENREGISTRÉES" else "SAISIR MES PERFORMANCES RÉELLES", fontWeight = FontWeight.Bold)
                         }
                         Text("Total enregistré : $totalPushups pompes • $totalSquats squats • ${totalPlankSeconds}s gainage • ${totalMobilityMinutes} min mobilité", color = Muted, fontSize = 10.sp)
+                        OutlinedButton(onClick = { showPerformanceHistory = true }, modifier = Modifier.fillMaxWidth(), enabled = performanceHistory.isNotBlank()) {
+                            Text("CONSULTER MON HISTORIQUE SPORTIF", fontWeight = FontWeight.Bold)
+                        }
                         FilledTonalButton(
                             onClick = onComplete, modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF173B58), contentColor = Blue)
@@ -960,6 +976,10 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
+        if (showPerformanceHistory) PerformanceHistoryDialog(
+            history = performanceHistory,
+            onDismiss = { showPerformanceHistory = false }
+        )
         if (showPerformanceDialog) PerformanceEntryDialog(
             onDismiss = { showPerformanceDialog = false },
             onSave = { pushups, squats, plank, mobility ->
@@ -1098,6 +1118,35 @@ private fun Stat(label: String, value: String) {
         Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
+}
+
+@Composable
+private fun PerformanceHistoryDialog(history: String, onDismiss: () -> Unit) {
+    val entries = performanceHistoryEntries(history)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF142238),
+        title = { Text("HISTORIQUE SPORTIF", color = Color.White, fontWeight = FontWeight.Black) },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Text("Tes 30 dernières journées enregistrées. Les totaux cumulés restent conservés séparément.", color = Muted, fontSize = 11.sp)
+                if (entries.isEmpty()) Text("Aucune performance enregistrée pour le moment.", color = Muted)
+                entries.forEach { row ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2C45))) {
+                        Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(runCatching { LocalDate.parse(row[0]).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrDefault(row[0]), color = Color(0xFF8FD6E8), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("${row[1]} pompes  •  ${row[2]} squats", color = Color.White, fontSize = 11.sp)
+                            Text("Gainage : ${row[3]} s  •  Mobilité : ${row[4]} min", color = Muted, fontSize = 10.sp)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFF8FD6E8)) } }
+    )
 }
 
 @Composable
