@@ -1182,15 +1182,70 @@ if (mythicRelics.isNotBlank()) {
                                 }
                             }
                             mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(relic, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        val points = relicMasteryPoints(relicMastery, relic)
-                                        Text(relicMasteryLabel(points), color = if (relic == equippedRelic) Color(0xFFFFD166) else Muted, fontSize = 9.sp)
-                                        Text(relicPassiveDescription(relic, relicMasteryLevel(points)), color = if (relic == equippedRelic) Color(0xFFB8E8D0) else Muted, fontSize = 10.sp)
-                                    }
-                                    FilledTonalButton(onClick = { onEquipRelic(if (relic == equippedRelic) "" else relic) }) {
-                                        Text(if (relic == equippedRelic) "RETIRER" else "ÉQUIPER", fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                val points = relicMasteryPoints(relicMastery, relic)
+                                val mastery = relicMasteryLevel(points)
+                                val isEquipped = relic == equippedRelic
+                                val relicTint = when (mastery) {
+                                    4 -> Color(0xFFFFD166)
+                                    3 -> Color(0xFFC6A7FF)
+                                    2 -> Color(0xFF8FD6E8)
+                                    else -> Color(0xFFB7C2D5)
+                                }
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (isEquipped) Color(0xFF3A2D48) else Color(0xFF171D2C)
+                                    ),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Surface(
+                                            color = relicTint.copy(alpha = 0.16f),
+                                            shape = RoundedCornerShape(11.dp)
+                                        ) {
+                                            Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                                                Text("✦", color = relicTint, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                            }
+                                        }
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    relic,
+                                                    color = Color.White,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Black,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                if (isEquipped) {
+                                                    Text("ÉQUIPÉE", color = Color(0xFFFFD166), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                                }
+                                            }
+                                            Text("RELIQUE MYTHIQUE • MAÎTRISE $mastery", color = relicTint, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                            Text(
+                                                relicPassiveDescription(relic, mastery),
+                                                color = if (isEquipped) Color(0xFFB8E8D0) else Muted,
+                                                fontSize = 9.sp
+                                            )
+                                            LinearProgressIndicator(
+                                                progress = { relicMasteryProgress(points).coerceIn(0f, 1f) },
+                                                modifier = Modifier.fillMaxWidth().height(4.dp),
+                                                color = relicTint,
+                                                trackColor = Color(0xFF453A4F)
+                                            )
+                                            Text("$points victoire(s) de boss • ${if (mastery == 4) "MAÎTRISE MAXIMALE" else "PROCHAIN RANG : ${mastery + 1}"}", color = Muted, fontSize = 8.sp)
+                                        }
+                                        FilledTonalButton(
+                                            onClick = { onEquipRelic(if (isEquipped) "" else relic) },
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = if (isEquipped) Color(0xFF4A3036) else relicTint.copy(alpha = 0.18f),
+                                                contentColor = if (isEquipped) Color(0xFFFFB4A8) else relicTint
+                                            )
+                                        ) {
+                                            Text(if (isEquipped) "RETIRER" else "ÉQUIPER", fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                        }
                                     }
                                 }
                             }
