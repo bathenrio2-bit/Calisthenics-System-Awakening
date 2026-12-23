@@ -374,6 +374,34 @@ private val mythicTowers = listOf(
     ))
 )
 
+private fun divineSealIds(serialized: String): Set<String> =
+    serialized.split("|").filter { it.isNotBlank() }.toSet()
+
+private fun divineSealDamageBonus(serialized: String): Float =
+    divineSealIds(serialized).count { it in setOf("greek", "japan", "slavic", "mesopotamia", "yoruba") } * 0.02f
+
+private fun divineSealVitalityBonus(serialized: String): Int =
+    divineSealIds(serialized).count { it in setOf("egypt", "china", "hindu", "polynesia") } * 3
+
+private fun divineSealGuardBonus(serialized: String): Float =
+    divineSealIds(serialized).count { it in setOf("norse", "celtic", "maya") } * 0.02f
+
+private fun divineSealPassive(towerId: String): String = when (towerId) {
+    "greek" -> "Ferveur de l'Olympe • dégâts +2 %"
+    "egypt" -> "Souffle de Rê • vitalité +3 PV"
+    "norse" -> "Rugissement d'Asgard • dégâts subis -2 %"
+    "japan" -> "Grâce des Kami • dégâts +2 %"
+    "china" -> "Mandat céleste • vitalité +3 PV"
+    "celtic" -> "Bénédiction des menhirs • dégâts subis -2 %"
+    "slavic" -> "Foudre de Perun • dégâts +2 %"
+    "hindu" -> "Éveil du mont Meru • vitalité +3 PV"
+    "mesopotamia" -> "Sagesse de Babylone • dégâts +2 %"
+    "maya" -> "Protection des anciens • dégâts subis -2 %"
+    "yoruba" -> "Force des Orishas • dégâts +2 %"
+    "polynesia" -> "Vigueur des océans • vitalité +3 PV"
+    else -> "Sceau divin"
+}
+
 private fun towerWins(serialized: String, towerId: String, floor: Int): Int =
     serialized.split("|").firstOrNull { it.substringBefore("=") == "$towerId:$floor" }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -873,8 +901,8 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, mythicMusicEnabled, onBattleVictory)
-        if (showTowers) MythicTowerDialog(towerProgress, onDismiss = onCloseTowers, onEnter = onEnterTower)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, divineSeals, mythicMusicEnabled, onBattleVictory)
+        if (showTowers) MythicTowerDialog(towerProgress, divineSeals, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
@@ -1025,6 +1053,7 @@ private fun ExerciseRow(name: String, detail: String) {
 @Composable
 private fun MythicTowerDialog(
     progress: String,
+    divineSeals: String,
     onDismiss: () -> Unit,
     onEnter: (String, Int) -> Unit
 ) {
@@ -1046,6 +1075,7 @@ private fun MythicTowerDialog(
                     Column(Modifier.weight(1f)) {
                         Text("LES TOURS MYTHIQUES", color = Color(0xFFE2C18A), fontSize = 18.sp, fontWeight = FontWeight.Black)
                         Text("12 panthéons • 144 divinités • accès libre", color = Muted, fontSize = 10.sp)
+                        Text("SCEAUX DIVINS : \${divineSealIds(divineSeals).size} / 12 • BONUS PASSIFS ACTIFS", color = Color(0xFFD8B6FF), fontSize = 9.sp, fontWeight = FontWeight.Black)
                     }
                     TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFFD5B47D), fontSize = 10.sp) }
                 }
@@ -1075,6 +1105,11 @@ private fun MythicTowerDialog(
                                 color = Color(0xFFB8955A),
                                 trackColor = Color(0xFF303A49)
                             )
+                            if (tower.id in divineSealIds(divineSeals)) {
+                                Text("✦ SCEAU OBTENU • \${divineSealPassive(tower.id)}", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            } else {
+                                Text("Sceau verrouillé • vaincre la divinité du 12e étage", color = Muted, fontSize = 8.sp)
+                            }
                             if (towerClearedFloors(progress, tower.id) == 12) {
                                 Text("✦ PANTHÉON MAÎTRISÉ • RÉCOMPENSE DE 500 XP DÉJÀ OBTENUE", color = Color(0xFFB8DDAA), fontSize = 8.sp, fontWeight = FontWeight.Black)
                             } else {
@@ -1115,7 +1150,7 @@ private fun MythicTowerDialog(
 }
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, mythicMusicEnabled: Boolean, onVictory: (Int, String, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, onVictory: (Int, String, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -1328,7 +1363,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val collectionRank = relicCollectionRank(relicCollectionCount)
     val collectionDamageMultiplier = 1f + collectionRank * 0.03f
     val collectionHpBonus = if (collectionRank >= 3) 10 else if (collectionRank == 2) 5 else 0
-    val heroMaxHp = baseHeroMaxHp + collectionHpBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
+    val divineVitalityBonus = divineSealVitalityBonus(divineSeals)
+    val divineDamageMultiplier = 1f + divineSealDamageBonus(divineSeals)
+    val divineGuardMultiplier = 1f - divineSealGuardBonus(divineSeals)
+    val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
     val towerAffixIndex = if (selectedTower != null) (towerFloorRank - 1) % 4 else -1
@@ -1491,7 +1529,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val deityRageDamage = if (deitySignatureTrigger && deityPowerIndex == 3) 5 else 0
                         val relicGuard = 0
                         val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage + deityBonusDamage + deityDrainDamage + deityRageDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
-                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
+                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier * divineGuardMultiplier).toInt().coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         if (deitySignatureTrigger) {
                             when (deityPowerIndex) {
@@ -1593,7 +1631,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val hazardDistance = kotlin.math.sqrt(hazardDx * hazardDx + hazardDz * hazardDz)
                 if (hazardDistance < 1.55f) {
                     val baseDamage = when (bossPhase) { 1 -> 10; 2 -> 14; else -> 18 }
-                    val damage = (baseDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
+                    val damage = (baseDamage * towerDamageMultiplier * divineGuardMultiplier).toInt().coerceAtLeast(1)
                     heroHp = (heroHp - damage).coerceAtLeast(0)
                     val recoil = (hazardDistance.coerceAtLeast(0.25f))
                     heroKnockback[0] = hazardDx / recoil * 2.7f
@@ -1762,7 +1800,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -1795,7 +1833,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
                     val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 6 + relicRank * 2 else 0
-                    val counterDamage = if (playerXp >= 1500) 18 else 12
+                    val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier).toInt().coerceAtLeast(1)
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
@@ -1847,7 +1885,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                 val relicPowerMultiplier = if (relicPower == "babylon") 1f + 0.15f + relicRank * 0.03f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier).toInt()
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = if (avatarAwakened) 0.45f else 0.28f
@@ -2928,6 +2966,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("AFFIXE : $towerAffixName • $towerAffixDescription", color = when (towerAffixIndex) { 0 -> Color(0xFF9FC7E8); 1 -> Color(0xFFFF8B68); 2 -> Color(0xFFC9A7F2); else -> Color(0xFFE7CB83) }, fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("POUVOIR DIVIN : $monsterName • $deitySignatureName", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text("PANTHÉON : \${divineSealIds(divineSeals).size}/12 • +\${(divineSealDamageBonus(divineSeals) * 100).toInt()} % dégâts • +$divineVitalityBonus PV • -\${(divineSealGuardBonus(divineSeals) * 100).toInt()} % dégâts subis", color = Color(0xFFE0C8F5), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (mythicMusicEnabled) "MÉLODIE SACRÉE • $monsterName" else "BANDE-SON MYTHIQUE DÉSACTIVÉE", color = Color(0xFFB7C7D9), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (deityAscended) "ASCENSION DIVINE • pouvoir renforcé de 50 %" else deitySignatureDescription, color = if (deityAscended) Color(0xFFFFD166) else Color(0xFFC7BED8), fontSize = 7.sp)
                 }
