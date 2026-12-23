@@ -234,7 +234,7 @@ private fun adaptiveWorkoutTargets(serialized: String): List<Int> {
 }
 
 
-private data class PhysicalSpecialization(val title: String, val focus: String, val score: Int)
+private data class PhysicalSpecialization(val title: String, val focus: String, val score: Int, val attribute: String)
 
 private fun physicalSpecialization(playerClass: String, strength: Int, endurance: Int, mobility: Int): PhysicalSpecialization {
     val attributes = listOf("FORCE" to strength, "ENDURANCE" to endurance, "MOBILITÉ" to mobility)
@@ -267,7 +267,7 @@ private fun physicalSpecialization(playerClass: String, strength: Int, endurance
         "ENDURANCE" -> "L'endurance est ton aptitude dominante."
         else -> "La mobilité est ton aptitude dominante."
     }
-    return PhysicalSpecialization(title, focus, dominant.second)
+    return PhysicalSpecialization(title, focus, dominant.second, dominant.first)
 }
 
 private fun specializationRank(score: Int): Pair<String, Int> = when {
@@ -1098,7 +1098,7 @@ private fun AwakeningScreen(
                 showPerformanceDialog = false
             }
         )
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, divineSeals, mythicMusicEnabled, onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, divineSeals, mythicMusicEnabled, (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99), (1 + totalPlankSeconds / 30).coerceAtMost(99), (1 + totalMobilityMinutes).coerceAtMost(99), onBattleVictory)
         if (showTowers) MythicTowerDialog(towerProgress, divineSeals, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
@@ -1466,7 +1466,7 @@ private fun MythicTowerDialog(
 }
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, onVictory: (Int, String, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, onVictory: (Int, String, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -1685,7 +1685,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val divineVitalityBonus = divineSealVitalityBonus(divineSeals)
     val divineDamageMultiplier = 1f + divineSealDamageBonus(divineSeals)
     val divineGuardMultiplier = 1f - divineSealGuardBonus(divineSeals)
-    val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
+    val physicalPath = physicalSpecialization(playerClass, physicalStrength, physicalEndurance, physicalMobility)
+    val physicalTier = when { physicalPath.score >= 50 -> 3; physicalPath.score >= 25 -> 2; physicalPath.score >= 10 -> 1; else -> 0 }
+    val physicalDamageMultiplier = if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f
+    val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
+    val physicalDodgeBonus = if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f
+    val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
     val towerAffixIndex = if (selectedTower != null) (towerFloorRank - 1) % 4 else -1
@@ -2120,7 +2125,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -2153,7 +2158,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
                     val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 6 + relicRank * 2 else 0
-                    val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier).toInt().coerceAtLeast(1)
+                    val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier * physicalDamageMultiplier).toInt().coerceAtLeast(1)
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
@@ -2189,7 +2194,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val tierMultiplier = when { divineSealCount >= 12 -> 1.65f; divineSealCount >= 9 -> 1.35f; else -> 1f }
                     val classMultiplier = when (playerClass) { "Mage" -> 1.35f; "Guerrier" -> 1.20f; "Voleur" -> 1.15f; else -> 1.25f }
                     val baseDamage = 35 + divineSealCount * 7
-                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * collectionDamageMultiplier * divineDamageMultiplier).toInt().coerceAtLeast(1)
+                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt().coerceAtLeast(1)
                     monsterHp = (monsterHp - ultimateDamage).coerceAtLeast(0)
                     if (divineSealCount >= 6) {
                         val healingRatio = if (divineSealCount >= 12) 0.35f else 0.20f
@@ -2246,7 +2251,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                 val relicPowerMultiplier = if (relicPower == "babylon") 1f + 0.15f + relicRank * 0.03f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier).toInt()
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = if (avatarAwakened) 0.45f else 0.28f
@@ -2272,7 +2277,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
             }
             "Esquive" -> {
-                val dodgeDistance = (if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f) + if (relicPower == "dragon") 0.35f + relicRank * 0.10f else 0f
+                val dodgeDistance = (if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f) + physicalDodgeBonus + if (relicPower == "dragon") 0.35f + relicRank * 0.10f else 0f
                 worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-4.8f, 4.8f)
                 worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-4.2f, 4.2f)
                 movementVelocity[0] = facingDirection[0] * if (playerXp >= 1500) 2.5f else 1.8f
@@ -3334,6 +3339,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("$classSigil  ${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("${physicalPath.title} • ${when (physicalPath.attribute) { "FORCE" -> "+${physicalTier * 2}% dégâts"; "ENDURANCE" -> "+$physicalVitalityBonus PV max"; else -> "+${String.format(java.util.Locale.US, "%.2f", physicalDodgeBonus)} m esquive" }}", color = Color(0xFFD8C5A3), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
                 LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
