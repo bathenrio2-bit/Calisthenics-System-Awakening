@@ -1081,7 +1081,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             }
                         }
 
-                        // Caméra troisième personne : suit le dos du personnage avec amortissement.
+                        // Caméra d'action à verrouillage souple : elle garde le chevalier
+                        // au premier plan tout en intégrant le gardien dans le cadre.
                         val cameraTargetX = worldPosition[0] - facingDirection[0] * 3.65f
                         val cameraTargetZ = worldPosition[1] - facingDirection[1] * 3.65f
                         val cameraEase = 1f - kotlin.math.exp(-10.5f * dt)
@@ -1091,9 +1092,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         cameraShake[0] *= kotlin.math.exp(-13f * dt)
                         val shakeWave = kotlin.math.sin(frameNanos / 1_000_000.0 * 58.0).toFloat() * cameraShake[0]
                         val shakeSide = kotlin.math.cos(frameNanos / 1_000_000.0 * 43.0).toFloat() * cameraShake[0] * 0.62f
+                        val combatFocusX = worldPosition[0] + (enemyPosition[0] - worldPosition[0]) * 0.22f
+                        val combatFocusZ = worldPosition[1] + (enemyPosition[1] - worldPosition[1]) * 0.22f
                         cameraNode.lookAt(
                             eye = Position(cameraPosition[0] + shakeWave, cameraPosition[1] + shakeSide, cameraPosition[2] - shakeWave * 0.45f),
-                            center = Position(worldPosition[0], 1.05f, worldPosition[1]),
+                            center = Position(combatFocusX, 1.05f, combatFocusZ),
                             up = Direction(0f, 1f, 0f)
                         )
                     }
@@ -1399,6 +1402,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 }
                 Text("COMMANDES  •  JOYSTICK : DÉPLACER   •   ATTAQUER : FRAPPER", color = Color(0xFFE0D6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 Text("GARDER : PARRER   •   ESQUIVE : ÉVITER   •   ✦ POUVOIR : 500 XP", color = Color(0xFFB7B0A5), fontSize = 8.sp)
+            }
+
+            // Signal de danger immédiatement lisible pendant la télégraphie ennemie.
+            if (enemyAttackActive && enemyAttackImpact == 0) {
+                Row(
+                    Modifier.align(Alignment.TopCenter).padding(top = 154.dp)
+                        .background(Color(0xDD741F25), RoundedCornerShape(10.dp))
+                        .border(1.dp, Color(0xFFE7A18D), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("⚠", color = Color(0xFFFFD1B8), fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Column {
+                        Text("ATTAQUE IMMINENTE", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("PARE OU ESQUIVE", color = Color(0xFFFFD8C8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
 
             if (showSkillTree) {
