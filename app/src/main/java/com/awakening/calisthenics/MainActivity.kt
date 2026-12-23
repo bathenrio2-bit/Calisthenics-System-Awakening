@@ -1009,7 +1009,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             }
         }
         chosenAction = action
-        combatEffectKind = action
+        combatEffectKind = when {
+            action == "Attaque" -> "ClassAttack"
+            action == "Pouvoir" -> "ClassPower"
+            else -> action
+        }
         combatEffectSerial += 1
         if (monsterHp <= 0) combatLog = "$monsterName s'effondre. Le butin est à toi."
     }
@@ -1624,8 +1628,19 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     val isDodge = combatEffectKind == "Esquive"
                     val isParry = combatEffectKind == "Parade"
                     val isPhaseShift = combatEffectKind == "BossPhase"
+                    val isClassAttack = combatEffectKind == "ClassAttack" || combatEffectKind == "ClassPower"
+                    val isClassPower = combatEffectKind == "ClassPower"
                     val isAvatar = isPower && playerXp >= 6000
-                    val glow = when { isPhaseShift && bossPhase == 3 -> Color(0xFFFFD06B); isPhaseShift -> Color(0xFFFF754D); isAvatar -> Color(0xFFFFD27A); isPower -> Color(0xFFB18AFF); isDodge -> Color(0xFFB9C9D0); isParry -> Color(0xFF83C9C4); else -> Color(0xFFFFB36B) }
+                    val glow = when {
+                        isPhaseShift && bossPhase == 3 -> Color(0xFFFFD06B)
+                        isPhaseShift -> Color(0xFFFF754D)
+                        isClassAttack -> classAccent
+                        isAvatar -> Color(0xFFFFD27A)
+                        isPower -> Color(0xFFB18AFF)
+                        isDodge -> Color(0xFFB9C9D0)
+                        isParry -> Color(0xFF83C9C4)
+                        else -> Color(0xFFFFB36B)
+                    }
                     val radius = (34f + p * 210f)
                     drawCircle(
                         color = glow.copy(alpha = (1f - p) * 0.62f),
@@ -1633,7 +1648,61 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         center = center,
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (isPower) 4f else 2.5f)
                     )
-                    if (isPhaseShift) {
+                    if (isClassAttack) {
+                        // Effets de frappe propres à chaque classe, dessinés sans géométrie 3D supplémentaire.
+                        if (isClassPower) {
+                            drawCircle(color = glow.copy(alpha = (1f - p) * 0.42f), radius = 26f + p * 165f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f - p * 2f))
+                            for (i in 0 until 12) {
+                                val angle = i * (Math.PI / 6.0) + p.toDouble() * 0.32
+                                val inner = 34f + p * 24f
+                                val outer = 72f + p * 190f
+                                drawLine(glow.copy(alpha = (1f - p) * 0.88f), Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner), Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer), if (i % 3 == 0) 3.4f else 1.8f, cap = StrokeCap.Round)
+                            }
+                        } else {
+                            when (playerClass) {
+                                "Mage" -> {
+                                    for (i in 0 until 3) {
+                                        val r = 28f + i * 19f + p * 72f
+                                        drawCircle(glow.copy(alpha = (1f - p) * (0.72f - i * 0.12f)), r, center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f - i * 0.5f))
+                                    }
+                                    for (i in 0 until 7) {
+                                        val angle = i * (Math.PI * 2.0 / 7.0) + p * 1.8
+                                        val r = 42f + p * 86f
+                                        drawCircle(Color.White.copy(alpha = (1f - p) * 0.8f), 3f + (1f - p) * 2f, Offset(center.x + kotlin.math.cos(angle).toFloat() * r, center.y + kotlin.math.sin(angle).toFloat() * r))
+                                    }
+                                }
+                                "Guerrier" -> {
+                                    for (i in 0 until 3) {
+                                        val y = (i - 1) * 17f
+                                        drawLine(glow.copy(alpha = (1f - p) * 0.9f), Offset(center.x - 100f - p * 65f, center.y + y + 65f), Offset(center.x + 100f + p * 65f, center.y + y - 65f), 5f - p * 2f, cap = StrokeCap.Round)
+                                    }
+                                    for (i in 0 until 10) {
+                                        val angle = i * (Math.PI / 5.0)
+                                        val r = 35f + p * 100f
+                                        drawLine(Color(0xFFFFE0A3).copy(alpha = (1f - p) * 0.8f), Offset(center.x + kotlin.math.cos(angle).toFloat() * 18f, center.y + kotlin.math.sin(angle).toFloat() * 18f), Offset(center.x + kotlin.math.cos(angle).toFloat() * r, center.y + kotlin.math.sin(angle).toFloat() * r), 2.4f, cap = StrokeCap.Round)
+                                    }
+                                }
+                                "Chevalier de la mort" -> {
+                                    for (i in 0 until 2) {
+                                        val side = if (i == 0) -1f else 1f
+                                        drawArc(glow.copy(alpha = (1f - p) * 0.9f), startAngle = if (i == 0) 205f else 25f, sweepAngle = 125f, useCenter = false, topLeft = Offset(center.x - (48f + p * 58f) + side * 13f, center.y - 48f - p * 35f), size = androidx.compose.ui.geometry.Size(96f + p * 116f, 96f + p * 70f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f - p * 2f))
+                                    }
+                                    for (i in 0 until 8) {
+                                        val angle = i * (Math.PI / 4.0) - p * 1.2
+                                        val r = 35f + p * 95f
+                                        drawCircle(Color(0xFFB9FFF0).copy(alpha = (1f - p) * 0.8f), 2.5f, Offset(center.x + kotlin.math.cos(angle).toFloat() * r, center.y + kotlin.math.sin(angle).toFloat() * r))
+                                    }
+                                }
+                                else -> {
+                                    for (i in 0 until 3) {
+                                        val y = (i - 1) * 24f
+                                        val offset = (1f - p) * 38f
+                                        drawLine(glow.copy(alpha = (1f - p) * 0.95f), Offset(center.x - 88f + offset, center.y + 55f + y), Offset(center.x + 88f + offset, center.y - 55f + y), 4f - p * 2f, cap = StrokeCap.Round)
+                                    }
+                                }
+                            }
+                        }
+                    } else if (isPhaseShift) {
                         // Déferlement runique lors du changement de phase du gardien.
                         drawRect(color = glow.copy(alpha = (1f - p) * 0.12f), size = size)
                         for (ring in 0 until 3) {
