@@ -954,7 +954,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     cameraShake[1] = 1f
                     val guardHeal = if (playerXp >= 500) 12 else 8
                     val counterDamage = if (playerXp >= 1500) 18 else 12
-                    heroHp = (heroHp + guardHeal).coerceAtMost(100)
+                    heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
                     updateBossPhase()
@@ -1376,7 +1376,52 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     combatEffectProgress = 0f
                 }
             }
+            val classAccent = when (playerClass) {
+                "Mage" -> Color(0xFF72B8FF)
+                "Guerrier" -> Color(0xFFFFB45E)
+                "Chevalier de la mort" -> Color(0xFF62D6C1)
+                "Voleur" -> Color(0xFFC28BFF)
+                else -> Color(0xFFC6A77A)
+            }
             Canvas(Modifier.fillMaxSize()) {
+                // Signature visuelle persistante de la classe : halo et sceau dédiés.
+                val sigilCenter = Offset(size.width * 0.5f, size.height * 0.69f)
+                val sigilRadius = size.minDimension * 0.075f
+                val sigilPulse = 0.5f + 0.5f * kotlin.math.sin(atmospherePhase * 6.283f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(classAccent.copy(alpha = 0.13f + sigilPulse * 0.08f), Color.Transparent),
+                        center = sigilCenter,
+                        radius = sigilRadius * 2.4f
+                    ),
+                    radius = sigilRadius * 2.4f,
+                    center = sigilCenter
+                )
+                drawCircle(color = classAccent.copy(alpha = 0.22f + sigilPulse * 0.16f), radius = sigilRadius * (1.05f + sigilPulse * 0.035f), center = sigilCenter, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8f))
+                when (playerClass) {
+                    "Mage" -> {
+                        for (i in 0 until 8) {
+                            val angle = i * (Math.PI / 4.0) + atmospherePhase * 0.22
+                            drawLine(classAccent.copy(alpha = 0.42f), Offset(sigilCenter.x + kotlin.math.cos(angle).toFloat() * sigilRadius * 1.18f, sigilCenter.y + kotlin.math.sin(angle).toFloat() * sigilRadius * 1.18f), Offset(sigilCenter.x + kotlin.math.cos(angle).toFloat() * sigilRadius * 1.48f, sigilCenter.y + kotlin.math.sin(angle).toFloat() * sigilRadius * 1.48f), 2f)
+                        }
+                        drawCircle(classAccent.copy(alpha = 0.48f), sigilRadius * 0.22f, sigilCenter)
+                    }
+                    "Guerrier" -> {
+                        for (i in 0 until 4) {
+                            val angle = i * (Math.PI / 2.0) + Math.PI / 4.0
+                            drawLine(classAccent.copy(alpha = 0.58f), Offset(sigilCenter.x + kotlin.math.cos(angle).toFloat() * sigilRadius * 0.35f, sigilCenter.y + kotlin.math.sin(angle).toFloat() * sigilRadius * 0.35f), Offset(sigilCenter.x + kotlin.math.cos(angle).toFloat() * sigilRadius * 1.35f, sigilCenter.y + kotlin.math.sin(angle).toFloat() * sigilRadius * 1.35f), 3f)
+                        }
+                    }
+                    "Chevalier de la mort" -> {
+                        drawCircle(classAccent.copy(alpha = 0.52f), sigilRadius * 0.48f, sigilCenter, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.4f))
+                        drawLine(classAccent.copy(alpha = 0.58f), Offset(sigilCenter.x - sigilRadius, sigilCenter.y), Offset(sigilCenter.x + sigilRadius, sigilCenter.y), 2.5f)
+                        drawLine(classAccent.copy(alpha = 0.58f), Offset(sigilCenter.x, sigilCenter.y - sigilRadius), Offset(sigilCenter.x, sigilCenter.y + sigilRadius), 2.5f)
+                    }
+                    "Voleur" -> {
+                        drawLine(classAccent.copy(alpha = 0.65f), Offset(sigilCenter.x - sigilRadius * 0.9f, sigilCenter.y + sigilRadius * 0.8f), Offset(sigilCenter.x + sigilRadius * 0.9f, sigilCenter.y - sigilRadius * 0.8f), 3f)
+                        drawLine(classAccent.copy(alpha = 0.55f), Offset(sigilCenter.x - sigilRadius * 0.55f, sigilCenter.y - sigilRadius * 0.85f), Offset(sigilCenter.x + sigilRadius * 0.55f, sigilCenter.y + sigilRadius * 0.85f), 2f)
+                    }
+                }
                 // Voiles de brume froide au ras de l'écran.
                 drawRect(
                     brush = Brush.verticalGradient(
@@ -1606,12 +1651,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = Color(0xFFC6A77A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
-                LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF718B70), trackColor = Color(0xFF303A32))
+                LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
                 TextButton(onClick = { showSkillTree = !showSkillTree }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
-                    Text(if (showSkillTree) "FERMER LES COMPÉTENCES" else "VOIR L’ARBRE DE COMPÉTENCES", color = Color(0xFFD5B47D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(if (showSkillTree) "FERMER LES COMPÉTENCES" else "VOIR L’ARBRE DE COMPÉTENCES", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Text("COMMANDES  •  JOYSTICK : DÉPLACER   •   ATTAQUER : FRAPPER", color = Color(0xFFE0D6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 Text("GARDER : PARRER   •   ESQUIVE : ÉVITER   •   ✦ POUVOIR : 500 XP", color = Color(0xFFB7B0A5), fontSize = 8.sp)
