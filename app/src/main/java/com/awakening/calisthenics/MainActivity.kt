@@ -986,25 +986,51 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
-                val powerRange = if (playerClass == "Mage") 5.2f else 3.2f
+                val ultimateUnlocked = playerXp >= 6000
+                val powerRange = if (playerClass == "Mage") {
+                    if (ultimateUnlocked) 6.2f else 5.2f
+                } else 3.2f
                 if (distance > powerRange) {
                     combatLog = if (playerClass == "Mage") "Ta magie ne trouve pas sa cible à cette distance." else "Le pouvoir se dissipe : rapproche-toi de ta cible."
                 } else {
-                val avatarAwakened = playerXp >= 6000
+                val avatarAwakened = ultimateUnlocked
                 val powerForce = if (avatarAwakened) 6.5f else 5.0f
-                enemyKnockback[0] = dx / distance * powerForce
-                enemyKnockback[1] = dz / distance * powerForce
-                enemyStagger[0] = 0.48f
-                cameraShake[0] = 0.24f
+                val knockbackForce = if (avatarAwakened && playerClass == "Guerrier") 8.5f else powerForce
+                enemyKnockback[0] = dx / distance * knockbackForce
+                enemyKnockback[1] = dz / distance * knockbackForce
+                enemyStagger[0] = if (avatarAwakened && playerClass == "Guerrier") 1.05f else 0.48f
+                cameraShake[0] = if (avatarAwakened) 0.32f else 0.24f
                 cameraShake[1] = 1f
                 val basePowerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
                 val classPowerMultiplier = when (playerClass) { "Mage" -> 1.55f; "Guerrier" -> 1.15f; "Voleur" -> 1.05f; else -> 1.0f }
-                val powerDamage = (basePowerDamage * classPowerMultiplier).toInt()
+                val ultimateMultiplier = if (!avatarAwakened) 1.0f else when (playerClass) {
+                    "Mage" -> 1.25f
+                    "Guerrier" -> 1.30f
+                    "Chevalier de la mort" -> 1.0f
+                    "Voleur" -> if (monsterHp <= 40) 1.75f else 1.12f
+                    else -> 1.0f
+                }
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
-                if (playerClass == "Chevalier de la mort") heroHp = (heroHp + (powerDamage * 0.28f).toInt()).coerceAtMost(heroMaxHp)
+                if (playerClass == "Chevalier de la mort") {
+                    val drainRatio = if (avatarAwakened) 0.45f else 0.28f
+                    heroHp = (heroHp + (powerDamage * drainRatio).toInt()).coerceAtMost(heroMaxHp)
+                }
                 combatBonus += if (avatarAwakened) 12 else 8
                 updateBossPhase()
-                combatLog = when (playerClass) { "Mage" -> "MÉTÉORE ARCANIQUE : une déflagration magique frappe à distance !"; "Guerrier" -> "FRAPPE TITANESQUE : une onde de choc pulvérise les défenses !"; "Chevalier de la mort" -> "DRAIN MORTEL : l'énergie vitale du gardien te régénère."; "Voleur" -> "LAME FANTÔME : une attaque fulgurante traverse la cible."; else -> "Une onde runique déchire la brume."}
+                combatLog = when {
+                    avatarAwakened && playerClass == "Mage" -> "NOVA STELLAIRE : une explosion arcanique déferle jusqu'à 6,2 mètres !"
+                    avatarAwakened && playerClass == "Guerrier" -> "AVATAR DE GUERRE : frappe titanesque, projection renforcée et gardien étourdi !"
+                    avatarAwakened && playerClass == "Chevalier de la mort" -> "ROI DES DAMNÉS : le drain mortel absorbe 45 % des dégâts infligés !"
+                    avatarAwakened && playerClass == "Voleur" && monsterHp <= 0 -> "EXÉCUTION FANTÔME : ta lame achève le gardien dans une frappe dévastatrice !"
+                    avatarAwakened && playerClass == "Voleur" && monsterHp <= 40 -> "EXÉCUTION : la cible affaiblie subit une frappe létale amplifiée !"
+                    avatarAwakened && playerClass == "Voleur" -> "SPECTRE LÉGENDAIRE : une rafale de lames traverse la cible !"
+                    playerClass == "Mage" -> "MÉTÉORE ARCANIQUE : une déflagration magique frappe à distance !"
+                    playerClass == "Guerrier" -> "FRAPPE TITANESQUE : une onde de choc pulvérise les défenses !"
+                    playerClass == "Chevalier de la mort" -> "DRAIN MORTEL : l'énergie vitale du gardien te régénère."
+                    playerClass == "Voleur" -> "LAME FANTÔME : une attaque fulgurante traverse la cible."
+                    else -> "Une onde runique déchire la brume."
+                }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
@@ -1836,6 +1862,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 TextButton(onClick = { showSkillTree = !showSkillTree }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
                     Text(if (showSkillTree) "FERMER LES COMPÉTENCES" else "VOIR L’ARBRE DE COMPÉTENCES", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
+                Text(if (playerXp >= 6000) "ÉVEIL ULTIME ACTIF • ${when (playerClass) { "Mage" -> "NOVA STELLAIRE"; "Guerrier" -> "AVATAR DE GUERRE"; "Chevalier de la mort" -> "ROI DES DAMNÉS"; "Voleur" -> "SPECTRE LÉGENDAIRE"; else -> "POUVOIR ÉVEILLÉ" }}" else "ÉVEIL ULTIME : 6 000 XP", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Black)
                 Text("COMMANDES  •  JOYSTICK : DÉPLACER   •   ATTAQUER : FRAPPER", color = Color(0xFFE0D6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 Text("GARDER : PARRER   •   ESQUIVE : ÉVITER   •   ✦ POUVOIR : 500 XP", color = Color(0xFFB7B0A5), fontSize = 8.sp)
             }
@@ -1951,7 +1978,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500, colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.24f), contentColor = classAccent)) { Text(if (playerXp >= 500) "$classSigil $classPowerName" else "$classSigil 500 XP", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500, colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.24f), contentColor = classAccent)) { Text(if (playerXp >= 6000) "$classSigil ULTIME" else if (playerXp >= 500) "$classSigil $classPowerName" else "$classSigil 500 XP", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
                     FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
                     FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("ESQUIVE", fontSize = 9.sp) }
                 }
