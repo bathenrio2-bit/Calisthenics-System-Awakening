@@ -2,6 +2,8 @@ package com.awakening.calisthenics
 
 import android.os.Bundle
 import android.content.Context
+import android.content.pm.ActivityInfo
+import android.view.MotionEvent
 import android.graphics.BitmapFactory
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -1889,6 +1891,14 @@ private fun MythicTowerDialog(
 
 @Composable
 private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, onVictory: (Int, String, String) -> Unit) {
+    val hostActivity = LocalContext.current as? ComponentActivity
+    DisposableEffect(hostActivity) {
+        val previousOrientation = hostActivity?.requestedOrientation
+        hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        onDispose {
+            if (previousOrientation != null) hostActivity?.requestedOrientation = previousOrientation
+        }
+    }
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -2207,6 +2217,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var combatEffectSerial by remember(day) { mutableIntStateOf(0) }
     var combatEffectProgress by remember(day) { mutableFloatStateOf(0f) }
     var joystickVector by remember { mutableStateOf(Offset.Zero) }
+    var bossTargetLocked by remember(day) { mutableStateOf(false) }
     // Positions et vitesses conservées hors de l'état Compose : le déplacement est intégré
     // directement dans la boucle de rendu pour éviter les recompositions à chaque frame.
     val worldPosition = remember(day) { floatArrayOf(-0.95f, 0.35f) }
@@ -3032,6 +3043,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 modelLoader = modelLoader,
                 cameraNode = cameraNode,
                 cameraManipulator = null,
+                onTouchEvent = { event, hitResult ->
+                    if (event.actionMasked == MotionEvent.ACTION_UP && isBoss && hitResult?.node === enemyModelNode) {
+                        bossTargetLocked = !bossTargetLocked
+                        combatLog = if (bossTargetLocked) "CIBLE VERROUILLÉE : $monsterName" else "Verrouillage de cible désactivé."
+                        true
+                    } else false
+                },
                 onFrame = { frameNanos ->
                     val previous = previousFrameNanos[0]
                     previousFrameNanos[0] = frameNanos
@@ -3060,7 +3078,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         if (kotlin.math.abs(heroKnockback[1]) < 0.035f) heroKnockback[1] = 0f
 
                         val inputLength = kotlin.math.sqrt(inputX * inputX + inputZ * inputZ)
-                        if (inputLength > 0.12f) {
+                        if (bossTargetLocked && isBoss) {
+                            val targetDx = enemyPosition[0] - worldPosition[0]
+                            val targetDz = enemyPosition[1] - worldPosition[1]
+                            val targetDistance = kotlin.math.sqrt(targetDx * targetDx + targetDz * targetDz).coerceAtLeast(0.001f)
+                            facingDirection[0] = targetDx / targetDistance
+                            facingDirection[1] = targetDz / targetDistance
+                        } else if (inputLength > 0.12f) {
                             facingDirection[0] = inputX / inputLength
                             facingDirection[1] = inputZ / inputLength
                         }
@@ -3136,8 +3160,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         cameraShake[0] *= kotlin.math.exp(-13f * dt)
                         val shakeWave = kotlin.math.sin(frameNanos / 1_000_000.0 * 58.0).toFloat() * cameraShake[0]
                         val shakeSide = kotlin.math.cos(frameNanos / 1_000_000.0 * 43.0).toFloat() * cameraShake[0] * 0.62f
-                        val combatFocusX = worldPosition[0] + (enemyPosition[0] - worldPosition[0]) * 0.22f
-                        val combatFocusZ = worldPosition[1] + (enemyPosition[1] - worldPosition[1]) * 0.22f
+                        val focusWeight = if (bossTargetLocked && isBoss) 0.62f else 0.22f
+                        val combatFocusX = worldPosition[0] + (enemyPosition[0] - worldPosition[0]) * focusWeight
+                        val combatFocusZ = worldPosition[1] + (enemyPosition[1] - worldPosition[1]) * focusWeight
                         cameraNode.lookAt(
                             eye = Position(cameraPosition[0] + shakeWave, cameraPosition[1] + shakeSide, cameraPosition[2] - shakeWave * 0.45f),
                             center = Position(combatFocusX, 1.05f, combatFocusZ),
@@ -3437,7 +3462,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     ModelNode(
                         modelInstance = model, scaleToUnits = if (isBoss) 2.68f else 2.12f,
                         position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1]),
-                        autoAnimate = true, apply = { enemyModelNode = this }
+                        autoAnimate = true, apply = { enemyModelNode = this; isTouchable = true }
                     )
                 }
             }
@@ -3947,6 +3972,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 Text(if (playerXp >= 6000) "ÉVEIL ULTIME ACTIF • ${when (playerClass) { "Mage" -> "NOVA STELLAIRE"; "Guerrier" -> "AVATAR DE GUERRE"; "Chevalier de la mort" -> "ROI DES DAMNÉS"; "Voleur" -> "SPECTRE LÉGENDAIRE"; else -> "POUVOIR ÉVEILLÉ" }}" else "ÉVEIL ULTIME : 6 000 XP", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Black)
                 Text("COMMANDES  •  JOYSTICK : DÉPLACER   •   ATTAQUER : FRAPPER", color = Color(0xFFE0D6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 Text("GARDER : PARRER   •   ESQUIVE : ÉVITER   •   ✦ POUVOIR : 500 XP", color = Color(0xFFB7B0A5), fontSize = 8.sp)
+            }
+
+            if (isBoss && monsterHp > 0 && heroHp > 0) {
+                FilledTonalButton(
+                    onClick = { bossTargetLocked = !bossTargetLocked },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = 20.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = if (bossTargetLocked) Color(0xFF6D3C22) else Color(0xCC202B3A),
+                        contentColor = if (bossTargetLocked) Color(0xFFFFD18A) else Color(0xFFE0D6C7)
+                    )
+                ) { Text(if (bossTargetLocked) "◎ CIBLE VERROUILLÉE" else "◎ CIBLER ${monsterName.uppercase()}", fontSize = 9.sp, fontWeight = FontWeight.Black) }
             }
 
             // Indicateur de combo placé au centre bas, à distance des commandes tactiles.
