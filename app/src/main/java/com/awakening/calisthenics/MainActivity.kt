@@ -1670,53 +1670,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             }
 
             Column(
-                Modifier.align(Alignment.BottomEnd)
-                    .padding(end = 14.dp, bottom = 20.dp)
-                    .background(Color(0xD90A0C12), RoundedCornerShape(16.dp))
-                    .border(1.dp, Color(0x665D5144), RoundedCornerShape(16.dp))
-                    .padding(10.dp),
+                Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("ACTIONS DISPONIBLES", color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    Text(
-                        if (chosenAction == "Exploration") "PRÊT" else "ACTION…",
-                        color = if (chosenAction == "Exploration") Color(0xFF9BC49A) else Color(0xFFFFC078),
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500) { Text(if (playerXp >= 500) "✦ $classPowerName" else "✦ 500 XP", fontSize = 8.sp) }
+                    FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
+                    FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("ESQUIVE", fontSize = 9.sp) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilledTonalButton(
-                        onClick = { strike("Attaque") },
-                        enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration",
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF63352F), contentColor = Color(0xFFFFE8D8))
-                    ) { Text("⚔ ATTAQUER", fontSize = 9.sp, fontWeight = FontWeight.Black) }
-                    FilledTonalButton(
-                        onClick = { strike("Pouvoir") },
-                        enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500,
-                        modifier = Modifier.weight(1f).height(44.dp)
-                    ) { Text(if (playerXp >= 500) "✦ $classPowerName" else "✦ VERROUILLÉ", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilledTonalButton(
-                        onClick = { strike("Parade") },
-                        enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration",
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { Text("🛡 PARER", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
-                    FilledTonalButton(
-                        onClick = { strike("Esquive") },
-                        enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration",
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { Text("↗ ESQUIVER", fontSize = 9.sp, fontWeight = FontWeight.Bold) }
-                }
-                Text("Attaque • Pouvoir • Parade • Esquive", color = Color(0xFFB7B0A5), fontSize = 8.sp)
+                FilledTonalButton(
+                    onClick = { strike("Attaque") },
+                    enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration",
+                    modifier = Modifier.size(width = 164.dp, height = 58.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF63352F), contentColor = Color(0xFFFFE8D8))
+                ) { Text("ATTAQUER", fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
             }
 
             if (monsterHp <= 0 || heroHp <= 0) {
