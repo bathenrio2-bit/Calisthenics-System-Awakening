@@ -1184,10 +1184,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         }
                         // Les pièces d'armure restent synchronisées avec le déplacement du héros.
                         val ornamentOffsets = when (playerClass) {
-                            "Mage" -> listOf(Triple(-0.43f, 1.48f, -0.08f), Triple(0.43f, 1.48f, -0.08f), Triple(0f, 1.72f, -0.34f))
-                            "Guerrier" -> listOf(Triple(-0.48f, 1.38f, 0f), Triple(0.48f, 1.38f, 0f), Triple(0f, 1.58f, -0.28f))
-                            "Chevalier de la mort" -> listOf(Triple(-0.46f, 1.42f, -0.02f), Triple(0.46f, 1.42f, -0.02f), Triple(0f, 1.72f, -0.3f))
-                            else -> listOf(Triple(-0.38f, 0.96f, 0.12f), Triple(0.38f, 0.96f, 0.12f), Triple(0f, 1.45f, -0.28f))
+                            "Mage" -> listOf(Triple(-0.43f, 1.48f, -0.08f), Triple(0.43f, 1.48f, -0.08f), Triple(0f, 1.72f, -0.34f), Triple(0.62f, 0.98f, 0.12f), Triple(0.62f, 1.62f, 0.12f), Triple(0.62f, 0.82f, 0.12f))
+                            "Guerrier" -> listOf(Triple(-0.48f, 1.38f, 0f), Triple(0.48f, 1.38f, 0f), Triple(0f, 1.58f, -0.28f), Triple(0.62f, 1.08f, 0.12f), Triple(0.62f, 0.72f, 0.12f), Triple(0.62f, 0.9f, 0.12f))
+                            "Chevalier de la mort" -> listOf(Triple(-0.46f, 1.42f, -0.02f), Triple(0.46f, 1.42f, -0.02f), Triple(0f, 1.72f, -0.3f), Triple(0.62f, 1.02f, 0.12f), Triple(0.62f, 1.52f, 0.12f), Triple(0.62f, 1.42f, 0.12f))
+                            else -> listOf(Triple(-0.38f, 0.96f, 0.12f), Triple(0.38f, 0.96f, 0.12f), Triple(0f, 1.45f, -0.28f), Triple(-0.55f, 0.92f, 0.16f), Triple(0.55f, 0.92f, 0.16f), Triple(0f, 1.12f, 0.18f))
                         }
                         heroClassOrnaments.forEachIndexed { index, ornament ->
                             val offset = ornamentOffsets[index.coerceAtMost(ornamentOffsets.lastIndex)]
@@ -1195,7 +1195,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                             val sideX = offset.first * kotlin.math.cos(yaw) + offset.third * kotlin.math.sin(yaw)
                             val sideZ = -offset.first * kotlin.math.sin(yaw) + offset.third * kotlin.math.cos(yaw)
                             ornament.position = Position(x = worldPosition[0] + sideX, y = offset.second, z = worldPosition[1] + sideZ)
-                            ornament.rotation = Rotation(x = if (playerClass == "Voleur") 1.18f else 0.18f, y = Math.toDegrees(yaw.toDouble()).toFloat(), z = if (playerClass == "Mage") 0.42f else 0f)
+                            val weaponCrosspiece = index == 4 || (playerClass == "Voleur" && index == 5)
+                            ornament.rotation = Rotation(
+                                x = if (playerClass == "Voleur") 1.18f else 0.18f,
+                                y = Math.toDegrees(yaw.toDouble()).toFloat(),
+                                z = if (weaponCrosspiece) 1.5708f else if (playerClass == "Mage" && index == 3) 0.12f else 0f
+                            )
                         }
 
                         // Le gardien poursuit le joueur au lieu de rester figé à son point de départ.
@@ -1376,12 +1381,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1]),
                         autoAnimate = true, apply = { heroModelNode = this }
                     )
-                    // Trois ornements 3D propres à la classe : épaulières, cristaux ou lames.
+                    // Armure et arme 3D propres à la classe : bâton arcanique, épée, lame maudite ou dagues.
                     val ornamentShape = when (playerClass) {
-                        "Mage" -> listOf(0.105f to 0.48f, 0.105f to 0.48f, 0.075f to 0.34f)
-                        "Guerrier" -> listOf(0.205f to 0.24f, 0.205f to 0.24f, 0.115f to 0.52f)
-                        "Chevalier de la mort" -> listOf(0.145f to 0.52f, 0.145f to 0.52f, 0.12f to 0.62f)
-                        else -> listOf(0.065f to 0.58f, 0.065f to 0.58f, 0.08f to 0.46f)
+                        "Mage" -> listOf(0.105f to 0.48f, 0.105f to 0.48f, 0.075f to 0.34f, 0.045f to 0.82f, 0.16f to 0.22f, 0.085f to 0.24f)
+                        "Guerrier" -> listOf(0.205f to 0.24f, 0.205f to 0.24f, 0.115f to 0.52f, 0.065f to 1.12f, 0.19f to 0.12f, 0.045f to 0.28f)
+                        "Chevalier de la mort" -> listOf(0.145f to 0.52f, 0.145f to 0.52f, 0.12f to 0.62f, 0.055f to 1.18f, 0.22f to 0.18f, 0.105f to 0.42f)
+                        else -> listOf(0.065f to 0.58f, 0.065f to 0.58f, 0.08f to 0.46f, 0.045f to 0.68f, 0.045f to 0.68f, 0.035f to 0.24f)
                     }
                     ornamentShape.forEachIndexed { index, shape ->
                         CylinderNode(
