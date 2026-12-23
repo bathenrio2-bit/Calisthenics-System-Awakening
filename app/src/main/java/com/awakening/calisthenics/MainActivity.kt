@@ -664,13 +664,38 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
         in 3000..5999 -> "Lame du chasseur"
         else -> "Arme éveillée"
     }
-    val skills = listOf(
-        Pair("Frappe instinctive", 0),
-        Pair("Garde du rempart", 500),
-        Pair("Pas fantôme", 1500),
-        Pair("Onde éveillée", 3000),
-        Pair("Avatar ancestral", 6000)
-    )
+    // Chaque classe possède son propre parcours de cinq compétences.
+    // Les paliers correspondent aux seuils de progression déjà utilisés par le combat.
+    val skills = when (playerClass) {
+        "Mage" -> listOf(
+            Triple("Étincelle arcanique", 0, "Décharge magique à distance ; les frappes physiques sont moins puissantes."),
+            Triple("Projectile astral", 500, "Débloque le MÉTÉORE ARCANIQUE et sa portée magique étendue."),
+            Triple("Voile prismatique", 1500, "Le mage gagne en mobilité et peut se repositionner plus loin."),
+            Triple("Nova stellaire", 3000, "Le pouvoir arcanique atteint son deuxième niveau de puissance."),
+            Triple("Archimage primordial", 6000, "Libère la puissance maximale du météore arcanique.")
+        )
+        "Guerrier" -> listOf(
+            Triple("Frappe brutale", 0, "Coups physiques renforcés et meilleure résistance naturelle."),
+            Triple("Garde du rempart", 500, "Une parade réussie soigne et déclenche une riposte."),
+            Triple("Brise-armure", 1500, "Les contres infligent davantage de dégâts."),
+            Triple("Colère du titan", 3000, "Les attaques et pouvoirs gagnent en puissance."),
+            Triple("Avatar de guerre", 6000, "Déchaîne la frappe titanesque à son plein potentiel.")
+        )
+        "Chevalier de la mort" -> listOf(
+            Triple("Lame nécrotique", 0, "Chaque attaque absorbe une petite quantité de vie."),
+            Triple("Sang maudit", 500, "Débloque le DRAIN MORTEL et sa régénération."),
+            Triple("Moisson funeste", 1500, "Le chevalier profite de sa robustesse et de son vol de vie."),
+            Triple("Marée des âmes", 3000, "Le drain devient plus puissant et restaure davantage de vie."),
+            Triple("Roi des damnés", 6000, "Le pouvoir nécrotique atteint sa forme ultime.")
+        )
+        else -> listOf(
+            Triple("Lame furtive", 0, "Attaques rapides et chances de coup critique."),
+            Triple("Entaille fantôme", 500, "Débloque la LAME FANTÔME, rapide et précise."),
+            Triple("Pas de l'ombre", 1500, "Esquive améliorée et déplacement éclair."),
+            Triple("Exécution", 3000, "Les coups critiques deviennent plus dévastateurs."),
+            Triple("Spectre légendaire", 6000, "La lame fantôme libère toute sa puissance.")
+        )
+    }
     val heroMaxHp = when (playerClass) { "Chevalier de la mort" -> 120; "Guerrier" -> 110; "Voleur" -> 95; else -> 85 }
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
     var heroHp by rememberSaveable(day, playerClass) { mutableIntStateOf(heroMaxHp) }
@@ -1617,15 +1642,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("ARBRE DE COMPÉTENCES", color = Color(0xFFD5B47D), fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    Text("ARBRE DU ${playerClass.uppercase()}", color = Color(0xFFD5B47D), fontSize = 16.sp, fontWeight = FontWeight.Black)
                     Text("Progression liée à ton expérience • ${playerXp} XP", color = Color(0xFFB7B0A5), fontSize = 10.sp)
                     skills.forEachIndexed { index, skill ->
                         val unlocked = playerXp >= skill.second
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${index + 1}.", color = Color(0xFFD5B47D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .background(if (unlocked) Color(0x332D493A) else Color(0x221F242D), RoundedCornerShape(9.dp))
+                                .padding(horizontal = 9.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${index + 1}", color = Color(0xFFD5B47D), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                                Text(if (unlocked) "●" else "○", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 9.sp)
+                            }
+                            Column(Modifier.weight(1f).padding(start = 9.dp)) {
                                 Text(skill.first, color = if (unlocked) Color.White else Color(0xFF89909A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text(if (unlocked) "DÉBLOQUÉ" else "NÉCESSITE ${skill.second} XP", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 8.sp)
+                                Text(skill.third, color = if (unlocked) Color(0xFFC9D2C9) else Color(0xFF777F89), fontSize = 8.sp)
+                                Text(if (unlocked) "DÉBLOQUÉ" else "PALIER : ${skill.second} XP", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(if (unlocked) "✓" else "🔒", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 13.sp)
                         }
