@@ -1340,6 +1340,38 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         size = size
                     )
                 }
+                // Télégraphie visuelle propre aux boss : une menace lisible avant l'impact.
+                if (isBoss && enemyAttackActive && enemyAttackImpact == 0) {
+                    val pulse = 0.5f + 0.5f * kotlin.math.sin(atmospherePhase * 6.283f * 2f)
+                    val warningColor = when (bossAttackStyle) {
+                        "Souffle" -> Color(0xFFFF754D)
+                        "Plongeon" -> Color(0xFFB7D9F2)
+                        "Marée" -> Color(0xFF55C8D8)
+                        "Malédiction" -> Color(0xFFB58BFF)
+                        "Charge" -> Color(0xFFFFC16B)
+                        else -> Color(0xFFE18B72)
+                    }
+                    val center = Offset(size.width * 0.5f, size.height * 0.52f)
+                    val radius = size.minDimension * (0.16f + pulse * 0.035f)
+                    drawCircle(
+                        color = warningColor.copy(alpha = 0.10f + pulse * 0.13f),
+                        radius = radius,
+                        center = center,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f + pulse * 2f)
+                    )
+                    for (i in 0 until 8) {
+                        val angle = i * (Math.PI / 4.0) + atmospherePhase * 0.7
+                        val inner = radius * 0.78f
+                        val outer = radius * (1.08f + pulse * 0.18f)
+                        drawLine(
+                            color = warningColor.copy(alpha = 0.28f + pulse * 0.42f),
+                            start = Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner),
+                            end = Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
+                            strokeWidth = 2f + pulse,
+                            cap = StrokeCap.Round
+                        )
+                    }
+                }
                 // Braises lentes, réparties de façon déterministe pour éviter tout scintillement aléatoire.
                 for (i in 0 until 26) {
                     val seed = i.toFloat()
