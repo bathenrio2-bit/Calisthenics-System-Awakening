@@ -284,6 +284,9 @@ private fun towerWins(serialized: String, towerId: String, floor: Int): Int =
     serialized.split("|").firstOrNull { it.substringBefore("=") == "$towerId:$floor" }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
 
+private fun towerClearedFloors(serialized: String, towerId: String): Int =
+    (1..12).count { floor -> towerWins(serialized, towerId, floor) > 0 }
+
 private fun relicMasteryPoints(serialized: String, relic: String): Int =
     if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -399,16 +402,28 @@ class MainActivity : ComponentActivity() {
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName, bossName ->
                     val previousBossWins = if (bossName.isNotBlank()) bossCodexEntries(bossCodex).firstOrNull { it.first == bossName }?.second ?: 0 else 0
+                    var towerBonusXp = 0
+                    var towerRewardMessage = ""
                     if (selectedTowerId.isNotBlank()) {
                         val key = "$selectedTowerId:$selectedTowerFloor"
-                        val updated = towerWins(towerProgress, selectedTowerId, selectedTowerFloor) + 1
+                        val previousFloorWins = towerWins(towerProgress, selectedTowerId, selectedTowerFloor)
+                        val updated = previousFloorWins + 1
                         val entries = towerProgress.split("|").filter { it.contains("=") && it.substringBefore("=") != key }
                         towerProgress = (entries + "$key=$updated").joinToString("|")
                         prefs.edit().putString("tower_progress", towerProgress).apply()
+                        if (previousFloorWins == 0) {
+                            towerBonusXp += 60
+                            towerRewardMessage = " Premier triomphe à cet étage : +60 XP."
+                        }
+                        val clearedBefore = towerClearedFloors(towerProgress, selectedTowerId)
+                        if (clearedBefore == 12 && previousFloorWins == 0) {
+                            towerBonusXp += 500
+                            towerRewardMessage += " TOUR CONQUISE ! Récompense de panthéon : +500 XP."
+                        }
                     }
                     val bountyPercent = bossBountyPercent(previousBossWins)
                     val bountyXp = if (bossName.isNotBlank()) gainedXp * bountyPercent / 100 else 0
-                    val totalBattleXp = gainedXp + bountyXp
+                    val totalBattleXp = gainedXp + bountyXp + towerBonusXp
                     totalXp += totalBattleXp
                     if (relicName.isNotBlank() && !mythicRelics.split("|").contains(relicName)) {
                         mythicRelics = listOf(mythicRelics, relicName).filter { it.isNotBlank() }.joinToString("|")
@@ -431,7 +446,7 @@ class MainActivity : ComponentActivity() {
                     }
                     rewardTitle = "MONSTRE VAINCU"
                     val bountyMessage = if (bountyXp > 0) " Contrat de chasse : +$bountyXp XP supplémentaires (prime +$bountyPercent %)." else if (bossName.isNotBlank()) " Contrat de chasse enregistré : prochaine prime débloquée après 3 victoires contre ce boss." else ""
-                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."}$bountyMessage Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience.$bountyMessage"
+                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."}$bountyMessage$towerRewardMessage Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience.$bountyMessage$towerRewardMessage"
                     saveProgress()
                     showBattle = false
                     showReward = cinematicsEnabled
@@ -927,7 +942,22 @@ private fun MythicTowerDialog(
                                     Text(tower.name, color = Color(0xFFE8D6B8), fontSize = 13.sp, fontWeight = FontWeight.Black)
                                     Text(tower.culture, color = Muted, fontSize = 9.sp)
                                 }
-                                Text("12 ÉTAGES", color = Color(0xFFD5B47D), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                val cleared = towerClearedFloors(progress, tower.id)
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("$cleared / 12", color = if (cleared == 12) Color(0xFFB8DDAA) else Color(0xFFD5B47D), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                    Text(if (cleared == 12) "PANTHÉON CONQUIS" else "ÉTAGES CONQUIS", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            LinearProgressIndicator(
+                                progress = { towerClearedFloors(progress, tower.id) / 12f },
+                                modifier = Modifier.fillMaxWidth().height(5.dp),
+                                color = Color(0xFFB8955A),
+                                trackColor = Color(0xFF303A49)
+                            )
+                            if (towerClearedFloors(progress, tower.id) == 12) {
+                                Text("✦ PANTHÉON MAÎTRISÉ • RÉCOMPENSE DE 500 XP DÉJÀ OBTENUE", color = Color(0xFFB8DDAA), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                            } else {
+                                Text("Premier succès par étage : +60 XP • conquête des 12 étages : +500 XP", color = Muted, fontSize = 8.sp)
                             }
                             Row(
                                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
