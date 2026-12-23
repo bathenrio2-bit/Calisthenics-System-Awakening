@@ -2225,10 +2225,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     cameraShake[1] = 1f
                     val baseDamage = if (playerXp >= 3000) 28 else 21
                     val classDamage = when (playerClass) { "Guerrier" -> 1.35f; "Mage" -> 0.9f; "Voleur" -> 1.12f; else -> 1.0f }
-                    val critical = playerClass == "Voleur" && (day + combatBonus) % 3 == 0
                     comboCount = (comboCount + 1).coerceAtMost(5)
                     comboResetSerial += 1
+                    val critical = playerClass == "Voleur" &&
+                        ((day + combatBonus) % 3 == 0 || (comboCount >= 3 && (day + combatBonus + comboCount) % 4 == 0))
                     val comboMultiplier = 1f + (comboCount - 1) * 0.07f
+                    val classComboMultiplier = when (playerClass) {
+                        "Guerrier" -> 1f + (comboCount - 1) * 0.035f
+                        "Mage" -> 1f + (comboCount - 2).coerceAtLeast(0) * 0.045f
+                        "Chevalier de la mort" -> 1f + (comboCount - 1) * 0.025f
+                        "Voleur" -> 1f + (comboCount - 2).coerceAtLeast(0) * 0.03f
+                        else -> 1f
+                    }
                     val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                     val relicDamageMultiplier = when (relicPower) {
                         "jaguar" -> 1f + (comboCount - 1) * (0.05f + relicRank * 0.01f)
@@ -2236,7 +2244,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -2364,10 +2372,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                 val relicPowerMultiplier = if (relicPower == "babylon") 1f + 0.15f + relicRank * 0.03f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt()
+                val classComboPowerMultiplier = when (playerClass) {
+                    "Mage" -> 1f + (comboCount - 1).coerceAtLeast(0) * 0.06f
+                    "Guerrier" -> if (comboCount >= 3) 1.12f else 1f
+                    "Chevalier de la mort" -> 1f + (comboCount - 1).coerceAtLeast(0) * 0.045f
+                    "Voleur" -> if (comboCount >= 3) 1.15f else 1f
+                    else -> 1f
+                }
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
-                    val drainRatio = if (avatarAwakened) 0.45f else 0.28f
+                    val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + if (comboCount >= 3) 0.04f else 0f
                     heroHp = (heroHp + (powerDamage * drainRatio).toInt()).coerceAtMost(heroMaxHp)
                 }
                 if (relicPower == "lotus") heroHp = (heroHp + (powerDamage * (0.22f + relicRank * 0.03f)).toInt()).coerceAtMost(heroMaxHp)
@@ -2385,7 +2400,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     playerClass == "Chevalier de la mort" -> "DRAIN MORTEL : l'énergie vitale du gardien te régénère."
                     playerClass == "Voleur" -> "LAME FANTÔME : une attaque fulgurante traverse la cible."
                     else -> "Une onde runique déchire la brume."
-                }
+                } + if (comboCount >= 3) when (playerClass) {
+                    "Mage" -> " • SURCHARGE ARCANIQUE : +${(comboCount - 1) * 6}% de puissance."
+                    "Guerrier" -> " • BRISER LIGNE : impact renforcé."
+                    "Chevalier de la mort" -> " • FAIM NÉCROTIQUE : drain vital amplifié."
+                    "Voleur" -> " • DANSE DES LAMES : exécution accélérée."
+                    else -> ""
+                } else ""
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
