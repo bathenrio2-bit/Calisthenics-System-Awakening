@@ -3741,6 +3741,66 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             cap = StrokeCap.Round
                         )
                     }
+                    // Chaque archétype de boss possède une signature de télégraphie distincte.
+                    when (bossAttackStyle) {
+                        "Souffle" -> {
+                            for (i in -2..2) {
+                                val spread = i * 0.19f
+                                drawLine(
+                                    warningColor.copy(alpha = 0.28f + pulse * 0.48f),
+                                    Offset(center.x + spread * radius, center.y - radius * 0.18f),
+                                    Offset(center.x + spread * radius * (2.1f + pulse), center.y + radius * (1.45f + pulse * 0.45f)),
+                                    strokeWidth = if (i == 0) 4f else 2.2f,
+                                    cap = StrokeCap.Round
+                                )
+                            }
+                        }
+                        "Plongeon" -> {
+                            for (i in -2..2) {
+                                val x = center.x + i * radius * 0.34f
+                                val drop = radius * (0.72f + pulse * 0.42f)
+                                drawLine(
+                                    warningColor.copy(alpha = 0.30f + pulse * 0.52f),
+                                    Offset(x, center.y - drop),
+                                    Offset(x, center.y + drop * 0.45f),
+                                    strokeWidth = if (i == 0) 4f else 2f,
+                                    cap = StrokeCap.Round
+                                )
+                                drawCircle(warningColor.copy(alpha = 0.34f + pulse * 0.40f), 3f + pulse * 3f, Offset(x, center.y + drop * 0.45f))
+                            }
+                        }
+                        "Marée" -> {
+                            for (i in 0..2) {
+                                val waveRadius = radius * (0.72f + i * 0.30f + pulse * 0.08f)
+                                drawArc(
+                                    color = warningColor.copy(alpha = 0.26f + pulse * 0.42f),
+                                    startAngle = 195f,
+                                    sweepAngle = 150f,
+                                    useCenter = false,
+                                    topLeft = Offset(center.x - waveRadius, center.y - waveRadius * 0.52f),
+                                    size = androidx.compose.ui.geometry.Size(waveRadius * 2f, waveRadius * 1.45f),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.2f + pulse)
+                                )
+                            }
+                        }
+                        "Malédiction" -> {
+                            for (i in 0 until 6) {
+                                val angle = i * (Math.PI / 3.0) - atmospherePhase * 1.2
+                                val markRadius = radius * (0.82f + pulse * 0.12f)
+                                val point = Offset(center.x + kotlin.math.cos(angle).toFloat() * markRadius, center.y + kotlin.math.sin(angle).toFloat() * markRadius)
+                                drawCircle(warningColor.copy(alpha = 0.38f + pulse * 0.42f), 4f + pulse * 2f, point)
+                                drawLine(warningColor.copy(alpha = 0.32f + pulse * 0.38f), center, point, 1.6f)
+                            }
+                        }
+                        "Charge" -> {
+                            for (i in -1..1) {
+                                val y = center.y + i * radius * 0.38f
+                                val reach = radius * (1.10f + pulse * 0.42f)
+                                drawLine(warningColor.copy(alpha = 0.34f + pulse * 0.48f), Offset(center.x - reach, y - radius * 0.20f), Offset(center.x, y + radius * 0.20f), 3f, cap = StrokeCap.Round)
+                                drawLine(warningColor.copy(alpha = 0.34f + pulse * 0.48f), Offset(center.x, y + radius * 0.20f), Offset(center.x + reach, y - radius * 0.20f), 3f, cap = StrokeCap.Round)
+                            }
+                        }
+                    }
                 }
                 // Braises lentes, réparties de façon déterministe pour éviter tout scintillement aléatoire.
                 for (i in 0 until 26) {
