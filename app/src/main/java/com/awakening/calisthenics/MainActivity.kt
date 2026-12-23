@@ -123,6 +123,20 @@ private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String
 
 
 
+private fun relicCollectionRank(count: Int): Int = when {
+    count >= 10 -> 3
+    count >= 6 -> 2
+    count >= 3 -> 1
+    else -> 0
+}
+
+private fun relicCollectionDescription(count: Int): String = when (relicCollectionRank(count)) {
+    3 -> "CONCORDANCE III • +10 % dégâts • +10 PV maximum"
+    2 -> "CONCORDANCE II • +6 % dégâts • +5 PV maximum"
+    1 -> "CONCORDANCE I • +3 % dégâts"
+    else -> "Trouve 3 reliques pour éveiller la Concordance mythique."
+}
+
 private fun relicMasteryPoints(serialized: String, relic: String): Int =
     if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -424,6 +438,8 @@ private fun AwakeningScreen(
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("ARSENAL MYTHIQUE • ${mythicRelics.split("|").size} RELIQUE(S)", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+                            Text(relicCollectionDescription(mythicRelics.split("|").count { it.isNotBlank() }), color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            LinearProgressIndicator(progress = { (mythicRelics.split("|").count { it.isNotBlank() } / 10f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(4.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF453A4F))
                             Surface(color = if (equippedRelic.isNotBlank()) Color(0xFF3A2D48) else Color(0xFF17233C), shape = RoundedCornerShape(12.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(if (equippedRelic.isNotBlank()) "RELIQUE ÉQUIPÉE" else "AUCUNE RELIQUE ÉQUIPÉE", color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Black)
@@ -511,7 +527,7 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, onBattleVictory)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
@@ -652,7 +668,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, onVictory: (Int, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, onVictory: (Int, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -838,7 +854,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         "Lauriers d'or de l'Olympe" -> "olympus"
         else -> ""
     }
-    val heroMaxHp = baseHeroMaxHp + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
+    val collectionRank = relicCollectionRank(relicCollectionCount)
+    val collectionDamageMultiplier = 1f + collectionRank * 0.03f
+    val collectionHpBonus = if (collectionRank >= 3) 10 else if (collectionRank == 2) 5 else 0
+    val heroMaxHp = baseHeroMaxHp + collectionHpBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
     var heroHp by rememberSaveable(day, playerClass, equippedRelic) { mutableIntStateOf(heroMaxHp) }
     var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
@@ -1225,7 +1244,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         "olympus" -> if (isBoss) 1f + (0.08f + relicRank * 0.02f) else 1f
                         else -> 1f
                     }
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * if (critical) 1.8f else 1f).toInt()
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
                     if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * (0.10f + relicRank * 0.02f)).toInt()).coerceAtMost(heroMaxHp)
@@ -1306,7 +1325,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                 val relicPowerMultiplier = if (relicPower == "babylon") 1f + 0.15f + relicRank * 0.03f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier).toInt()
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = if (avatarAwakened) 0.45f else 0.28f
