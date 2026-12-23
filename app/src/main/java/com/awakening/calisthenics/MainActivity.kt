@@ -1186,8 +1186,28 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val collectionHpBonus = if (collectionRank >= 3) 10 else if (collectionRank == 2) 5 else 0
     val heroMaxHp = baseHeroMaxHp + collectionHpBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
-    val monsterMaxHp = if (selectedTower != null) 100 + (towerFloorRank - 1) * 8 else 100
-    val towerDamageMultiplier = if (selectedTower != null) 1f + (towerFloorRank - 1) * 0.025f else 1f
+    // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
+    val towerAffixIndex = if (selectedTower != null) (towerFloorRank - 1) % 4 else -1
+    val towerAffixName = when (towerAffixIndex) {
+        0 -> "BASTION"
+        1 -> "FUREUR"
+        2 -> "HÂTE"
+        3 -> "FLÉAU"
+        else -> ""
+    }
+    val towerAffixDescription = when (towerAffixIndex) {
+        0 -> "Vitalité du gardien +25 %"
+        1 -> "Dégâts ennemis +12 %"
+        2 -> "Cadence des attaques +18 %"
+        3 -> "Butin d'XP +20"
+        else -> ""
+    }
+    val towerBaseHp = if (selectedTower != null) 100 + (towerFloorRank - 1) * 8 else 100
+    val monsterMaxHp = (towerBaseHp * if (towerAffixIndex == 0) 1.25f else 1f).toInt()
+    val towerDamageMultiplier = (if (selectedTower != null) 1f + (towerFloorRank - 1) * 0.025f else 1f) *
+        if (towerAffixIndex == 1) 1.12f else 1f
+    val towerAttackIntervalMultiplier = if (towerAffixIndex == 2) 0.82f else 1f
+    val towerAffixReward = if (towerAffixIndex == 3) 20 else 0
     var monsterHp by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(monsterMaxHp) }
     var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(heroMaxHp) }
     var bossPhase by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(1) }
@@ -1257,7 +1277,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         }
     }
     val towerFloorReward = if (selectedTower != null) (towerFloorRank - 1) * 5 else 0
-    val reward = 30 + combatBonus + (if (isBoss) 25 else 0) + towerFloorReward
+    val reward = 30 + combatBonus + (if (isBoss) 25 else 0) + towerFloorReward + towerAffixReward
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
     val gearLabel = listOf("Équipement du novice", "Épaulières renforcées", "Armure runique", "Armure du chasseur", "Panoplie éveillée")[gearTier - 1]
     var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
@@ -1266,7 +1286,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
 
     LaunchedEffect(day) {
         while (monsterHp > 0 && heroHp > 0) {
-            delay(if (isBoss) when (bossPhase) { 1 -> 1900L; 2 -> 1550L; else -> 1250L } else 2400L)
+            delay(((if (isBoss) when (bossPhase) { 1 -> 1900L; 2 -> 1550L; else -> 1250L } else 2400L) * towerAttackIntervalMultiplier).toLong().coerceAtLeast(700L))
             if (monsterHp > 0 && heroHp > 0) {
                 val dx = worldPosition[0] - enemyPosition[0]
                 val dz = worldPosition[1] - enemyPosition[1]
@@ -2739,6 +2759,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 LinearProgressIndicator(progress = { (monsterHp.toFloat() / monsterMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
                 if (selectedTower != null) {
                     Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text("AFFIXE : $towerAffixName • $towerAffixDescription", color = when (towerAffixIndex) { 0 -> Color(0xFF9FC7E8); 1 -> Color(0xFFFF8B68); 2 -> Color(0xFFC9A7F2); else -> Color(0xFFE7CB83) }, fontSize = 8.sp, fontWeight = FontWeight.Black)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("$classSigil  ${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
