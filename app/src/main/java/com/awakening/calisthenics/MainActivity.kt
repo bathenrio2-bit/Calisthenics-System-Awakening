@@ -1074,6 +1074,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val selectedTower = mythicTowers.firstOrNull { it.id == selectedTowerId }
     val monster = selectedTower?.deities?.getOrNull((selectedTowerFloor - 1).coerceIn(0, 11)) ?: bestiarySeasons[seasonIndex][dayInSeason]
     val monsterName = monster.first
+    val deityPowerIndex = if (selectedTower != null) (selectedTowerFloor - 1) % 4 else -1
+    val deitySignatureName = when (deityPowerIndex) {
+        0 -> "Foudre souveraine"
+        1 -> "Moisson vitale"
+        2 -> "Égide astrale"
+        3 -> "Renaissance sacrée"
+        else -> ""
+    }
+    val deitySignatureDescription = when (deityPowerIndex) {
+        0 -> "Toutes les 4 attaques : +8 dégâts divins"
+        1 -> "Toutes les 4 attaques : vole 12 PV au héros"
+        2 -> "Toutes les 4 attaques : protège le dieu du prochain coup (-28 %)"
+        3 -> "Toutes les 4 attaques : récupère 18 PV"
+        else -> ""
+    }
     val monsterCulture = if (selectedTower != null) selectedTower.culture else monster.second
     val monsterSymbol = monster.third
     val isBoss = selectedTower != null || dayInSeason >= 24
@@ -1210,6 +1225,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val towerAffixReward = if (towerAffixIndex == 3) 20 else 0
     var monsterHp by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(monsterMaxHp) }
     var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(heroMaxHp) }
+    var deityWardActive by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var bossPhase by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var comboCount by rememberSaveable(day) { mutableIntStateOf(0) }
@@ -1294,9 +1310,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 if (distance < bossAttackRange) {
                     // Une attaque ultime signature survient périodiquement à partir de la phase II.
                     val bossUltimateStrike = isBoss && bossPhase >= 2 && (enemyAttackImpact + 1) % 4 == 0
-                    // Chaque archétype de boss annonce une attaque avec sa propre portée et son identité.
+                    val deitySignatureTrigger = selectedTower != null && (enemyAttackImpact + 1) % 4 == 0
+                    // Chaque divinité annonce périodiquement son pouvoir signature.
                     enemyAttackActive = true
-                    combatLog = if (bossUltimateStrike) {
+                    combatLog = if (deitySignatureTrigger) {
+                        "$monsterName invoque son pouvoir divin : $deitySignatureName ! $deitySignatureDescription."
+                    } else if (bossUltimateStrike) {
                         when (bossAttackStyle) {
                             "Souffle" -> "$monsterName prépare son SOUFFLE APOCALYPTIQUE ! Éloigne-toi du cône d'attaque !"
                             "Plongeon" -> "$monsterName déclenche le PLONGEON CÉLESTE ! Prépare une esquive !"
@@ -1334,10 +1353,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val relicMitigation = if (relicPower == "yggdrasil") 4 + relicRank else 0
                         val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
                         val ultimateDamage = if (bossUltimateStrike) 12 else 0
+                        val deityBonusDamage = if (deitySignatureTrigger && deityPowerIndex == 0) 8 else 0
+                        val deityDrainDamage = if (deitySignatureTrigger && deityPowerIndex == 1) 12 else 0
+                        val deityRageDamage = if (deitySignatureTrigger && deityPowerIndex == 3) 5 else 0
                         val relicGuard = 0
-                        val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
+                        val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage + deityBonusDamage + deityDrainDamage + deityRageDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
                         val incomingDamage = (baseIncomingDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
+                        if (deitySignatureTrigger) {
+                            when (deityPowerIndex) {
+                                1 -> monsterHp = (monsterHp + 12).coerceAtMost(monsterMaxHp)
+                                2 -> deityWardActive = true
+                                3 -> monsterHp = (monsterHp + 18).coerceAtMost(monsterMaxHp)
+                            }
+                        }
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
                         heroKnockback[0] = impactDx / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
@@ -1599,7 +1628,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         "olympus" -> if (isBoss) 1f + (0.08f + relicRank * 0.02f) else 1f
                         else -> 1f
                     }
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val deityWardMultiplier = if (deityWardActive) 0.72f else 1f
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
+                    if (deityWardActive) {
+                        deityWardActive = false
+                        combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
+                    }
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
                     if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * (0.10f + relicRank * 0.02f)).toInt()).coerceAtMost(heroMaxHp)
@@ -2760,6 +2794,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 if (selectedTower != null) {
                     Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("AFFIXE : $towerAffixName • $towerAffixDescription", color = when (towerAffixIndex) { 0 -> Color(0xFF9FC7E8); 1 -> Color(0xFFFF8B68); 2 -> Color(0xFFC9A7F2); else -> Color(0xFFE7CB83) }, fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text("POUVOIR DIVIN : $monsterName • $deitySignatureName", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text(deitySignatureDescription, color = Color(0xFFC7BED8), fontSize = 7.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("$classSigil  ${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
