@@ -2451,13 +2451,29 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             val chainDamage = (baseChainDamage * towerDamageMultiplier * incomingSpecializationMultiplier).toInt().coerceAtLeast(1)
                             heroHp = (heroHp - chainDamage).coerceAtLeast(0)
                             val chainDistanceSafe = chainDistance.coerceAtLeast(0.01f)
-                            heroKnockback[0] = chainDx / chainDistanceSafe * 3.8f
-                            heroKnockback[1] = chainDz / chainDistanceSafe * 3.8f
-                            heroStagger[0] = 0.36f
+                            // La seconde vague conserve sa force, mais son mouvement dépend du boss.
+                            val chainRecoil = when (bossAttackStyle) {
+                                "Charge" -> 5.0f
+                                "Plongeon" -> 4.5f
+                                "Souffle" -> 2.8f
+                                "Marée" -> -2.6f
+                                else -> 3.8f
+                            }
+                            heroKnockback[0] = chainDx / chainDistanceSafe * chainRecoil
+                            heroKnockback[1] = chainDz / chainDistanceSafe * chainRecoil
+                            heroStagger[0] = if (bossAttackStyle == "Charge") 0.44f else 0.36f
+                            if (bossAttackStyle == "Malédiction") comboCount = 0
                             heroDamageFlash[0] = 1f
-                            cameraShake[0] = 0.17f
+                            cameraShake[0] = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 0.22f else 0.17f
                             cameraShake[1] = 1f
-                            combatLog = "$monsterName te touche dans son enchaînement ! $chainDamage dégâts : brise son rythme avec une parade."
+                            combatLog = when (bossAttackStyle) {
+                                "Marée" -> "$monsterName déchaîne une vague qui t'aspire vers lui ! $chainDamage dégâts : éloigne-toi avant la prochaine vague."
+                                "Charge" -> "$monsterName te percute dans son enchaînement ! $chainDamage dégâts et projection brutale."
+                                "Plongeon" -> "$monsterName s'abat une seconde fois ! $chainDamage dégâts et onde de choc aérienne."
+                                "Souffle" -> "$monsterName prolonge son souffle brûlant ! $chainDamage dégâts : sors de sa ligne."
+                                "Malédiction" -> "$monsterName frappe avec une marque maudite ! $chainDamage dégâts et ton combo est brisé."
+                                else -> "$monsterName te touche dans son enchaînement ! $chainDamage dégâts : brise son rythme avec une parade."
+                            }
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         } else {
                             combatLog = "Tu as échappé au coup suivant de $monsterName !"
