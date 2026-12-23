@@ -3078,7 +3078,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             val arenaSurfaceMaterial = arenaPbrMaterial ?: basaltTextureMaterial
             val modelLoader = rememberModelLoader(engine)
             val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
-            val bossModelPath = if (!isBoss) "models/mythic_brute.glb" else when (bossAttackStyle) {
+            val greekDeityModelPath = when (monsterName.lowercase()) {
+                "zeus" -> "models/deities/greek/zeus.glb"
+                "héra", "hera" -> "models/deities/greek/hera.glb"
+                "poséidon", "poseidon" -> "models/deities/greek/poseidon.glb"
+                "athéna", "athena" -> "models/deities/greek/athena.glb"
+                "arès", "ares" -> "models/deities/greek/ares.glb"
+                "apollon", "apollo" -> "models/deities/greek/apollo.glb"
+                "artémis", "artemis" -> "models/deities/greek/artemis.glb"
+                "déméter", "demeter" -> "models/deities/greek/demeter.glb"
+                "aphrodite" -> "models/deities/greek/aphrodite.glb"
+                "hermès", "hermes" -> "models/deities/greek/hermes.glb"
+                "héphaïstos", "hephaistos", "hephaestus" -> "models/deities/greek/hephaistos.glb"
+                "hadès", "hades" -> "models/deities/greek/hades.glb"
+                else -> null
+            }
+            val bossModelPath = if (!isBoss) "models/mythic_brute.glb" else greekDeityModelPath ?: when (bossAttackStyle) {
                 "Marée" -> "models/mythic_leviathan.glb"
                 "Souffle" -> "models/mythic_dragon.glb"
                 "Plongeon" -> "models/mythic_roc.glb"
