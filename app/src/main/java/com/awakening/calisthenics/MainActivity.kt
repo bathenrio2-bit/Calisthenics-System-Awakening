@@ -3084,7 +3084,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 "poséidon", "poseidon" -> "models/deities/greek/poseidon.glb"
                 "athéna", "athena" -> "models/deities/greek/athena.glb"
                 "arès", "ares" -> "models/deities/greek/ares.glb"
-                "apollon", "apollo" -> "models/deities/greek/apollo.glb"
+                "apollon", "apollo" -> "models/deities/greek/apollon.glb"
                 "artémis", "artemis" -> "models/deities/greek/artemis.glb"
                 "déméter", "demeter" -> "models/deities/greek/demeter.glb"
                 "aphrodite" -> "models/deities/greek/aphrodite.glb"
