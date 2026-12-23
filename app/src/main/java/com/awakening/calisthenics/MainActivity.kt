@@ -146,6 +146,7 @@ class MainActivity : ComponentActivity() {
             var soundEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
             var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
             var mythicRelics by rememberSaveable { mutableStateOf(prefs.getString("mythic_relics", "") ?: "") }
+            var equippedRelic by rememberSaveable { mutableStateOf(prefs.getString("equipped_mythic_relic", "") ?: "") }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -175,6 +176,8 @@ class MainActivity : ComponentActivity() {
                 battleDay = battleDay,
                 playerClass = playerClass,
                 mythicRelics = mythicRelics,
+                equippedRelic = equippedRelic,
+                onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName ->
                     totalXp += gainedXp
@@ -299,7 +302,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -368,16 +371,27 @@ private fun AwakeningScreen(
             if (mythicRelics.isNotBlank()) {
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("RELIQUES MYTHIQUES • ${mythicRelics.split("|").size}", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
-                            mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("✦", color = Color(0xFFFFD166), fontSize = 18.sp)
-                                    Spacer(Modifier.width(10.dp))
-                                    Text(relic, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("ARSENAL MYTHIQUE • ${mythicRelics.split("|").size} RELIQUE(S)", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+                            Surface(color = if (equippedRelic.isNotBlank()) Color(0xFF3A2D48) else Color(0xFF17233C), shape = RoundedCornerShape(12.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(if (equippedRelic.isNotBlank()) "RELIQUE ÉQUIPÉE" else "AUCUNE RELIQUE ÉQUIPÉE", color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                                    Text(if (equippedRelic.isNotBlank()) equippedRelic else "Choisis un artefact pour renforcer ton héros.", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    if (equippedRelic.isNotBlank()) Text("+10 PV maximum • +8 % dégâts • −2 dégâts reçus", color = Color(0xFFB8E8D0), fontSize = 11.sp)
                                 }
                             }
-                            Text("Chaque victoire contre un boss peut révéler une relique unique. Les doublons ne sont pas ajoutés.", color = Muted, fontSize = 11.sp)
+                            mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(relic, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(if (relic == equippedRelic) "Actuellement équipée" else "Artefact mythique", color = Muted, fontSize = 10.sp)
+                                    }
+                                    FilledTonalButton(onClick = { onEquipRelic(if (relic == equippedRelic) "" else relic) }) {
+                                        Text(if (relic == equippedRelic) "RETIRER" else "ÉQUIPER", fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Text("Une seule relique peut être portée à la fois. Son bonus s'applique à chaque prochain combat.", color = Muted, fontSize = 11.sp)
                         }
                     }
                 }
@@ -439,7 +453,7 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, onBattleVictory)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
@@ -580,7 +594,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVictory: (Int, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, onVictory: (Int, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -750,9 +764,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             Triple("Spectre légendaire", 6000, "La lame fantôme libère toute sa puissance.")
         )
     }
-    val heroMaxHp = when (playerClass) { "Chevalier de la mort" -> 120; "Guerrier" -> 110; "Voleur" -> 95; else -> 85 }
+    val baseHeroMaxHp = when (playerClass) { "Chevalier de la mort" -> 120; "Guerrier" -> 110; "Voleur" -> 95; else -> 85 }
+    val relicEquipped = equippedRelic.isNotBlank()
+    val heroMaxHp = baseHeroMaxHp + if (relicEquipped) 10 else 0
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
-    var heroHp by rememberSaveable(day, playerClass) { mutableIntStateOf(heroMaxHp) }
+    var heroHp by rememberSaveable(day, playerClass, equippedRelic) { mutableIntStateOf(heroMaxHp) }
     var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var comboCount by rememberSaveable(day) { mutableIntStateOf(0) }
@@ -874,7 +890,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
                         val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
                         val ultimateDamage = if (bossUltimateStrike) 12 else 0
-                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage)) - classMitigation).coerceAtLeast(1)
+                        val relicGuard = if (relicEquipped) 2 else 0
+                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage)) - classMitigation - relicGuard).coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
@@ -1130,7 +1147,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     comboResetSerial += 1
                     val comboMultiplier = 1f + (comboCount - 1) * 0.07f
                     val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val relicDamageMultiplier = if (relicEquipped) 1.08f else 1f
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * if (critical) 1.8f else 1f).toInt()
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
                     combatBonus += 4
