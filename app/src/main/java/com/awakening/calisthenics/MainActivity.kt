@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
@@ -1735,14 +1736,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                             val petalAngle = atmospherePhase * 4f + seed
                             val petal = Offset(x + kotlin.math.sin(petalAngle) * 13f, y)
                             rotate(degrees = (petalAngle * 28f) % 360f, pivot = petal) {
-                                drawOval(Color(0xFFE9A4A7).copy(alpha = alpha), topLeft = Offset(petal.x - 2.2f, petal.y - 4f), size = Size(4.4f, 8f))
+                                drawOval(Color(0xFFE9A4A7).copy(alpha = alpha), topLeft = Offset(petal.x - 2.2f, petal.y - 4f), size = androidx.compose.ui.geometry.Size(4.4f, 8f))
                             }
                         }
                         "celtic", "tropical", "african" -> {
                             val leafAngle = atmospherePhase * 5f + seed * 0.8f
                             val leaf = Offset(x + kotlin.math.cos(leafAngle) * 12f, y)
                             rotate(degrees = (leafAngle * 24f) % 360f, pivot = leaf) {
-                                drawOval(themeParticleColor.copy(alpha = alpha), topLeft = Offset(leaf.x - 2f, leaf.y - 4.5f), size = Size(4f, 9f))
+                                drawOval(themeParticleColor.copy(alpha = alpha), topLeft = Offset(leaf.x - 2f, leaf.y - 4.5f), size = androidx.compose.ui.geometry.Size(4f, 9f))
                             }
                         }
                         "indian" -> {
