@@ -1741,6 +1741,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         "Charge" -> 4
         else -> 3
     }
+    // Une parade parfaite contre une ultime ouvre une fenêtre de riposte propre à l'archétype.
+    val bossParryCounterDamage = when (bossAttackStyle) {
+        "Souffle" -> 14
+        "Plongeon" -> 12
+        "Marée" -> 13
+        "Malédiction" -> 11
+        "Charge" -> 15
+        else -> 12
+    }
     val bossAttackRange = if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f
     val bossLabel = if (isBoss) " • BOSS" else ""
     val rankLabel = if (dayInSeason < 6) "E" else if (dayInSeason < 13) "D" else if (dayInSeason < 20) "C" else if (dayInSeason < 25) "B" else "A"
@@ -1999,7 +2008,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val impactDz = worldPosition[1] - enemyPosition[1]
                     val impactDistance = kotlin.math.sqrt(impactDx * impactDx + impactDz * impactDz)
                     if (enemyAttackParried) {
-                        combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
+                        if (bossUltimateStrike && monsterHp > 0) {
+                            val counterDamage = (bossParryCounterDamage * if (bossPhase >= 3) 1.6f else 1f).toInt()
+                            monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
+                            combatLog = when (bossAttackStyle) {
+                                "Souffle" -> "PARADE ARDENTE ! Tu traverses la Fournaise primordiale et frappes $monsterName : $counterDamage dégâts."
+                                "Plongeon" -> "CONTRE CÉLESTE ! Tu punis le plongeon de $monsterName : $counterDamage dégâts."
+                                "Marée" -> "BRISE-VAGUE ! Tu retournes le Déluge abyssal contre $monsterName : $counterDamage dégâts."
+                                "Malédiction" -> "RUPTURE RUNIQUE ! Tu interromps le Sceau de damnation : $counterDamage dégâts."
+                                "Charge" -> "CONTRE DU PRÉDATEUR ! Tu stoppes net la Ruée : $counterDamage dégâts."
+                                else -> "RIPOSTE COLOSSALE ! Tu brises l'élan de $monsterName : $counterDamage dégâts."
+                            }
+                        } else {
+                            combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
+                        }
                     } else if (monsterHp > 0 && heroHp > 0 && impactDistance < (if (isBoss) bossAttackRange + if (bossUltimateStrike) 1.15f else 0.35f else 2.45f)) {
                         val styleDamage = when (bossAttackStyle) {
                             "Souffle", "Marée" -> 3
