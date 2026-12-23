@@ -471,6 +471,11 @@ class MainActivity : ComponentActivity() {
             var battleDay by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0) + 1) }
             var bestiaryStartDate by rememberSaveable { mutableStateOf(prefs.getString("bestiary_cycle_start", null)) }
             var completedSessions by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0)) }
+            var totalPushups by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_pushups", 0)) }
+            var totalSquats by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_squats", 0)) }
+            var totalPlankSeconds by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_plank_seconds", 0)) }
+            var totalMobilityMinutes by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_mobility_minutes", 0)) }
+            var lastPerformanceDate by rememberSaveable { mutableStateOf(prefs.getString("performance_last_date", "") ?: "") }
             var rewardTitle by rememberSaveable { mutableStateOf("") }
             var rewardBody by rememberSaveable { mutableStateOf("") }
             var rewardXp by rememberSaveable { mutableIntStateOf(0) }
@@ -511,6 +516,11 @@ class MainActivity : ComponentActivity() {
                 showBattle = showBattle,
                 battleDay = battleDay,
                 completedSessions = completedSessions,
+                totalPushups = totalPushups,
+                totalSquats = totalSquats,
+                totalPlankSeconds = totalPlankSeconds,
+                totalMobilityMinutes = totalMobilityMinutes,
+                lastPerformanceDate = lastPerformanceDate,
                 playerClass = playerClass,
                 mythicRelics = mythicRelics,
                 equippedRelic = equippedRelic,
@@ -524,6 +534,25 @@ class MainActivity : ComponentActivity() {
                 onOpenTowers = { showTowers = true },
                 onCloseTowers = { showTowers = false },
                 onEnterTower = { towerId, floor -> selectedTowerId = towerId; selectedTowerFloor = floor; showTowers = false; showBattle = true; showReward = false },
+                onSavePerformance = { pushups, squats, plankSeconds, mobilityMinutes ->
+                    if (lastPerformanceDate == today.toString()) {
+                        message = "Tes performances du jour sont déjà enregistrées."
+                    } else {
+                        totalPushups += pushups
+                        totalSquats += squats
+                        totalPlankSeconds += plankSeconds
+                        totalMobilityMinutes += mobilityMinutes
+                        lastPerformanceDate = today.toString()
+                        prefs.edit()
+                            .putInt("performance_pushups", totalPushups)
+                            .putInt("performance_squats", totalSquats)
+                            .putInt("performance_plank_seconds", totalPlankSeconds)
+                            .putInt("performance_mobility_minutes", totalMobilityMinutes)
+                            .putString("performance_last_date", lastPerformanceDate)
+                            .apply()
+                        message = "Performances enregistrées : tes caractéristiques physiques sont actualisées."
+                    }
+                },
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName, bossName ->
@@ -704,16 +733,20 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, completedSessions: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, divineSeals: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, completedSessions: Int,
+    totalPushups: Int, totalSquats: Int, totalPlankSeconds: Int, totalMobilityMinutes: Int, lastPerformanceDate: String,
+    playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, divineSeals: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean, mythicMusicEnabled: Boolean,
     onMythicMusicEnabledChange: (Boolean) -> Unit,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
+    onSavePerformance: (Int, Int, Int, Int) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
 ) {
     MaterialTheme(colorScheme = darkColorScheme(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
         onBackground = Color.White, onSurface = Color.White
     )) {
+        var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
         Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().background(Night),
@@ -756,17 +789,17 @@ private fun AwakeningScreen(
                 }
             }
             item {
-                val strength = (1 + completedSessions * 2).coerceAtMost(99)
-                val endurance = (1 + completedSessions).coerceAtMost(99)
-                val mobility = (1 + completedSessions).coerceAtMost(99)
+                val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
+                val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
+                val mobility = (1 + totalMobilityMinutes).coerceAtMost(99)
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF142238)), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         Text("CARACTÉRISTIQUES PHYSIQUES", color = Color(0xFF8FD6E8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
-                        Text("$completedSessions séance(s) validée(s) • progression persistante", color = Muted, fontSize = 10.sp)
-                        PhysicalAttributeRow("FORCE", strength, "Pompes et squats • +2 par séance")
-                        PhysicalAttributeRow("ENDURANCE", endurance, "Gainage • +1 par séance")
-                        PhysicalAttributeRow("MOBILITÉ", mobility, "Mobilité des épaules • +1 par séance")
-                        Text("Indices de progression RPG calculés à partir des séances validées : ils ne représentent pas encore des mesures physiques ni des records de répétitions.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
+                        Text("$completedSessions séance(s) validée(s) • performances cumulées", color = Muted, fontSize = 10.sp)
+                        PhysicalAttributeRow("FORCE", strength, "$totalPushups pompes • $totalSquats squats cumulés")
+                        PhysicalAttributeRow("ENDURANCE", endurance, "$totalPlankSeconds secondes de gainage cumulées")
+                        PhysicalAttributeRow("MOBILITÉ", mobility, "$totalMobilityMinutes minutes cumulées")
+                        Text("Les caractéristiques progressent désormais selon tes répétitions et durées réellement enregistrées.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
                     }
                 }
             }
@@ -891,6 +924,15 @@ private fun AwakeningScreen(
                         ExerciseRow("Gainage", "3 séries • 15 à 25 secondes")
                         HorizontalDivider(color = Color(0xFF283650))
                         ExerciseRow("Mobilité des épaules", "5 minutes • contrôle lent")
+                        OutlinedButton(
+                            onClick = { showPerformanceDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = lastPerformanceDate != LocalDate.now().toString(),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8FD6E8))
+                        ) {
+                            Text(if (lastPerformanceDate == LocalDate.now().toString()) "PERFORMANCES DU JOUR ENREGISTRÉES" else "SAISIR MES PERFORMANCES RÉELLES", fontWeight = FontWeight.Bold)
+                        }
+                        Text("Total enregistré : $totalPushups pompes • $totalSquats squats • ${totalPlankSeconds}s gainage • ${totalMobilityMinutes} min mobilité", color = Muted, fontSize = 10.sp)
                         FilledTonalButton(
                             onClick = onComplete, modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF173B58), contentColor = Blue)
@@ -918,6 +960,13 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
+        if (showPerformanceDialog) PerformanceEntryDialog(
+            onDismiss = { showPerformanceDialog = false },
+            onSave = { pushups, squats, plank, mobility ->
+                onSavePerformance(pushups, squats, plank, mobility)
+                showPerformanceDialog = false
+            }
+        )
         if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, divineSeals, mythicMusicEnabled, onBattleVictory)
         if (showTowers) MythicTowerDialog(towerProgress, divineSeals, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
@@ -1049,6 +1098,38 @@ private fun Stat(label: String, value: String) {
         Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
+}
+
+@Composable
+private fun PerformanceEntryDialog(
+    onDismiss: () -> Unit,
+    onSave: (Int, Int, Int, Int) -> Unit
+) {
+    var pushups by rememberSaveable { mutableStateOf("") }
+    var squats by rememberSaveable { mutableStateOf("") }
+    var plank by rememberSaveable { mutableStateOf("") }
+    var mobility by rememberSaveable { mutableStateOf("5") }
+    fun valid(value: String) = value.isBlank() || (value.toIntOrNull() ?: -1) in 0..9999
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF142238),
+        title = { Text("PERFORMANCES DU JOUR", color = Color.White, fontWeight = FontWeight.Black) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("Saisis le total réellement effectué aujourd'hui. Laisse 0 si tu n'as pas réalisé l'exercice.", color = Color(0xFF9AAAC5), fontSize = 12.sp)
+                OutlinedTextField(pushups, { if (valid(it)) pushups = it }, label = { Text("Pompes • répétitions") }, singleLine = true)
+                OutlinedTextField(squats, { if (valid(it)) squats = it }, label = { Text("Squats • répétitions") }, singleLine = true)
+                OutlinedTextField(plank, { if (valid(it)) plank = it }, label = { Text("Gainage • secondes") }, singleLine = true)
+                OutlinedTextField(mobility, { if (valid(it)) mobility = it }, label = { Text("Mobilité • minutes") }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(pushups.toIntOrNull() ?: 0, squats.toIntOrNull() ?: 0, plank.toIntOrNull() ?: 0, mobility.toIntOrNull() ?: 0)
+            }) { Text("ENREGISTRER", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("ANNULER", color = Color(0xFF9AAAC5)) } }
+    )
 }
 
 @Composable
