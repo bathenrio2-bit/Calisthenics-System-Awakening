@@ -236,6 +236,43 @@ private fun adaptiveWorkoutTargets(serialized: String): List<Int> {
 
 private data class PhysicalSpecialization(val title: String, val focus: String, val score: Int, val attribute: String)
 
+private data class SpecializationCombatBonus(
+    val damageMultiplier: Float = 1f,
+    val incomingDamageMultiplier: Float = 1f,
+    val dodgeDistanceBonus: Float = 0f,
+    val counterDamageBonus: Int = 0,
+    val parryHealBonus: Int = 0,
+    val hitHealRatio: Float = 0f
+)
+
+/** Bonus de combat propres à chaque combinaison classe / voie physique. */
+private fun specializationCombatBonus(playerClass: String, attribute: String, tier: Int): SpecializationCombatBonus {
+    val rank = tier.coerceIn(0, 3).toFloat()
+    return when (playerClass) {
+        "Mage" -> when (attribute) {
+            "FORCE" -> SpecializationCombatBonus(damageMultiplier = 1f + rank * 0.035f)
+            "ENDURANCE" -> SpecializationCombatBonus(incomingDamageMultiplier = 1f - rank * 0.035f)
+            else -> SpecializationCombatBonus(dodgeDistanceBonus = rank * 0.16f)
+        }
+        "Guerrier" -> when (attribute) {
+            "FORCE" -> SpecializationCombatBonus(damageMultiplier = 1f + rank * 0.03f)
+            "ENDURANCE" -> SpecializationCombatBonus(incomingDamageMultiplier = 1f - rank * 0.04f)
+            else -> SpecializationCombatBonus(dodgeDistanceBonus = rank * 0.10f, counterDamageBonus = (rank * 2f).toInt())
+        }
+        "Chevalier de la mort" -> when (attribute) {
+            "FORCE" -> SpecializationCombatBonus(damageMultiplier = 1f + rank * 0.025f, hitHealRatio = rank * 0.02f)
+            "ENDURANCE" -> SpecializationCombatBonus(incomingDamageMultiplier = 1f - rank * 0.03f)
+            else -> SpecializationCombatBonus(dodgeDistanceBonus = rank * 0.14f, hitHealRatio = rank * 0.01f)
+        }
+        "Voleur" -> when (attribute) {
+            "FORCE" -> SpecializationCombatBonus(damageMultiplier = 1f + rank * 0.025f)
+            "ENDURANCE" -> SpecializationCombatBonus(incomingDamageMultiplier = 1f - rank * 0.02f, parryHealBonus = (rank * 2f).toInt())
+            else -> SpecializationCombatBonus(damageMultiplier = 1f + rank * 0.01f, dodgeDistanceBonus = rank * 0.20f)
+        }
+        else -> SpecializationCombatBonus()
+    }
+}
+
 private fun physicalSpecialization(playerClass: String, strength: Int, endurance: Int, mobility: Int): PhysicalSpecialization {
     val attributes = listOf("FORCE" to strength, "ENDURANCE" to endurance, "MOBILITÉ" to mobility)
     val dominant = attributes.maxByOrNull { it.second } ?: ("FORCE" to 1)
@@ -1732,9 +1769,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val divineGuardMultiplier = 1f - divineSealGuardBonus(divineSeals)
     val physicalPath = physicalSpecialization(playerClass, physicalStrength, physicalEndurance, physicalMobility)
     val physicalTier = when { physicalPath.score >= 50 -> 3; physicalPath.score >= 25 -> 2; physicalPath.score >= 10 -> 1; else -> 0 }
-    val physicalDamageMultiplier = if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f
+    val specializationBonus = specializationCombatBonus(playerClass, physicalPath.attribute, physicalTier)
+    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier
     val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
-    val physicalDodgeBonus = if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f
+    val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus
     val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
@@ -1899,7 +1937,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val deityRageDamage = if (deitySignatureTrigger && deityPowerIndex == 3) 5 else 0
                         val relicGuard = 0
                         val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage + deityBonusDamage + deityDrainDamage + deityRageDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
-                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier * divineGuardMultiplier).toInt().coerceAtLeast(1)
+                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier * divineGuardMultiplier * specializationBonus.incomingDamageMultiplier).toInt().coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         if (deitySignatureTrigger) {
                             when (deityPowerIndex) {
@@ -1951,7 +1989,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             }
                             val chainMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
                             val baseChainDamage = ((when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + chainStyleDamage + if (bossRepeatedActionCount >= 3) 4 else 0) - chainMitigation).coerceAtLeast(1)
-                            val chainDamage = (baseChainDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
+                            val chainDamage = (baseChainDamage * towerDamageMultiplier * specializationBonus.incomingDamageMultiplier).toInt().coerceAtLeast(1)
                             heroHp = (heroHp - chainDamage).coerceAtLeast(0)
                             val chainDistanceSafe = chainDistance.coerceAtLeast(0.01f)
                             heroKnockback[0] = chainDx / chainDistanceSafe * 3.8f
@@ -2001,7 +2039,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val hazardDistance = kotlin.math.sqrt(hazardDx * hazardDx + hazardDz * hazardDz)
                 if (hazardDistance < 1.55f) {
                     val baseDamage = when (bossPhase) { 1 -> 10; 2 -> 14; else -> 18 }
-                    val damage = (baseDamage * towerDamageMultiplier * divineGuardMultiplier).toInt().coerceAtLeast(1)
+                    val damage = (baseDamage * towerDamageMultiplier * divineGuardMultiplier * specializationBonus.incomingDamageMultiplier).toInt().coerceAtLeast(1)
                     heroHp = (heroHp - damage).coerceAtLeast(0)
                     val recoil = (hazardDistance.coerceAtLeast(0.25f))
                     heroKnockback[0] = hazardDx / recoil * 2.7f
@@ -2177,6 +2215,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
+                    if (specializationBonus.hitHealRatio > 0f) heroHp = (heroHp + (dealtDamage * specializationBonus.hitHealRatio).toInt()).coerceAtMost(heroMaxHp)
                     if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * (0.10f + relicRank * 0.02f)).toInt()).coerceAtMost(heroMaxHp)
                     combatBonus += 4
                     combatLog = when {
@@ -2202,8 +2241,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     enemyStagger[0] = 0.38f
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
-                    val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 6 + relicRank * 2 else 0
-                    val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier * physicalDamageMultiplier).toInt().coerceAtLeast(1)
+                    val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 6 + relicRank * 2 else 0 + specializationBonus.parryHealBonus
+                    val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier * physicalDamageMultiplier).toInt().plus(specializationBonus.counterDamageBonus).coerceAtLeast(1)
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
