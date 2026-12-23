@@ -195,6 +195,94 @@ private fun bossBountyPercent(wins: Int): Int = when {
     else -> 0
 }
 
+private data class MythicTower(
+    val id: String,
+    val name: String,
+    val culture: String,
+    val theme: String,
+    val symbol: String,
+    val deities: List<Triple<String, String, String>>
+)
+
+private val mythicTowers = listOf(
+    MythicTower("greek", "Tour de l'Olympe", "Mythologie grecque", "classical", "⚡", listOf(
+        Triple("Zeus", "Mythologie grecque", "⚡"), Triple("Héra", "Mythologie grecque", "👑"), Triple("Poséidon", "Mythologie grecque", "🔱"),
+        Triple("Athéna", "Mythologie grecque", "🦉"), Triple("Arès", "Mythologie grecque", "⚔️"), Triple("Apollon", "Mythologie grecque", "☀️"),
+        Triple("Artémis", "Mythologie grecque", "🏹"), Triple("Déméter", "Mythologie grecque", "🌾"), Triple("Aphrodite", "Mythologie grecque", "🌹"),
+        Triple("Hermès", "Mythologie grecque", "🪽"), Triple("Héphaïstos", "Mythologie grecque", "🔥"), Triple("Hadès", "Mythologie grecque", "💀")
+    )),
+    MythicTower("egypt", "Tour des Sables éternels", "Mythologie égyptienne", "egypt", "𓂀", listOf(
+        Triple("Rê", "Mythologie égyptienne", "☀️"), Triple("Anubis", "Mythologie égyptienne", "🐺"), Triple("Osiris", "Mythologie égyptienne", "⚰️"),
+        Triple("Isis", "Mythologie égyptienne", "🪽"), Triple("Horus", "Mythologie égyptienne", "🦅"), Triple("Seth", "Mythologie égyptienne", "🌪️"),
+        Triple("Thot", "Mythologie égyptienne", "📜"), Triple("Bastet", "Mythologie égyptienne", "🐈"), Triple("Hathor", "Mythologie égyptienne", "🎶"),
+        Triple("Sekhmet", "Mythologie égyptienne", "🦁"), Triple("Sobek", "Mythologie égyptienne", "🐊"), Triple("Amon", "Mythologie égyptienne", "👑")
+    )),
+    MythicTower("norse", "Tour des Neuf Royaumes", "Mythologie nordique", "nordic", "ᚱ", listOf(
+        Triple("Odin", "Mythologie nordique", "🪶"), Triple("Thor", "Mythologie nordique", "🔨"), Triple("Loki", "Mythologie nordique", "🃏"),
+        Triple("Freyja", "Mythologie nordique", "🐈"), Triple("Freyr", "Mythologie nordique", "🌿"), Triple("Týr", "Mythologie nordique", "⚔️"),
+        Triple("Heimdall", "Mythologie nordique", "🌈"), Triple("Frigg", "Mythologie nordique", "👑"), Triple("Baldr", "Mythologie nordique", "✨"),
+        Triple("Hel", "Mythologie nordique", "💀"), Triple("Njörd", "Mythologie nordique", "🌊"), Triple("Surtr", "Mythologie nordique", "🔥")
+    )),
+    MythicTower("japan", "Tour des Kami", "Mythologie japonaise", "east_asian", "⛩️", listOf(
+        Triple("Amaterasu", "Mythologie japonaise", "☀️"), Triple("Tsukuyomi", "Mythologie japonaise", "🌙"), Triple("Susanoo", "Mythologie japonaise", "🌊"),
+        Triple("Izanagi", "Mythologie japonaise", "🗡️"), Triple("Izanami", "Mythologie japonaise", "🖤"), Triple("Inari", "Mythologie japonaise", "🦊"),
+        Triple("Raijin", "Mythologie japonaise", "⚡"), Triple("Fūjin", "Mythologie japonaise", "🌬️"), Triple("Hachiman", "Mythologie japonaise", "🏹"),
+        Triple("Benzaiten", "Mythologie japonaise", "🎼"), Triple("Ōkuninushi", "Mythologie japonaise", "🌱"), Triple("Ryūjin", "Mythologie japonaise", "🐉")
+    )),
+    MythicTower("china", "Tour des Cieux célestes", "Mythologie chinoise", "east_asian", "🐉", listOf(
+        Triple("Empereur de Jade", "Mythologie chinoise", "👑"), Triple("Nuwa", "Mythologie chinoise", "🐍"), Triple("Fuxi", "Mythologie chinoise", "☯️"),
+        Triple("Shennong", "Mythologie chinoise", "🌿"), Triple("Xiwangmu", "Mythologie chinoise", "🍑"), Triple("Guanyin", "Mythologie chinoise", "🪷"),
+        Triple("Nezha", "Mythologie chinoise", "🔥"), Triple("Erlang Shen", "Mythologie chinoise", "👁️"), Triple("Lei Gong", "Mythologie chinoise", "⚡"),
+        Triple("Chang'e", "Mythologie chinoise", "🌙"), Triple("Gonggong", "Mythologie chinoise", "🌊"), Triple("Ao Guang", "Mythologie chinoise", "🐲")
+    )),
+    MythicTower("celtic", "Tour des anciens menhirs", "Mythologie celtique", "celtic", "☘️", listOf(
+        Triple("Dagda", "Mythologie celtique", "🥁"), Triple("Morrigan", "Mythologie celtique", "🐦‍⬛"), Triple("Lugh", "Mythologie celtique", "☀️"),
+        Triple("Brigid", "Mythologie celtique", "🔥"), Triple("Cernunnos", "Mythologie celtique", "🦌"), Triple("Nuada", "Mythologie celtique", "⚔️"),
+        Triple("Manannán", "Mythologie celtique", "🌊"), Triple("Aengus", "Mythologie celtique", "💘"), Triple("Danu", "Mythologie celtique", "🌿"),
+        Triple("Epona", "Mythologie celtique", "🐎"), Triple("Belenos", "Mythologie celtique", "☀️"), Triple("Balor", "Mythologie celtique", "👁️")
+    )),
+    MythicTower("slavic", "Tour des esprits anciens", "Mythologie slave", "gothic", "🌲", listOf(
+        Triple("Perun", "Mythologie slave", "⚡"), Triple("Veles", "Mythologie slave", "🐍"), Triple("Mokosh", "Mythologie slave", "🧵"),
+        Triple("Svarog", "Mythologie slave", "🔥"), Triple("Dazhbog", "Mythologie slave", "☀️"), Triple("Stribog", "Mythologie slave", "🌬️"),
+        Triple("Morana", "Mythologie slave", "❄️"), Triple("Lada", "Mythologie slave", "🌸"), Triple("Jarilo", "Mythologie slave", "🌱"),
+        Triple("Rod", "Mythologie slave", "✨"), Triple("Simargl", "Mythologie slave", "🐕"), Triple("Chernobog", "Mythologie slave", "🌑")
+    )),
+    MythicTower("hindu", "Tour du mont Meru", "Mythologie hindoue", "indian", "🪷", listOf(
+        Triple("Brahma", "Mythologie hindoue", "📿"), Triple("Vishnu", "Mythologie hindoue", "🪷"), Triple("Shiva", "Mythologie hindoue", "🔱"),
+        Triple("Lakshmi", "Mythologie hindoue", "🌺"), Triple("Saraswati", "Mythologie hindoue", "🎼"), Triple("Parvati", "Mythologie hindoue", "🌸"),
+        Triple("Ganesha", "Mythologie hindoue", "🐘"), Triple("Kartikeya", "Mythologie hindoue", "🦚"), Triple("Hanuman", "Mythologie hindoue", "🐒"),
+        Triple("Indra", "Mythologie hindoue", "⚡"), Triple("Kali", "Mythologie hindoue", "🗡️"), Triple("Yama", "Mythologie hindoue", "💀")
+    )),
+    MythicTower("mesopotamia", "Tour de Babylone", "Mythologie mésopotamienne", "ancient_east", "𒀭", listOf(
+        Triple("Anu", "Mythologie mésopotamienne", "✨"), Triple("Enlil", "Mythologie mésopotamienne", "🌪️"), Triple("Enki", "Mythologie mésopotamienne", "🌊"),
+        Triple("Inanna", "Mythologie mésopotamienne", "⭐"), Triple("Ereshkigal", "Mythologie mésopotamienne", "💀"), Triple("Nanna", "Mythologie mésopotamienne", "🌙"),
+        Triple("Utu", "Mythologie mésopotamienne", "☀️"), Triple("Ninhursag", "Mythologie mésopotamienne", "🌿"), Triple("Nergal", "Mythologie mésopotamienne", "🔥"),
+        Triple("Marduk", "Mythologie mésopotamienne", "🐉"), Triple("Tiamat", "Mythologie mésopotamienne", "🌊"), Triple("Ashur", "Mythologie mésopotamienne", "🦅")
+    )),
+    MythicTower("maya", "Tour des cités mayas", "Mythologie maya", "mesoamerican", "🌞", listOf(
+        Triple("Itzamna", "Mythologie maya", "🐍"), Triple("Kukulkan", "Mythologie maya", "🐉"), Triple("Chaac", "Mythologie maya", "🌧️"),
+        Triple("Ix Chel", "Mythologie maya", "🌙"), Triple("Ah Puch", "Mythologie maya", "💀"), Triple("Kinich Ahau", "Mythologie maya", "☀️"),
+        Triple("Hun Hunahpu", "Mythologie maya", "🌽"), Triple("Ixbalanque", "Mythologie maya", "🐆"), Triple("Hunahpu", "Mythologie maya", "🏹"),
+        Triple("Yum Kaax", "Mythologie maya", "🌽"), Triple("Ek Chuah", "Mythologie maya", "🦂"), Triple("Huracan", "Mythologie maya", "🌪️")
+    )),
+    MythicTower("yoruba", "Tour des Orishas", "Mythologie yoruba", "african", "🪘", listOf(
+        Triple("Olodumare", "Mythologie yoruba", "✨"), Triple("Obatala", "Mythologie yoruba", "⚪"), Triple("Ogun", "Mythologie yoruba", "⚒️"),
+        Triple("Shango", "Mythologie yoruba", "⚡"), Triple("Yemoja", "Mythologie yoruba", "🌊"), Triple("Oshun", "Mythologie yoruba", "🌻"),
+        Triple("Oya", "Mythologie yoruba", "🌪️"), Triple("Eshu", "Mythologie yoruba", "🗝️"), Triple("Orunmila", "Mythologie yoruba", "📜"),
+        Triple("Osanyin", "Mythologie yoruba", "🌿"), Triple("Babalu-Aye", "Mythologie yoruba", "🩹"), Triple("Olokun", "Mythologie yoruba", "🐚")
+    )),
+    MythicTower("polynesia", "Tour des océans primordiaux", "Mythologie polynésienne", "tropical", "🌊", listOf(
+        Triple("Tangaroa", "Mythologie polynésienne", "🌊"), Triple("Tane", "Mythologie polynésienne", "🌳"), Triple("Tu", "Mythologie polynésienne", "⚔️"),
+        Triple("Rongo", "Mythologie polynésienne", "🌾"), Triple("Haumia", "Mythologie polynésienne", "🌿"), Triple("Tawhirimatea", "Mythologie polynésienne", "🌬️"),
+        Triple("Ruaumoko", "Mythologie polynésienne", "🌋"), Triple("Hina", "Mythologie polynésienne", "🌙"), Triple("Pele", "Mythologie hawaïenne", "🔥"),
+        Triple("Kanaloa", "Mythologie hawaïenne", "🐙"), Triple("Lono", "Mythologie hawaïenne", "🌧️"), Triple("Maui", "Mythologie polynésienne", "🪝")
+    ))
+)
+
+private fun towerWins(serialized: String, towerId: String, floor: Int): Int =
+    serialized.split("|").firstOrNull { it.substringBefore("=") == "$towerId:$floor" }
+        ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
 private fun relicMasteryPoints(serialized: String, relic: String): Int =
     if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -249,6 +337,10 @@ class MainActivity : ComponentActivity() {
             var message by rememberSaveable { mutableStateOf("") }
             var showReward by rememberSaveable { mutableStateOf(false) }
             var showBattle by rememberSaveable { mutableStateOf(false) }
+            var showTowers by rememberSaveable { mutableStateOf(false) }
+            var selectedTowerId by rememberSaveable { mutableStateOf("") }
+            var selectedTowerFloor by rememberSaveable { mutableIntStateOf(1) }
+            var towerProgress by rememberSaveable { mutableStateOf(prefs.getString("tower_progress", "") ?: "") }
             var battleDay by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0) + 1) }
             var bestiaryStartDate by rememberSaveable { mutableStateOf(prefs.getString("bestiary_cycle_start", null)) }
             var completedSessions by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0)) }
@@ -295,10 +387,22 @@ class MainActivity : ComponentActivity() {
                 equippedRelic = equippedRelic,
                 relicMastery = relicMastery,
                 bossCodex = bossCodex,
+                showTowers = showTowers,
+                selectedTowerId = selectedTowerId,
+                towerProgress = towerProgress,
+                onOpenTowers = { showTowers = true },
+                onEnterTower = { towerId, floor -> selectedTowerId = towerId; selectedTowerFloor = floor; showTowers = false; showBattle = true; showReward = false },
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName, bossName ->
                     val previousBossWins = if (bossName.isNotBlank()) bossCodexEntries(bossCodex).firstOrNull { it.first == bossName }?.second ?: 0 else 0
+                    if (selectedTowerId.isNotBlank()) {
+                        val key = "$selectedTowerId:$selectedTowerFloor"
+                        val updated = towerWins(towerProgress, selectedTowerId, selectedTowerFloor) + 1
+                        val entries = towerProgress.split("|").filter { it.contains("=") && it.substringBefore("=") != key }
+                        towerProgress = (entries + "$key=$updated").joinToString("|")
+                        prefs.edit().putString("tower_progress", towerProgress).apply()
+                    }
                     val bountyPercent = bossBountyPercent(previousBossWins)
                     val bountyXp = if (bossName.isNotBlank()) gainedXp * bountyPercent / 100 else 0
                     val totalBattleXp = gainedXp + bountyXp
@@ -439,7 +543,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, towerProgress: String, onOpenTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -590,6 +694,16 @@ private fun AwakeningScreen(
                 }
             }
             item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("LES TOURS MYTHIQUES", color = Color(0xFFD5B47D), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
+                        Text("12 mythologies • 12 divinités par tour • 144 défis", color = Muted, fontSize = 11.sp)
+                        Text("Toutes les tours sont ouvertes dès maintenant, sans condition de niveau. Choisis librement une divinité à affronter.", color = Color(0xFFE0D6C7), fontSize = 12.sp)
+                        FilledTonalButton(onClick = onOpenTowers, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF3B2C26), contentColor = Color(0xFFE7C58F))) {
+                            Text("EXPLORER LES 12 TOURS", fontWeight = FontWeight.Black)
+                        }
+                    }
+                }
                 Text("ENTRAÎNEMENT DU JOUR", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -627,7 +741,8 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, onBattleVictory)
+        if (showTowers) MythicTowerDialog(towerProgress, onDismiss = onOpenTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
@@ -768,7 +883,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, onVictory: (Int, String, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, onVictory: (Int, String, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -845,13 +960,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val cycleNumber = ((day - 1).coerceAtLeast(0) / 30)
     val seasonIndex = cycleNumber % bestiarySeasons.size
     val dayInSeason = (day - 1).coerceAtLeast(0) % 30
-    val monster = bestiarySeasons[seasonIndex][dayInSeason]
+    val selectedTower = mythicTowers.firstOrNull { it.id == selectedTowerId }
+    val monster = selectedTower?.deities?.getOrNull((selectedTowerFloor - 1).coerceIn(0, 11)) ?: bestiarySeasons[seasonIndex][dayInSeason]
     val monsterName = monster.first
-    val monsterCulture = monster.second
+    val monsterCulture = if (selectedTower != null) selectedTower.culture else monster.second
     val monsterSymbol = monster.third
-    val isBoss = dayInSeason >= 24
+    val isBoss = selectedTower != null || dayInSeason >= 24
     val cultureKey = monsterCulture.lowercase()
-    val arenaTheme = when {
+    val arenaTheme = selectedTower?.theme ?: when {
         listOf("égypte", "egypt").any { cultureKey.contains(it) } -> "egypt"
         listOf("japon", "japanese", "chine", "chinois", "corée").any { cultureKey.contains(it) } -> "east_asian"
         listOf("nordique", "scandinave", "germanique", "alpin", "orcadien", "écossais").any { cultureKey.contains(it) } -> "nordic"
@@ -2478,7 +2594,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("AWAKENING  •  TERRES OUBLIÉES", color = Color(0xFFC6A77A), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
-                        Text("SAISON ${seasonIndex + 1}  /  JOUR ${dayInSeason + 1}", color = Color(0xFFB7B0A5), fontSize = 9.sp)
+                        Text(if (selectedTower != null) "${selectedTower.name.uppercase()} • ÉTAGE $selectedTowerFloor / 12" else "SAISON ${seasonIndex + 1}  /  JOUR ${dayInSeason + 1}", color = Color(0xFFB7B0A5), fontSize = 9.sp)
                     }
                     Text(if (isBoss) "BOSS • RANG $rankLabel" else "RANG $rankLabel", color = Color(0xFFD59B82), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
