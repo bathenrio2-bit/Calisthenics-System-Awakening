@@ -631,6 +631,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     )
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
     var heroHp by rememberSaveable(day) { mutableIntStateOf(100) }
+    var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
@@ -663,6 +664,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     var enemyAttackParried by remember(day) { mutableStateOf(false) }
     var showSkillTree by rememberSaveable(day) { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
+    fun updateBossPhase() {
+        if (!isBoss || monsterHp <= 0) return
+        val nextPhase = when {
+            monsterHp <= 33 -> 3
+            monsterHp <= 66 -> 2
+            else -> 1
+        }
+        if (nextPhase > bossPhase) {
+            bossPhase = nextPhase
+            combatLog = when (nextPhase) {
+                2 -> "$monsterName entre en phase II : sa rage décuple sa puissance !"
+                else -> "$monsterName libère sa forme ultime ! Phase III : reste mobile !"
+            }
+            cameraShake[0] = 0.22f
+            cameraShake[1] = 1f
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
     val reward = 30 + combatBonus + if (isBoss) 25 else 0
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
     val gearLabel = listOf("Équipement du novice", "Épaulières renforcées", "Armure runique", "Armure du chasseur", "Panoplie éveillée")[gearTier - 1]
@@ -671,7 +690,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
 
     LaunchedEffect(day) {
         while (monsterHp > 0 && heroHp > 0) {
-            delay(if (isBoss) 1900 else 2400)
+            delay(if (isBoss) when (bossPhase) { 1 -> 1900L; 2 -> 1550L; else -> 1250L } else 2400L)
             if (monsterHp > 0 && heroHp > 0) {
                 val dx = worldPosition[0] - enemyPosition[0]
                 val dz = worldPosition[1] - enemyPosition[1]
@@ -679,8 +698,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 if (distance < 2.15f) {
                     // Télégraphie : le joueur dispose d'un court instant pour esquiver.
                     enemyAttackActive = true
-                    combatLog = "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
-                    delay(420)
+                    combatLog = if (!isBoss) {
+                        "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
+                    } else when (bossPhase) {
+                        1 -> "$monsterName prépare un coup lourd ! Pare ou esquive."
+                        2 -> "$monsterName enchaîne une attaque furieuse !"
+                        else -> "$monsterName concentre une frappe dévastatrice ! Éloigne-toi !"
+                    }
+                    delay(if (isBoss && bossPhase == 3) 560 else if (isBoss && bossPhase == 2) 490 else 420)
                     enemyAttackImpact += 1
                     val impactDx = worldPosition[0] - enemyPosition[0]
                     val impactDz = worldPosition[1] - enemyPosition[1]
@@ -688,7 +713,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     if (enemyAttackParried) {
                         combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
                     } else if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
-                        heroHp = (heroHp - if (isBoss) 13 else 9).coerceAtLeast(0)
+                        val incomingDamage = if (!isBoss) 9 else when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 }
+                        heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         heroKnockback[0] = impactDx / recoilDistance * if (isBoss) 3.8f else 3.0f
                         heroKnockback[1] = impactDz / recoilDistance * if (isBoss) 3.8f else 3.0f
@@ -826,6 +852,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
                     combatBonus += 4
                     combatLog = "Impact ! Le gardien encaisse le coup."
+                    updateBossPhase()
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
@@ -845,6 +872,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     heroHp = (heroHp + guardHeal).coerceAtMost(100)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
+                    updateBossPhase()
                     combatLog = "PARADE PARFAITE ! Contre immédiat : le gardien est repoussé."
                 } else {
                     combatLog = "Garde levée trop tôt : attends le signal d'attaque pour parer."
@@ -872,6 +900,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val powerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 combatBonus += if (avatarAwakened) 12 else 8
+                updateBossPhase()
                 combatLog = if (avatarAwakened) "AVATAR ANCESTRAL : une déflagration dorée pulvérise les défenses !" else if (playerXp >= 3000) "Onde éveillée : la déflagration runique gagne en puissance." else "Une onde runique déchire la brume."
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
