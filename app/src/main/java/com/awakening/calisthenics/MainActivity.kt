@@ -233,6 +233,50 @@ private fun adaptiveWorkoutTargets(serialized: String): List<Int> {
     }
 }
 
+
+private data class PhysicalSpecialization(val title: String, val focus: String, val score: Int)
+
+private fun physicalSpecialization(playerClass: String, strength: Int, endurance: Int, mobility: Int): PhysicalSpecialization {
+    val attributes = listOf("FORCE" to strength, "ENDURANCE" to endurance, "MOBILITÉ" to mobility)
+    val dominant = attributes.maxByOrNull { it.second } ?: ("FORCE" to 1)
+    val title = when (playerClass) {
+        "Mage" -> when (dominant.first) {
+            "FORCE" -> "MAGE DE BATAILLE"
+            "ENDURANCE" -> "ARCHIMAGE DU TEMPS LONG"
+            else -> "TISSEUR DE FLUX"
+        }
+        "Guerrier" -> when (dominant.first) {
+            "FORCE" -> "BRISEUR DE LIGNES"
+            "ENDURANCE" -> "REMpart INÉBRANLABLE"
+            else -> "DUELLISTE D'ACIER"
+        }
+        "Chevalier de la mort" -> when (dominant.first) {
+            "FORCE" -> "EXÉCUTEUR NÉCROTIQUE"
+            "ENDURANCE" -> "GARDE DU TOMBEAU"
+            else -> "FANTÔME DES CRYPTES"
+        }
+        "Voleur" -> when (dominant.first) {
+            "FORCE" -> "LAME ASSASSINE"
+            "ENDURANCE" -> "CHASSEUR INFATIGABLE"
+            else -> "OMBRE INSaisissable"
+        }
+        else -> "ÉVEIL PHYSIQUE"
+    }
+    val focus = when (dominant.first) {
+        "FORCE" -> "La force est ton aptitude dominante."
+        "ENDURANCE" -> "L'endurance est ton aptitude dominante."
+        else -> "La mobilité est ton aptitude dominante."
+    }
+    return PhysicalSpecialization(title, focus, dominant.second)
+}
+
+private fun specializationRank(score: Int): Pair<String, Int> = when {
+    score >= 50 -> "MAÎTRISE" to 50
+    score >= 25 -> "CONFIRMÉ" to 50
+    score >= 10 -> "ÉVEILLÉ" to 25
+    else -> "APPRENTI" to 10
+}
+
 private fun performanceHistoryEntries(serialized: String): List<List<String>> =
     serialized.split("|").mapNotNull { row ->
         val fields = row.split(",")
@@ -829,6 +873,43 @@ private fun AwakeningScreen(
                         PhysicalAttributeRow("ENDURANCE", endurance, "$totalPlankSeconds secondes de gainage cumulées")
                         PhysicalAttributeRow("MOBILITÉ", mobility, "$totalMobilityMinutes minutes cumulées")
                         Text("Les caractéristiques progressent désormais selon tes répétitions et durées réellement enregistrées.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
+                    }
+                }
+            }
+            item {
+                val specialization = physicalSpecialization(playerClass, strength, endurance, mobility)
+                val rank = specializationRank(specialization.score)
+                val classTint = when (playerClass) {
+                    "Mage" -> Color(0xFF62B8FF)
+                    "Guerrier" -> Color(0xFFFFB45C)
+                    "Chevalier de la mort" -> Color(0xFF68D6C7)
+                    "Voleur" -> Color(0xFFB88CFF)
+                    else -> Blue
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF201C32)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("SPÉCIALISATION PHYSIQUE", color = classTint, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text(specialization.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                        Text("${playerClass.uppercase()} • VOIE ${if (strength >= endurance && strength >= mobility) "FORCE" else if (endurance >= mobility) "ENDURANCE" else "MOBILITÉ"}", color = classTint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(specialization.focus, color = Color(0xFFB9B2CB), fontSize = 10.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("RANG : ${rank.first}", color = Color(0xFFE7D8B8), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                            Text("${specialization.score} / 99", color = classTint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(
+                            progress = { (specialization.score.toFloat() / rank.second).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                            color = classTint, trackColor = Color(0xFF39334A)
+                        )
+                        Text(
+                            when (rank.first) {
+                                "MAÎTRISE" -> "Voie maîtrisée. Continue à entretenir tes trois aptitudes."
+                                "CONFIRMÉ" -> "Prochain éveil au niveau 50 de cette aptitude dominante."
+                                "ÉVEILLÉ" -> "Prochain éveil au niveau 25 de cette aptitude dominante."
+                                else -> "Atteins le niveau 10 dans ton aptitude dominante pour éveiller cette voie."
+                            },
+                            color = Color(0xFFB9B2CB), fontSize = 9.sp
+                        )
                     }
                 }
             }
