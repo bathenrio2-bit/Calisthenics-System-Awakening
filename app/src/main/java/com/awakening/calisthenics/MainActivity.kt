@@ -810,9 +810,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 val dz = worldPosition[1] - enemyPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz)
                 if (distance < bossAttackRange) {
+                    // Une attaque ultime signature survient périodiquement à partir de la phase II.
+                    val bossUltimateStrike = isBoss && bossPhase >= 2 && (enemyAttackImpact + 1) % 4 == 0
                     // Chaque archétype de boss annonce une attaque avec sa propre portée et son identité.
                     enemyAttackActive = true
-                    combatLog = if (!isBoss) {
+                    combatLog = if (bossUltimateStrike) {
+                        when (bossAttackStyle) {
+                            "Souffle" -> "$monsterName prépare son SOUFFLE APOCALYPTIQUE ! Éloigne-toi du cône d'attaque !"
+                            "Plongeon" -> "$monsterName déclenche le PLONGEON CÉLESTE ! Prépare une esquive !"
+                            "Marée" -> "$monsterName invoque la MARÉE DU NÉANT ! Fuis la vague !"
+                            "Malédiction" -> "$monsterName lance la MALÉDICTION ANCESTRALE ! Brise son emprise !"
+                            "Charge" -> "$monsterName prépare la CHARGE TITANESQUE ! Écarte-toi de sa trajectoire !"
+                            else -> "$monsterName concentre sa RAGE PRIMORDIALE ! Pare au dernier instant !"
+                        }
+                    } else if (!isBoss) {
                         "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
                     } else if (bossRepeatedActionCount >= 3) {
                         "$monsterName a compris ton rythme et prépare une contre-attaque ! Varie tes actions."
@@ -824,14 +835,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         "Charge" -> "$monsterName gratte le sol : charge imminente, esquive latéralement !"
                         else -> "$monsterName prépare une frappe écrasante ! Pare ou esquive."
                     }
-                    delay(if (isBoss && bossPhase == 3) 560 else if (isBoss && bossPhase == 2) 490 else 420)
+                    delay(if (bossUltimateStrike) 1050L else if (isBoss && bossPhase == 3) 560 else if (isBoss && bossPhase == 2) 490 else 420)
                     enemyAttackImpact += 1
                     val impactDx = worldPosition[0] - enemyPosition[0]
                     val impactDz = worldPosition[1] - enemyPosition[1]
                     val impactDistance = kotlin.math.sqrt(impactDx * impactDx + impactDz * impactDz)
                     if (enemyAttackParried) {
                         combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
-                    } else if (monsterHp > 0 && heroHp > 0 && impactDistance < (if (isBoss) bossAttackRange + 0.35f else 2.45f)) {
+                    } else if (monsterHp > 0 && heroHp > 0 && impactDistance < (if (isBoss) bossAttackRange + if (bossUltimateStrike) 1.15f else 0.35f else 2.45f)) {
                         val styleDamage = when (bossAttackStyle) {
                             "Souffle", "Marée" -> 3
                             "Plongeon", "Charge" -> 2
@@ -839,7 +850,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         }
                         val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
                         val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
-                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage)) - classMitigation).coerceAtLeast(1)
+                        val ultimateDamage = if (bossUltimateStrike) 12 else 0
+                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage)) - classMitigation).coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
@@ -851,7 +863,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         facingDirection[1] = -impactDz / recoilDistance
                         cameraShake[0] = 0.15f
                         cameraShake[1] = 1f
-                        combatLog = if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
+                        combatLog = if (bossUltimateStrike && heroHp > 0) "$monsterName libère son attaque ultime ! Tu subis $incomingDamage dégâts : sa prochaine ouverture sera décisive." else if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
+                        if (bossUltimateStrike) {
+                            cameraShake[0] = 0.28f
+                            cameraShake[1] = 1f
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
                     } else if (monsterHp > 0 && heroHp > 0) {
                         combatLog = "Tu as évité la frappe de $monsterName."
                     }
