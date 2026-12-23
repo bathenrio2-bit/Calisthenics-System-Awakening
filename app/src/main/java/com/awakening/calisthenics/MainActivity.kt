@@ -1123,23 +1123,65 @@ private fun Stat(label: String, value: String) {
 @Composable
 private fun PerformanceHistoryDialog(history: String, onDismiss: () -> Unit) {
     val entries = performanceHistoryEntries(history)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF142238),
-        title = { Text("HISTORIQUE SPORTIF", color = Color.White, fontWeight = FontWeight.Black) },
+    val chronological = entries.reversed()
+    val metrics = listOf(Triple("POMPES", 1, "répétitions"), Triple("SQUATS", 2, "répétitions"), Triple("GAINAGE", 3, "secondes"), Triple("MOBILITÉ", 4, "minutes"))
+    fun value(row: List<String>, index: Int) = row.getOrNull(index)?.toIntOrNull() ?: 0
+    fun average(rows: List<List<String>>, index: Int): Double = if (rows.isEmpty()) 0.0 else rows.sumOf { value(it, index) }.toDouble() / rows.size
+    fun trend(index: Int): String {
+        val recent = chronological.takeLast(7)
+        val previous = chronological.dropLast(7).takeLast(7)
+        if (recent.isEmpty() || previous.isEmpty()) return "Données insuffisantes pour comparer"
+        val current = average(recent, index); val before = average(previous, index)
+        if (before == 0.0) return if (current > 0) "En progression • premières données" else "Stable"
+        val percent = ((current - before) / before * 100).toInt()
+        return when { percent > 0 -> "↗ +$percent % vs période précédente"; percent < 0 -> "↘ $percent % vs période précédente"; else -> "→ Stable vs période précédente" }
+    }
+    AlertDialog(onDismissRequest = onDismiss, containerColor = Color(0xFF142238),
+        title = { Text("ANALYSE DE MES PERFORMANCES", color = Color.White, fontWeight = FontWeight.Black) },
         text = {
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                Text("Tes 30 dernières journées enregistrées. Les totaux cumulés restent conservés séparément.", color = Muted, fontSize = 11.sp)
-                if (entries.isEmpty()) Text("Aucune performance enregistrée pour le moment.", color = Muted)
-                entries.forEach { row ->
+            Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Records personnels et évolution sur les journées enregistrées.", color = Muted, fontSize = 11.sp)
+                if (entries.isEmpty()) Text("Aucune performance enregistrée pour le moment.", color = Muted) else {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2C45))) {
-                        Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(runCatching { LocalDate.parse(row[0]).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrDefault(row[0]), color = Color(0xFF8FD6E8), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text("${row[1]} pompes  •  ${row[2]} squats", color = Color.White, fontSize = 11.sp)
-                            Text("Gainage : ${row[3]} s  •  Mobilité : ${row[4]} min", color = Muted, fontSize = 10.sp)
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("RECORDS PERSONNELS", color = Color(0xFFFFD166), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                            metrics.forEach { metric ->
+                                val best = entries.maxOfOrNull { value(it, metric.second) } ?: 0
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(metric.first, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text("$best ${metric.third}", color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                        }
+                    }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2C45))) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("TENDANCE • 7 DERNIÈRES JOURNÉES", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                            metrics.forEach { metric ->
+                                val recent = chronological.takeLast(7)
+                                val maxValue = (recent.maxOfOrNull { value(it, metric.second) } ?: 0).coerceAtLeast(1)
+                                val latest = recent.lastOrNull()?.let { value(it, metric.second) } ?: 0
+                                val direction = trend(metric.second)
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(metric.first, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text("Moy. ${"%.1f".format(java.util.Locale.FRANCE, average(recent, metric.second))} ${metric.third}", color = Muted, fontSize = 9.sp)
+                                    }
+                                    LinearProgressIndicator(progress = { (latest.toFloat() / maxValue).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF58AFCB), trackColor = Color(0xFF26384D))
+                                    Text(direction, color = if (direction.startsWith("↗")) Color(0xFF8FD6A8) else if (direction.startsWith("↘")) Color(0xFFFFA18D) else Muted, fontSize = 9.sp)
+                                }
+                            }
+                            Text("Comparaison des 7 dernières journées avec les 7 précédentes, si disponibles.", color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                    Text("HISTORIQUE RÉCENT", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    entries.forEach { row ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2C45))) {
+                            Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(runCatching { LocalDate.parse(row[0]).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrDefault(row[0]), color = Color(0xFF8FD6E8), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("${row[1]} pompes  •  ${row[2]} squats", color = Color.White, fontSize = 11.sp)
+                                Text("Gainage : ${row[3]} s  •  Mobilité : ${row[4]} min", color = Muted, fontSize = 10.sp)
+                            }
                         }
                     }
                 }
@@ -1148,7 +1190,6 @@ private fun PerformanceHistoryDialog(history: String, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFF8FD6E8)) } }
     )
 }
-
 @Composable
 private fun PerformanceEntryDialog(
     onDismiss: () -> Unit,
