@@ -4103,6 +4103,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 enter = fadeIn(animationSpec = tween(durationMillis = 450)) +
                     scaleIn(initialScale = 0.88f, animationSpec = tween(durationMillis = 550))
             ) {
+                val bossIntroTransition = rememberInfiniteTransition(label = "boss_intro_aura")
+                val bossSigilPulse by bossIntroTransition.animateFloat(
+                    initialValue = 0.94f, targetValue = 1.06f,
+                    animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+                    label = "boss_sigil_pulse"
+                )
                 Box(
                     Modifier.align(Alignment.Center).fillMaxWidth(0.90f)
                         .background(Color(0xF20A0D16), RoundedCornerShape(24.dp))
@@ -4113,8 +4119,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(if (selectedTower != null) "CONVOCATION DU PANTHÉON" else "UNE MENACE ÉMERGE", color = arenaPalette[1], fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Box(
-                            Modifier.size(76.dp).background(arenaPalette[1].copy(alpha = 0.13f), CircleShape)
-                                .border(1.dp, arenaPalette[1].copy(alpha = 0.75f), CircleShape),
+                            Modifier.size(76.dp * bossSigilPulse)
+                                .background(arenaPalette[1].copy(alpha = 0.13f + (bossSigilPulse - 0.94f) * 0.55f), CircleShape)
+                                .border(1.dp, arenaPalette[1].copy(alpha = 0.65f + (bossSigilPulse - 0.94f) * 2.5f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(monsterSymbol, fontSize = 43.sp)
