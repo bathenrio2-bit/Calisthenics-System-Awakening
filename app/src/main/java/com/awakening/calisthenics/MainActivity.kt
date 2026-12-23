@@ -3078,7 +3078,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             val arenaSurfaceMaterial = arenaPbrMaterial ?: basaltTextureMaterial
             val modelLoader = rememberModelLoader(engine)
             val heroModel = rememberModelInstance(modelLoader, "models/awakening_hero.glb")
-            val enemyModel = rememberModelInstance(modelLoader, "models/mythic_brute.glb")
+            val bossModelPath = if (!isBoss) "models/mythic_brute.glb" else when (bossAttackStyle) {
+                "Marée" -> "models/mythic_leviathan.glb"
+                "Souffle" -> "models/mythic_dragon.glb"
+                "Plongeon" -> "models/mythic_roc.glb"
+                "Malédiction" -> "models/mythic_wraith.glb"
+                "Charge" -> "models/mythic_minotaur.glb"
+                else -> "models/mythic_titan.glb"
+            }
+            val enemyModel = rememberModelInstance(modelLoader, bossModelPath)
             val cameraNode = rememberCameraNode(engine)
             val floorMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF090B10), metallic = 0.12f, roughness = 0.92f)
