@@ -889,10 +889,9 @@ private fun AwakeningScreen(
             modifier = Modifier.fillMaxSize().background(Night),
             contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 108.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
-            if (selectedTab == 0) {
         ) {
+            if (selectedTab == 0) {
             item {
-                if (selectedTab == 3) {
                 val classTint = when (playerClass) {
                     "Mage" -> Color(0xFF62B8FF)
                     "Guerrier" -> Color(0xFFFFB45C)
@@ -980,8 +979,9 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 4) {
             }
+            if (selectedTab == 4) {
+            if (selectedTab == 2) {
             item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
                 val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
@@ -997,7 +997,6 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 2) {
             }
             item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
@@ -1039,8 +1038,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 4) {
             }
+            if (selectedTab == 4) {
             item {
                 val physicalMilestones = listOf(
                     Triple("POMPES", totalPushups, listOf(100, 500, 1500)),
@@ -1086,8 +1085,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 0) {
             }
+            if (selectedTab == 0) {
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = if (bonusSuspended) Color(0xFF392B24) else Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1104,8 +1103,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 4) {
             }
+            if (selectedTab == 4) {
             if (bossCodex.isNotBlank()) {
                 val codexEntries = bossCodexEntries(bossCodex).sortedByDescending { it.second }
                 val totalBossWins = codexEntries.sumOf { it.second }
@@ -1134,8 +1133,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 2) {
             }
+            if (selectedTab == 2) {
             if (mythicRelics.isNotBlank()) {
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
@@ -1173,8 +1172,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
-            if (selectedTab == 0) {
             }
+            if (selectedTab == 0) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.LocalFireDepartment, null, tint = Color(0xFFFF9C58))
@@ -1196,6 +1195,7 @@ private fun AwakeningScreen(
             }
             }
             item {
+                if (selectedTab == 3) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("LES TOURS MYTHIQUES", color = Color(0xFFD5B47D), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
@@ -1205,7 +1205,6 @@ private fun AwakeningScreen(
                             Text("EXPLORER LES 12 TOURS", fontWeight = FontWeight.Black)
                         }
                     }
-                }
                 }
             }
             item {
@@ -1254,9 +1253,10 @@ private fun AwakeningScreen(
                         if (message.isNotBlank()) Text(message, color = Blue, fontSize = 12.sp)
                     }
                 }
-            if (selectedTab == 4) {
             }
                 }
+            }
+            if (selectedTab == 4) {
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101A2D)), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
