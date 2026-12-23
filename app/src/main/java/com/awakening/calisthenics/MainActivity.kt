@@ -2241,7 +2241,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     enemyStagger[0] = 0.38f
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
-                    val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 6 + relicRank * 2 else 0 + specializationBonus.parryHealBonus
+                    val guardHeal = (if (playerXp >= 500) 12 else 8) + (if (relicPower == "menhir") 6 + relicRank * 2 else 0) + specializationBonus.parryHealBonus
                     val counterDamage = ((if (playerXp >= 1500) 18 else 12) * divineDamageMultiplier * physicalDamageMultiplier).toInt().plus(specializationBonus.counterDamageBonus).coerceAtLeast(1)
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
