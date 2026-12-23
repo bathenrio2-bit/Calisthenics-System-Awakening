@@ -218,6 +218,21 @@ private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String
 
 
 
+private fun adaptiveWorkoutTargets(serialized: String): List<Int> {
+    val recent = performanceHistoryEntries(serialized).take(7)
+    val defaults = listOf(24, 36, 60, 5)
+    return defaults.mapIndexed { index, fallback ->
+        val values = recent.mapNotNull { it.getOrNull(index + 1)?.toIntOrNull() }.filter { it > 0 }
+        if (values.isEmpty()) fallback else {
+            val baseline = values.average()
+            val increment = if (index == 2) 5.0 else 1.0
+            val proposed = kotlin.math.ceil(baseline * 1.05).toInt().coerceAtLeast((baseline + increment).toInt())
+            val safeCap = kotlin.math.ceil(baseline * 1.10).toInt().coerceAtLeast(proposed)
+            proposed.coerceAtMost(safeCap).coerceAtLeast(1)
+        }
+    }
+}
+
 private fun performanceHistoryEntries(serialized: String): List<List<String>> =
     serialized.split("|").mapNotNull { row ->
         val fields = row.split(",")
@@ -759,6 +774,7 @@ private fun AwakeningScreen(
         onBackground = Color.White, onSurface = Color.White
     )) {
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
+        val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
         var showPerformanceHistory by rememberSaveable { mutableStateOf(false) }
         Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -930,6 +946,17 @@ private fun AwakeningScreen(
                 Text("ENTRAÎNEMENT DU JOUR", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF132B3A)), shape = RoundedCornerShape(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("OBJECTIFS ADAPTATIFS", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                                Text("Estimations basées sur tes 7 dernières journées renseignées. Progression douce, sans obligation de forcer.", color = Muted, fontSize = 10.sp)
+                                Text("Pompes : ${adaptiveTargets[0]} répétitions au total", color = Color.White, fontSize = 11.sp)
+                                Text("Squats : ${adaptiveTargets[1]} répétitions au total", color = Color.White, fontSize = 11.sp)
+                                Text("Gainage : ${adaptiveTargets[2]} secondes au total", color = Color.White, fontSize = 11.sp)
+                                Text("Mobilité : ${adaptiveTargets[3]} minutes", color = Color.White, fontSize = 11.sp)
+                                Text("Ajustement indicatif d'environ 5 % par rapport à ta moyenne récente (plafond 10 %). Réduis ou arrête si douleur ou fatigue inhabituelle.", color = Color(0xFF9AAAC5), fontSize = 9.sp)
+                            }
+                        }
                         ExerciseRow("Pompes inclinées", "3 séries • 6 à 10 répétitions")
                         HorizontalDivider(color = Color(0xFF283650))
                         ExerciseRow("Squats au poids du corps", "3 séries • 12 répétitions")
