@@ -70,6 +70,7 @@ import io.github.sceneview.rememberModelInstance
 import io.github.sceneview.material.setTexture
 import io.github.sceneview.material.setParameter
 import io.github.sceneview.node.ModelNode
+import io.github.sceneview.node.CylinderNode
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -757,6 +758,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     val gearLabel = listOf("Équipement du novice", "Épaulières renforcées", "Armure runique", "Armure du chasseur", "Panoplie éveillée")[gearTier - 1]
     var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
     var enemyModelNode by remember { mutableStateOf<ModelNode?>(null) }
+    var heroClassOrnaments by remember { mutableStateOf<List<CylinderNode>>(emptyList()) }
 
     LaunchedEffect(day) {
         while (monsterHp > 0 && heroHp > 0) {
@@ -1122,6 +1124,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             val moltenCoreMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFFC65B32), metallic = 0.28f, roughness = 0.3f)
             }
+            val classArmorMaterial = remember(materialLoader, playerClass) {
+                val metalColor = when (playerClass) {
+                    "Mage" -> Color(0xFF78BFFF)
+                    "Guerrier" -> Color(0xFFD49A52)
+                    "Chevalier de la mort" -> Color(0xFF55BFB0)
+                    else -> Color(0xFF9D78D8)
+                }
+                materialLoader.createColorInstance(metalColor, metallic = 0.82f, roughness = 0.27f)
+            }
             SceneView(
                 modifier = Modifier.fillMaxSize(),
                 engine = engine,
@@ -1170,6 +1181,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         heroModelNode?.let { hero ->
                             hero.position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1])
                             hero.rotation = Rotation(y = Math.toDegrees(heroYaw[0].toDouble()).toFloat())
+                        }
+                        // Les pièces d'armure restent synchronisées avec le déplacement du héros.
+                        val ornamentOffsets = when (playerClass) {
+                            "Mage" -> listOf(Triple(-0.43f, 1.48f, -0.08f), Triple(0.43f, 1.48f, -0.08f), Triple(0f, 1.72f, -0.34f))
+                            "Guerrier" -> listOf(Triple(-0.48f, 1.38f, 0f), Triple(0.48f, 1.38f, 0f), Triple(0f, 1.58f, -0.28f))
+                            "Chevalier de la mort" -> listOf(Triple(-0.46f, 1.42f, -0.02f), Triple(0.46f, 1.42f, -0.02f), Triple(0f, 1.72f, -0.3f))
+                            else -> listOf(Triple(-0.38f, 0.96f, 0.12f), Triple(0.38f, 0.96f, 0.12f), Triple(0f, 1.45f, -0.28f))
+                        }
+                        heroClassOrnaments.forEachIndexed { index, ornament ->
+                            val offset = ornamentOffsets[index.coerceAtMost(ornamentOffsets.lastIndex)]
+                            val yaw = heroYaw[0]
+                            val sideX = offset.first * kotlin.math.cos(yaw) + offset.third * kotlin.math.sin(yaw)
+                            val sideZ = -offset.first * kotlin.math.sin(yaw) + offset.third * kotlin.math.cos(yaw)
+                            ornament.position = Position(x = worldPosition[0] + sideX, y = offset.second, z = worldPosition[1] + sideZ)
+                            ornament.rotation = Rotation(x = if (playerClass == "Voleur") 1.18f else 0.18f, y = Math.toDegrees(yaw.toDouble()).toFloat(), z = if (playerClass == "Mage") 0.42f else 0f)
                         }
 
                         // Le gardien poursuit le joueur au lieu de rester figé à son point de départ.
@@ -1350,6 +1376,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         position = Position(x = worldPosition[0], y = 0f, z = worldPosition[1]),
                         autoAnimate = true, apply = { heroModelNode = this }
                     )
+                    // Trois ornements 3D propres à la classe : épaulières, cristaux ou lames.
+                    val ornamentShape = when (playerClass) {
+                        "Mage" -> listOf(0.105f to 0.48f, 0.105f to 0.48f, 0.075f to 0.34f)
+                        "Guerrier" -> listOf(0.205f to 0.24f, 0.205f to 0.24f, 0.115f to 0.52f)
+                        "Chevalier de la mort" -> listOf(0.145f to 0.52f, 0.145f to 0.52f, 0.12f to 0.62f)
+                        else -> listOf(0.065f to 0.58f, 0.065f to 0.58f, 0.08f to 0.46f)
+                    }
+                    ornamentShape.forEachIndexed { index, shape ->
+                        CylinderNode(
+                            radius = shape.first,
+                            height = shape.second,
+                            materialInstance = classArmorMaterial,
+                            position = Position(x = worldPosition[0], y = 1.3f, z = worldPosition[1]),
+                            apply = { heroClassOrnaments = heroClassOrnaments + this }
+                        )
+                    }
                 }
                 enemyModel?.let { model ->
                     ModelNode(
