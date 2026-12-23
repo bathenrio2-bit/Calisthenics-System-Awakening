@@ -1710,12 +1710,36 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         else -> listOf(Color(0xFF343740), Color(0xFF858B9A), Color(0xFF9A657D), Color(0xFF17191E))
     }
     val bossAttackStyle = when {
-        listOf("dragon", "léviathan", "leviathan", "bakunawa", "jormungand", "naga", "uktena", "lindworm", "zmey", "vouivre", "drac", "typhon", "hydra", "serpent").any { monsterName.lowercase().contains(it) } -> "Souffle"
-        listOf("roc", "thunderbird", "garuda", "simurgh", "griffon", "anzu").any { monsterName.lowercase().contains(it) } -> "Plongeon"
         listOf("léviathan", "leviathan", "qalupalik", "mishipeshu", "charybde", "scylla", "bakunawa").any { monsterName.lowercase().contains(it) } -> "Marée"
+        listOf("dragon", "bakunawa", "jormungand", "naga", "uktena", "lindworm", "zmey", "vouivre", "drac", "typhon", "hydra", "serpent").any { monsterName.lowercase().contains(it) } -> "Souffle"
+        listOf("roc", "thunderbird", "garuda", "simurgh", "griffon", "anzu").any { monsterName.lowercase().contains(it) } -> "Plongeon"
         listOf("banshee", "wendigo", "draugr", "strigoi", "pontianak", "rangda", "vetala", "dullahan", "surtr", "empousa").any { monsterName.lowercase().contains(it) } -> "Malédiction"
         listOf("minotaure", "fenrir", "amarok", "orthros", "krampus", "troll", "hadhayosh", "karkadann").any { monsterName.lowercase().contains(it) } -> "Charge"
         else -> "Frappe lourde"
+    }
+    val bossSignatureName = when (bossAttackStyle) {
+        "Souffle" -> "Fournaise primordiale"
+        "Plongeon" -> "Châtiment céleste"
+        "Marée" -> "Déluge abyssal"
+        "Malédiction" -> "Sceau de damnation"
+        "Charge" -> "Ruée du prédateur"
+        else -> "Brise-garde colossale"
+    }
+    val bossSignatureTactic = when (bossAttackStyle) {
+        "Souffle" -> "sors de sa ligne de mire avant l'explosion"
+        "Plongeon" -> "esquive latéralement au dernier instant"
+        "Marée" -> "recule pour échapper à la vague"
+        "Malédiction" -> "pare l'incantation pour préserver ton combo"
+        "Charge" -> "décale-toi de sa trajectoire"
+        else -> "lève ta garde au signal d'impact"
+    }
+    val bossSignatureBonusDamage = when (bossAttackStyle) {
+        "Souffle" -> 5
+        "Plongeon" -> 3
+        "Marée" -> 4
+        "Malédiction" -> 2
+        "Charge" -> 4
+        else -> 3
     }
     val bossAttackRange = if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f
     val bossLabel = if (isBoss) " • BOSS" else ""
@@ -1923,14 +1947,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     combatLog = if (deitySignatureTrigger) {
                         "$monsterName invoque son pouvoir divin : $deitySignatureName ! $deitySignatureDescription."
                     } else if (bossUltimateStrike) {
-                        when (bossAttackStyle) {
-                            "Souffle" -> "$monsterName prépare son SOUFFLE APOCALYPTIQUE ! Éloigne-toi du cône d'attaque !"
-                            "Plongeon" -> "$monsterName déclenche le PLONGEON CÉLESTE ! Prépare une esquive !"
-                            "Marée" -> "$monsterName invoque la MARÉE DU NÉANT ! Fuis la vague !"
-                            "Malédiction" -> "$monsterName lance la MALÉDICTION ANCESTRALE ! Brise son emprise !"
-                            "Charge" -> "$monsterName prépare la CHARGE TITANESQUE ! Écarte-toi de sa trajectoire !"
-                            else -> "$monsterName concentre sa RAGE PRIMORDIALE ! Pare au dernier instant !"
-                        }
+                        "$monsterName prépare $bossSignatureName ! $bossSignatureTactic."
                     } else if (!isBoss) {
                         "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
                     } else if (bossRepeatedActionCount >= 3) {
@@ -1959,7 +1976,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
                         val relicMitigation = if (relicPower == "yggdrasil") 4 + relicRank else 0
                         val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
-                        val ultimateDamage = if (bossUltimateStrike) 12 else 0
+                        val ultimateDamage = if (bossUltimateStrike) 12 + bossSignatureBonusDamage else 0
                         val deityBonusDamage = if (deitySignatureTrigger && deityPowerIndex == 0) if (bossPhase >= 3) 12 else 8 else 0
                         val deityDrainDamage = if (deitySignatureTrigger && deityPowerIndex == 1) if (bossPhase >= 3) 18 else 12 else 0
                         val deityRageDamage = if (deitySignatureTrigger && deityPowerIndex == 3) 5 else 0
@@ -1975,10 +1992,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             }
                         }
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
-                        val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
+                        val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 2.0f else if (bossAttackStyle == "Souffle") 0.7f else 0f
                         heroKnockback[0] = impactDx / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
                         heroKnockback[1] = impactDz / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
-                        heroStagger[0] = if (isBoss) 0.42f else 0.32f
+                        heroStagger[0] = if (isBoss && bossAttackStyle == "Frappe lourde") 0.58f else if (isBoss) 0.42f else 0.32f
+                        if (bossUltimateStrike && bossAttackStyle == "Malédiction") {
+                            comboCount = 0
+                            combatLog = "$bossSignatureName brise ton enchaînement ! Reprends l'initiative."
+                        }
+                        if (bossUltimateStrike && bossAttackStyle == "Marée") {
+                            monsterHp = (monsterHp + if (bossPhase >= 3) 10 else 6).coerceAtMost(monsterMaxHp)
+                        }
                         heroDamageFlash[0] = 1f
                         facingDirection[0] = -impactDx / recoilDistance
                         facingDirection[1] = -impactDz / recoilDistance
