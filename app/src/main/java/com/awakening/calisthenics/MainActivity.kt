@@ -702,6 +702,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     var heroHp by rememberSaveable(day, playerClass) { mutableIntStateOf(heroMaxHp) }
     var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
+    var comboCount by rememberSaveable(day) { mutableIntStateOf(0) }
+    var comboResetSerial by remember(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
     var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
@@ -934,11 +936,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     val baseDamage = if (playerXp >= 3000) 28 else 21
                     val classDamage = when (playerClass) { "Guerrier" -> 1.35f; "Mage" -> 0.9f; "Voleur" -> 1.12f; else -> 1.0f }
                     val critical = playerClass == "Voleur" && (day + combatBonus) % 3 == 0
-                    val dealtDamage = (baseDamage * classDamage * if (critical) 1.8f else 1f).toInt()
+                    comboCount = (comboCount + 1).coerceAtMost(5)
+                    comboResetSerial += 1
+                    val comboMultiplier = 1f + (comboCount - 1) * 0.07f
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * if (critical) 1.8f else 1f).toInt()
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
                     combatBonus += 4
-                    combatLog = when { critical -> "COUP CRITIQUE ! La lame du voleur frappe un point vital."; playerClass == "Guerrier" -> "Frappe brutale ! Le gardien est écrasé par ta puissance."; playerClass == "Mage" -> "Éclat arcanique ! Une décharge magique atteint le gardien."; playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."; else -> "Impact ! Le gardien encaisse le coup."}
+                    combatLog = when {
+                        critical -> "COUP CRITIQUE ! La lame du voleur frappe un point vital. COMBO x$comboCount !"
+                        comboCount >= 2 -> "COMBO x$comboCount ! +${(comboCount - 1) * 7}% de dégâts. L'enchaînement continue !"
+                        playerClass == "Guerrier" -> "Frappe brutale ! Le gardien est écrasé par ta puissance."
+                        playerClass == "Mage" -> "Éclat arcanique ! Une décharge magique atteint le gardien."
+                        playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."
+                        else -> "Impact ! Le gardien encaisse le coup."
+                    }
                     updateBossPhase()
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -1418,6 +1430,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart),
                 label = "atmosphere_phase"
             )
+            LaunchedEffect(comboResetSerial) {
+                if (comboResetSerial > 0) {
+                    delay(2600)
+                    comboCount = 0
+                }
+            }
             LaunchedEffect(combatEffectSerial) {
                 if (combatEffectSerial > 0) {
                     for (frame in 0..20) {
@@ -1820,6 +1838,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 }
                 Text("COMMANDES  •  JOYSTICK : DÉPLACER   •   ATTAQUER : FRAPPER", color = Color(0xFFE0D6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 Text("GARDER : PARRER   •   ESQUIVE : ÉVITER   •   ✦ POUVOIR : 500 XP", color = Color(0xFFB7B0A5), fontSize = 8.sp)
+            }
+
+            // Indicateur de combo placé au centre bas, à distance des commandes tactiles.
+            if (comboCount >= 2 && monsterHp > 0 && heroHp > 0) {
+                Row(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 154.dp)
+                        .background(classAccent.copy(alpha = 0.20f), RoundedCornerShape(12.dp))
+                        .border(1.dp, classAccent.copy(alpha = 0.72f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("✦", color = classAccent, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Column {
+                        Text("COMBO x$comboCount", color = classAccent, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("+${(comboCount - 1) * 7}% DÉGÂTS • ENCHAÎNEMENT ACTIF", color = Color(0xFFE0D6C7), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
 
             // Signal de danger immédiatement lisible pendant la télégraphie ennemie.
