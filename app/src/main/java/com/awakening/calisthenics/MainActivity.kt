@@ -1185,9 +1185,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val collectionDamageMultiplier = 1f + collectionRank * 0.03f
     val collectionHpBonus = if (collectionRank >= 3) 10 else if (collectionRank == 2) 5 else 0
     val heroMaxHp = baseHeroMaxHp + collectionHpBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
-    var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
-    var heroHp by rememberSaveable(day, playerClass, equippedRelic) { mutableIntStateOf(heroMaxHp) }
-    var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
+    val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
+    val monsterMaxHp = if (selectedTower != null) 100 + (towerFloorRank - 1) * 8 else 100
+    val towerDamageMultiplier = if (selectedTower != null) 1f + (towerFloorRank - 1) * 0.025f else 1f
+    var monsterHp by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(monsterMaxHp) }
+    var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(heroMaxHp) }
+    var bossPhase by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var comboCount by rememberSaveable(day) { mutableIntStateOf(0) }
     var comboResetSerial by remember(day) { mutableIntStateOf(0) }
@@ -1234,9 +1237,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val haptic = LocalHapticFeedback.current
     fun updateBossPhase() {
         if (!isBoss || monsterHp <= 0) return
+        val monsterHealthPercent = monsterHp.toFloat() / monsterMaxHp
         val nextPhase = when {
-            monsterHp <= 33 -> 3
-            monsterHp <= 66 -> 2
+            monsterHealthPercent <= 0.33f -> 3
+            monsterHealthPercent <= 0.66f -> 2
             else -> 1
         }
         if (nextPhase > bossPhase) {
@@ -1252,7 +1256,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
-    val reward = 30 + combatBonus + if (isBoss) 25 else 0
+    val towerFloorReward = if (selectedTower != null) (towerFloorRank - 1) * 5 else 0
+    val reward = 30 + combatBonus + (if (isBoss) 25 else 0) + towerFloorReward
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
     val gearLabel = listOf("Équipement du novice", "Épaulières renforcées", "Armure runique", "Armure du chasseur", "Panoplie éveillée")[gearTier - 1]
     var heroModelNode by remember { mutableStateOf<ModelNode?>(null) }
@@ -1310,7 +1315,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
                         val ultimateDamage = if (bossUltimateStrike) 12 else 0
                         val relicGuard = 0
-                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
+                        val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
+                        val incomingDamage = (baseIncomingDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
@@ -1354,7 +1360,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                                 else -> 0
                             }
                             val chainMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
-                            val chainDamage = ((when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + chainStyleDamage + if (bossRepeatedActionCount >= 3) 4 else 0) - chainMitigation).coerceAtLeast(1)
+                            val baseChainDamage = ((when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + chainStyleDamage + if (bossRepeatedActionCount >= 3) 4 else 0) - chainMitigation).coerceAtLeast(1)
+                            val chainDamage = (baseChainDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
                             heroHp = (heroHp - chainDamage).coerceAtLeast(0)
                             val chainDistanceSafe = chainDistance.coerceAtLeast(0.01f)
                             heroKnockback[0] = chainDx / chainDistanceSafe * 3.8f
@@ -1403,7 +1410,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val hazardDz = worldPosition[1] - bossHazardPosition[1]
                 val hazardDistance = kotlin.math.sqrt(hazardDx * hazardDx + hazardDz * hazardDz)
                 if (hazardDistance < 1.55f) {
-                    val damage = when (bossPhase) { 1 -> 10; 2 -> 14; else -> 18 }
+                    val baseDamage = when (bossPhase) { 1 -> 10; 2 -> 14; else -> 18 }
+                    val damage = (baseDamage * towerDamageMultiplier).toInt().coerceAtLeast(1)
                     heroHp = (heroHp - damage).coerceAtLeast(0)
                     val recoil = (hazardDistance.coerceAtLeast(0.25f))
                     heroKnockback[0] = hazardDx / recoil * 2.7f
@@ -2723,12 +2731,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.sp
                         )
-                        Text(" ${100 - monsterHp}% DÉGÂTS", color = Color(0xFFB7B0A5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(" ${((monsterMaxHp - monsterHp).toFloat() / monsterMaxHp * 100).toInt()}% DÉGÂTS", color = Color(0xFFB7B0A5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Text(monsterCulture, color = Color(0xFFB7B0A5), fontSize = 10.sp)
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
+                LinearProgressIndicator(progress = { (monsterHp.toFloat() / monsterMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
+                if (selectedTower != null) {
+                    Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("$classSigil  ${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
@@ -2912,7 +2923,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     } else {
                         FilledTonalButton(onClick = {
                             heroHp = heroMaxHp
-                            monsterHp = 100
+                            monsterHp = monsterMaxHp
                             worldPosition[0] = -1.45f
                             worldPosition[1] = 0.55f
                             enemyPosition[0] = 1.45f
