@@ -1910,10 +1910,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         if (nextPhase > bossPhase) {
             bossPhase = nextPhase
             combatLog = when (nextPhase) {
-                2 -> "$monsterName entre en phase II : sa rage décuple sa puissance !"
+                2 -> "$monsterName se métamorphose : $bossFormName ! Sa carapace se renforce et ses assauts s'accélèrent."
                 else -> {
                     deityAscended = selectedTower != null
-                    if (deityAscended) "$monsterName atteint son ASCENSION DIVINE ! Son pouvoir signature est renforcé !" else "$monsterName libère sa forme ultime ! Phase III : reste mobile !"
+                    "$monsterName accomplit sa transformation finale : $bossFormName ! " + if (deityAscended) "ASCENSION DIVINE : son pouvoir signature est renforcé." else "Sa puissance atteint son apogée : survie à son déchaînement !"
                 }
             }
             cameraShake[0] = 0.22f
@@ -1923,6 +1923,39 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
+    // Les boss légendaires changent réellement de forme et de résistance à chaque seuil.
+    val bossFormName = if (!isBoss) "" else when (bossPhase) {
+        1 -> when (bossAttackStyle) {
+            "Souffle" -> "ÉVEIL DU WYRM"
+            "Plongeon" -> "ASCENSION CÉLESTE"
+            "Marée" -> "ABYSSE ÉMERGENT"
+            "Malédiction" -> "VOILE MAUDIT"
+            "Charge" -> "INSTINCT PRIMITIF"
+            else -> "CARAPACE ANCESTRALE"
+        }
+        2 -> when (bossAttackStyle) {
+            "Souffle" -> "DRAGON DE LA FOURNAISE"
+            "Plongeon" -> "JUGEMENT DES CIEUX"
+            "Marée" -> "LÉVIATHAN DÉCHAÎNÉ"
+            "Malédiction" -> "AVATAR DE LA RUINE"
+            "Charge" -> "PRÉDATEUR SANGUINAIRE"
+            else -> "TITAN EN FUREUR"
+        }
+        else -> when (bossAttackStyle) {
+            "Souffle" -> "SOLEIL DÉVORANT"
+            "Plongeon" -> "CATACLYSME CÉLESTE"
+            "Marée" -> "MAELSTRÖM APOCALYPTIQUE"
+            "Malédiction" -> "NÉANT INCARNÉ"
+            "Charge" -> "FLÉAU DU MONDE"
+            else -> "COLOSSE DE LA FIN"
+        }
+    }
+    val bossFormDescription = when (bossPhase) {
+        1 -> "Forme éveillée • observe ses attaques et prépare ta stratégie."
+        2 -> "Métamorphose • défense renforcée, assauts accélérés et pression accrue."
+        else -> "Forme apocalyptique • résistance extrême, ultimes plus fréquentes et assauts en chaîne."
+    }
+    val bossFormDamageMultiplier = when (bossPhase) { 1 -> 1f; 2 -> 0.92f; else -> 0.86f }
     val towerFloorReward = if (selectedTower != null) (towerFloorRank - 1) * 5 else 0
     val reward = 30 + combatBonus + (if (isBoss) 25 else 0) + towerFloorReward + towerAffixReward
     val gearTier = when (playerXp) { in 0..499 -> 1; in 500..1499 -> 2; in 1500..2999 -> 3; in 3000..5999 -> 4; else -> 5 }
@@ -1940,7 +1973,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz)
                 if (distance < bossAttackRange) {
                     // Une attaque ultime signature survient périodiquement à partir de la phase II.
-                    val bossUltimateStrike = isBoss && bossPhase >= 2 && (enemyAttackImpact + 1) % 4 == 0
+                    val bossUltimateStrike = isBoss && bossPhase >= 2 && (enemyAttackImpact + 1) % (if (bossPhase >= 3) 3 else 4) == 0
                     val deitySignatureTrigger = selectedTower != null && (enemyAttackImpact + 1) % 4 == 0
                     // Chaque divinité annonce périodiquement son pouvoir signature.
                     enemyAttackActive = true
@@ -2275,7 +2308,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -3529,6 +3562,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         )
                         Text(" ${((monsterMaxHp - monsterHp).toFloat() / monsterMaxHp * 100).toInt()}% DÉGÂTS", color = Color(0xFFB7B0A5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
+                }
+                if (isBoss) {
+                    Text(bossFormName, color = if (bossPhase == 3) Color(0xFFFFC56B) else if (bossPhase == 2) Color(0xFFFF946E) else Color(0xFFD8C39A), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text(bossFormDescription, color = Color(0xFFC7BBA9), fontSize = 8.sp)
                 }
                 Text(monsterCulture, color = Color(0xFFB7B0A5), fontSize = 10.sp)
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
