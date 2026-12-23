@@ -510,6 +510,7 @@ class MainActivity : ComponentActivity() {
                 rewardKind = rewardKind,
                 showBattle = showBattle,
                 battleDay = battleDay,
+                completedSessions = completedSessions,
                 playerClass = playerClass,
                 mythicRelics = mythicRelics,
                 equippedRelic = equippedRelic,
@@ -703,7 +704,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, divineSeals: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, completedSessions: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, divineSeals: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean, mythicMusicEnabled: Boolean,
     onMythicMusicEnabledChange: (Boolean) -> Unit,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
@@ -747,10 +748,25 @@ private fun AwakeningScreen(
                         }
                         LinearProgressIndicator(progress = { (totalXp % 500) / 500f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Blue, trackColor = Color(0xFF263550))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Stat("FORCE", "01")
-                            Stat("ENDURANCE", "01")
+                            Stat("FORCE", (1 + completedSessions * 2).coerceAtMost(99).toString().padStart(2, '0'))
+                            Stat("ENDURANCE", (1 + completedSessions).coerceAtMost(99).toString().padStart(2, '0'))
                             Stat("DISCIPLINE", disciplineRank.toString().padStart(2, '0'))
                         }
+                    }
+                }
+            }
+            item {
+                val strength = (1 + completedSessions * 2).coerceAtMost(99)
+                val endurance = (1 + completedSessions).coerceAtMost(99)
+                val mobility = (1 + completedSessions).coerceAtMost(99)
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF142238)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Text("CARACTÉRISTIQUES PHYSIQUES", color = Color(0xFF8FD6E8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                        Text("$completedSessions séance(s) validée(s) • progression persistante", color = Muted, fontSize = 10.sp)
+                        PhysicalAttributeRow("FORCE", strength, "Pompes et squats • +2 par séance")
+                        PhysicalAttributeRow("ENDURANCE", endurance, "Gainage • +1 par séance")
+                        PhysicalAttributeRow("MOBILITÉ", mobility, "Mobilité des épaules • +1 par séance")
+                        Text("Indices de progression RPG calculés à partir des séances validées : ils ne représentent pas encore des mesures physiques ni des records de répétitions.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
                     }
                 }
             }
@@ -1032,6 +1048,23 @@ private fun Stat(label: String, value: String) {
     Column {
         Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun PhysicalAttributeRow(name: String, value: Int, detail: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(name, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.8.sp)
+            Text(value.toString().padStart(2, '0'), color = Color(0xFF8FD6E8), fontSize = 13.sp, fontWeight = FontWeight.Black)
+        }
+        LinearProgressIndicator(
+            progress = { (value % 10).let { if (value >= 99) 1f else if (it == 0 && value > 1) 1f else it / 10f } },
+            modifier = Modifier.fillMaxWidth().height(5.dp),
+            color = Color(0xFF58AFCB),
+            trackColor = Color(0xFF26384D)
+        )
+        Text(detail, color = Muted, fontSize = 9.sp)
     }
 }
 
