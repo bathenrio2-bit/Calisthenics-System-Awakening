@@ -1847,19 +1847,33 @@ private fun MythicTowerDialog(
                                     val wins = towerWins(progress, tower.id, floor)
                                     OutlinedButton(
                                         onClick = { onEnter(tower.id, floor) },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
+                                        modifier = Modifier.width(116.dp).height(126.dp),
+                                        contentPadding = PaddingValues(horizontal = 7.dp, vertical = 8.dp),
                                         colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = towerAccent.copy(alpha = if (wins > 0) 0.13f else 0.055f),
                                             contentColor = if (wins > 0) Color(0xFFB8DDAA) else Color(0xFFE0D5C4)
                                         ),
                                         border = androidx.compose.foundation.BorderStroke(
                                             1.dp,
-                                            if (wins > 0) Color(0xFF668E62) else Color(0xFF485366)
-                                        )
+                                            if (wins > 0) Color(0xFF83B77A) else towerAccent.copy(alpha = 0.42f)
+                                        ),
+                                        shape = RoundedCornerShape(15.dp)
                                     ) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text("ÉTAGE $floor", fontSize = 8.sp, fontWeight = FontWeight.Black)
-                                            Text(deity.first, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                            Text(if (wins > 0) "✓ $wins victoire(s)" else "DÉFI LIBRE", fontSize = 7.sp)
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text("ÉTAGE $floor", color = towerAccent, fontSize = 7.sp, fontWeight = FontWeight.Black, letterSpacing = 0.8.sp)
+                                            Box(
+                                                Modifier.size(43.dp)
+                                                    .background(towerAccent.copy(alpha = 0.14f), CircleShape)
+                                                    .border(1.dp, towerAccent.copy(alpha = 0.48f), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(deity.third, fontSize = 23.sp)
+                                            }
+                                            Text(deity.first, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                                            Text(if (wins > 0) "✓ $wins VICTOIRE(S)" else "DÉFI LIBRE", color = if (wins > 0) Color(0xFFB8DDAA) else Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                         }
                                     }
                                 }
