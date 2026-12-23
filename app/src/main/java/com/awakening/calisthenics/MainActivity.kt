@@ -133,6 +133,7 @@ class MainActivity : ComponentActivity() {
             var rewardKind by rememberSaveable { mutableStateOf("quest") }
             var cinematicsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("cinematics_enabled", true)) }
             var soundEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
+            var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -160,6 +161,8 @@ class MainActivity : ComponentActivity() {
                 rewardKind = rewardKind,
                 showBattle = showBattle,
                 battleDay = battleDay,
+                playerClass = playerClass,
+                onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp ->
                     totalXp += gainedXp
                     rewardXp += gainedXp
@@ -279,7 +282,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, onBattleVictory: (Int) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, onClassSelected: (String) -> Unit, onBattleVictory: (Int) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -402,8 +405,27 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, onBattleVictory)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
+        if (playerClass.isBlank()) {
+            Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("CHOISIS TA CLASSE", color = Color(0xFFD5B47D), fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("Ton choix façonnera ton style de combat.", color = Color(0xFFB7B0A5), fontSize = 12.sp)
+                    val classChoices = listOf(Triple("Mage", "✦", "Maîtrise arcanique • portée et puissance magique"), Triple("Guerrier", "⚔", "Force brute • dégâts élevés et équilibre"), Triple("Chevalier de la mort", "☠", "Magie sombre • résistance et vol de vie"), Triple("Voleur", "◆", "Agilité • esquives rapides et coups critiques"))
+                    classChoices.forEach { choice ->
+                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF151B29)), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(choice.second + "  " + choice.first.uppercase(), color = Color(0xFFE5C58F), fontSize = 16.sp, fontWeight = FontWeight.Black)
+                                Text(choice.third, color = Color(0xFFB7B0A5), fontSize = 11.sp)
+                                Button(onClick = { onClassSelected(choice.first) }, modifier = Modifier.fillMaxWidth()) { Text("CHOISIR " + choice.first.uppercase()) }
+                            }
+                        }
+                    }
+                    Text("Ce choix est conservé sur ton appareil.", color = Color(0xFF858B96), fontSize = 10.sp)
+                }
+            }
+        }
         }
     }
 }
@@ -524,7 +546,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVictory: (Int) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -624,6 +646,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
         in 3000..5999 -> "CHASSEUR"
         else -> "ÉLITE"
     }
+    val classWeapon = when (playerClass) { "Mage" -> "Sceptre arcanique"; "Guerrier" -> "Épée de guerre"; "Chevalier de la mort" -> "Lame runique maudite"; "Voleur" -> "Dagues jumelles"; else -> "Arme" }
+    val classPowerName = when (playerClass) { "Mage" -> "MÉTÉORE ARCANIQUE"; "Guerrier" -> "FRAPPE TITANESQUE"; "Chevalier de la mort" -> "DRAIN MORTEL"; "Voleur" -> "LAME FANTÔME"; else -> "POUVOIR" }
     val weapon = when (playerXp) {
         in 0..499 -> "Poings • style de base"
         in 500..1499 -> "Lame d'entraînement"
@@ -638,8 +662,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
         Pair("Onde éveillée", 3000),
         Pair("Avatar ancestral", 6000)
     )
+    val heroMaxHp = when (playerClass) { "Chevalier de la mort" -> 120; "Guerrier" -> 110; "Voleur" -> 95; else -> 85 }
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
-    var heroHp by rememberSaveable(day) { mutableIntStateOf(100) }
+    var heroHp by rememberSaveable(day, playerClass) { mutableIntStateOf(heroMaxHp) }
     var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
     var combatBonus by rememberSaveable(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
@@ -732,7 +757,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                             "Plongeon", "Charge" -> 2
                             else -> 0
                         }
-                        val incomingDamage = if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage)
+                        val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
+                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage)) - classMitigation).coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
@@ -869,9 +895,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     enemyStagger[0] = 0.24f
                     cameraShake[0] = 0.12f
                     cameraShake[1] = 1f
-                    monsterHp = (monsterHp - if (playerXp >= 3000) 28 else 21).coerceAtLeast(0)
+                    val baseDamage = if (playerXp >= 3000) 28 else 21
+                    val classDamage = when (playerClass) { "Guerrier" -> 1.35f; "Mage" -> 0.9f; "Voleur" -> 1.12f; else -> 1.0f }
+                    val critical = playerClass == "Voleur" && (day + combatBonus) % 3 == 0
+                    val dealtDamage = (baseDamage * classDamage * if (critical) 1.8f else 1f).toInt()
+                    monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
+                    if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
                     combatBonus += 4
-                    combatLog = "Impact ! Le gardien encaisse le coup."
+                    combatLog = when { critical -> "COUP CRITIQUE ! La lame du voleur frappe un point vital."; playerClass == "Guerrier" -> "Frappe brutale ! Le gardien est écrasé par ta puissance."; playerClass == "Mage" -> "Éclat arcanique ! Une décharge magique atteint le gardien."; playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."; else -> "Impact ! Le gardien encaisse le coup."}
                     updateBossPhase()
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -907,8 +938,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
-                if (distance > 3.2f) {
-                    combatLog = "Le sceau runique se dissipe : rapproche-toi de ta cible."
+                val powerRange = if (playerClass == "Mage") 5.2f else 3.2f
+                if (distance > powerRange) {
+                    combatLog = if (playerClass == "Mage") "Ta magie ne trouve pas sa cible à cette distance." else "Le pouvoir se dissipe : rapproche-toi de ta cible."
                 } else {
                 val avatarAwakened = playerXp >= 6000
                 val powerForce = if (avatarAwakened) 6.5f else 5.0f
@@ -917,21 +949,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 enemyStagger[0] = 0.48f
                 cameraShake[0] = 0.24f
                 cameraShake[1] = 1f
-                val powerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
+                val basePowerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
+                val classPowerMultiplier = when (playerClass) { "Mage" -> 1.55f; "Guerrier" -> 1.15f; "Voleur" -> 1.05f; else -> 1.0f }
+                val powerDamage = (basePowerDamage * classPowerMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
+                if (playerClass == "Chevalier de la mort") heroHp = (heroHp + (powerDamage * 0.28f).toInt()).coerceAtMost(heroMaxHp)
                 combatBonus += if (avatarAwakened) 12 else 8
                 updateBossPhase()
-                combatLog = if (avatarAwakened) "AVATAR ANCESTRAL : une déflagration dorée pulvérise les défenses !" else if (playerXp >= 3000) "Onde éveillée : la déflagration runique gagne en puissance." else "Une onde runique déchire la brume."
+                combatLog = when (playerClass) { "Mage" -> "MÉTÉORE ARCANIQUE : une déflagration magique frappe à distance !"; "Guerrier" -> "FRAPPE TITANESQUE : une onde de choc pulvérise les défenses !"; "Chevalier de la mort" -> "DRAIN MORTEL : l'énergie vitale du gardien te régénère."; "Voleur" -> "LAME FANTÔME : une attaque fulgurante traverse la cible."; else -> "Une onde runique déchire la brume."}
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
             "Esquive" -> {
-                val dodgeDistance = if (playerXp >= 1500) 1.3f else 0.9f
+                val dodgeDistance = if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f
                 worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-3.2f, 3.2f)
                 worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-2.8f, 2.8f)
                 movementVelocity[0] = facingDirection[0] * if (playerXp >= 1500) 2.5f else 1.8f
                 movementVelocity[1] = facingDirection[1] * if (playerXp >= 1500) 2.5f else 1.8f
-                heroHp = (heroHp + if (playerXp >= 1500) 5 else 3).coerceAtMost(100)
+                if (playerClass != "Mage") heroHp = (heroHp + if (playerXp >= 1500) 5 else 3).coerceAtMost(heroMaxHp)
                 combatBonus += 3
                 combatLog = "Tu esquives et te replaces sur le flanc."
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1535,7 +1570,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("TOI  •  NIVEAU ${playerXp / 500 + 1}", color = Color(0xFFC6A77A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = Color(0xFFC6A77A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / 100", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
                 LinearProgressIndicator(progress = { heroHp / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF718B70), trackColor = Color(0xFF303A32))
@@ -1585,7 +1620,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         }
                     }
                     Divider(color = Color(0x553F4651))
-                    Text("ÉQUIPEMENT ACTUEL : $weapon", color = Color(0xFFE0D6C7), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("CLASSE : ${playerClass.uppercase()}", color = Color(0xFFD5B47D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("ÉQUIPEMENT : $classWeapon • progression : $weapon", color = Color(0xFFE0D6C7), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("PALIER $gearTier / 5  •  $gearLabel", color = Color(0xFFD5B47D), fontSize = 9.sp)
                     TextButton(onClick = { showSkillTree = false }, modifier = Modifier.align(Alignment.End)) { Text("REPRENDRE LE COMBAT") }
                 }
@@ -1628,7 +1664,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500) { Text(if (playerXp >= 500) "✦ POUVOIR" else "✦ 500 XP", fontSize = 8.sp) }
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500) { Text(if (playerXp >= 500) "✦ $classPowerName" else "✦ 500 XP", fontSize = 8.sp) }
                     FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
                     FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("ESQUIVE", fontSize = 9.sp) }
                 }
@@ -1653,7 +1689,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         FilledTonalButton(onClick = { onVictory(reward) }) { Text("RÉCUPÉRER LE BUTIN • +$reward XP") }
                     } else {
                         FilledTonalButton(onClick = {
-                            heroHp = 100
+                            heroHp = heroMaxHp
                             monsterHp = 100
                             worldPosition[0] = -0.95f
                             worldPosition[1] = 0.35f
