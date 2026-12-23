@@ -2008,7 +2008,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         facingDirection[1] = -impactDz / recoilDistance
                         cameraShake[0] = 0.15f
                         cameraShake[1] = 1f
-                        combatLog = if (bossUltimateStrike && heroHp > 0) "$monsterName libère son attaque ultime ! Tu subis $incomingDamage dégâts : sa prochaine ouverture sera décisive." else if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
+                        combatLog = if (bossUltimateStrike && heroHp > 0) when (bossAttackStyle) { "Malédiction" -> "$bossSignatureName te frappe : $incomingDamage dégâts et ton combo est brisé. La parade peut interrompre cette malédiction." "Marée" -> "$bossSignatureName te frappe : $incomingDamage dégâts. Le boss absorbe une partie de ta force vitale." "Charge" -> "$bossSignatureName te percute : $incomingDamage dégâts et projection brutale !" "Plongeon" -> "$bossSignatureName s’abat sur toi : $incomingDamage dégâts et impact aérien !" "Souffle" -> "$bossSignatureName te brûle : $incomingDamage dégâts. Sors de sa ligne avant la prochaine salve !" else -> "$bossSignatureName fracasse ta garde : $incomingDamage dégâts. Prépare une parade parfaite." } else if (heroHp > 0) "$monsterName te frappe ! Éloigne-toi ou esquive son attaque." else "Tu es tombé dans l'arène. Le gardien attend ton retour."
                         if (bossUltimateStrike) {
                             cameraShake[0] = 0.28f
                             cameraShake[1] = 1f
