@@ -1750,6 +1750,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         "Charge" -> 15
         else -> 12
     }
+    // Chaque famille de boss possède une faiblesse exploitable par une classe précise.
+    val bossWeaknessClass = when (bossAttackStyle) {
+        "Souffle" -> "Mage"
+        "Plongeon" -> "Voleur"
+        "Marée" -> "Guerrier"
+        "Malédiction" -> "Chevalier de la mort"
+        "Charge" -> "Voleur"
+        else -> "Guerrier"
+    }
+    val bossWeaknessMultiplier = if (isBoss && playerClass == bossWeaknessClass) 1.20f else 1f
+    val bossWeaknessActive = isBoss && playerClass == bossWeaknessClass
+    val bossWeaknessHint = if (bossWeaknessActive) " • FAIBLESSE EXPLOITÉE : +20 % de dégâts !" else ""
     val bossAttackRange = if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f
     val bossLabel = if (isBoss) " • BOSS" else ""
     val rankLabel = if (dayInSeason < 6) "E" else if (dayInSeason < 13) "D" else if (dayInSeason < 20) "C" else if (dayInSeason < 25) "B" else "A"
@@ -2330,7 +2342,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * bossWeaknessMultiplier * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -2348,7 +2360,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         playerClass == "Mage" -> "Éclat arcanique ! Une décharge magique atteint le gardien."
                         playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."
                         else -> "Impact ! Le gardien encaisse le coup."
-                    }
+                    } + bossWeaknessHint
                     updateBossPhase()
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -2430,7 +2442,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         else -> 1f
                     }
                     val baseDamage = 35 + divineSealCount * 7
-                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * classAwakeningMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt().coerceAtLeast(1)
+                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * classAwakeningMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier).toInt().coerceAtLeast(1)
                     monsterHp = (monsterHp - ultimateDamage).coerceAtLeast(0)
                     if (divineSealCount >= 6) {
                         val healingRatio = if (divineSealCount >= 12) 0.35f else 0.20f
@@ -2460,7 +2472,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         "Chevalier de la mort" -> "$divineTierName — RENAISSANCE NÉCROTIQUE ! Tu absorbes l'essence vitale de ta cible."
                         "Voleur" -> if (targetHealthRatio <= 0.35f) "$divineTierName — EXÉCUTION DE L'OMBRE ! La cible affaiblie subit une sentence létale." else "$divineTierName — DANSE DU NÉANT ! Une frappe spectrale ouvre la garde."
                         else -> "$divineTierName ! Les sceaux libèrent $ultimateDamage dégâts sacrés."
-                    }
+                    } + bossWeaknessHint
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
@@ -2505,7 +2517,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     "Voleur" -> if (comboCount >= 3) 1.15f else 1f
                     else -> 1f
                 }
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt()
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + if (comboCount >= 3) 0.04f else 0f
@@ -2526,7 +2538,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     playerClass == "Chevalier de la mort" -> "DRAIN MORTEL : l'énergie vitale du gardien te régénère."
                     playerClass == "Voleur" -> "LAME FANTÔME : une attaque fulgurante traverse la cible."
                     else -> "Une onde runique déchire la brume."
-                } + if (comboCount >= 3) when (playerClass) {
+                } + bossWeaknessHint + if (comboCount >= 3) when (playerClass) {
                     "Mage" -> " • SURCHARGE ARCANIQUE : +${(comboCount - 1) * 6}% de puissance."
                     "Guerrier" -> " • BRISER LIGNE : impact renforcé."
                     "Chevalier de la mort" -> " • FAIM NÉCROTIQUE : drain vital amplifié."
