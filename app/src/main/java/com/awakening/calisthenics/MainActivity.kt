@@ -883,13 +883,16 @@ private fun AwakeningScreen(
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
         val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
         var showPerformanceHistory by rememberSaveable { mutableStateOf(false) }
+        var selectedTab by rememberSaveable { mutableIntStateOf(0) }
         Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().background(Night),
-            contentPadding = PaddingValues(20.dp),
+            contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 108.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
+            if (selectedTab == 0) {
         ) {
             item {
+                if (selectedTab == 3) {
                 val classTint = when (playerClass) {
                     "Mage" -> Color(0xFF62B8FF)
                     "Guerrier" -> Color(0xFFFFB45C)
@@ -977,6 +980,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
+            if (selectedTab == 4) {
+            }
             item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
                 val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
@@ -991,6 +996,8 @@ private fun AwakeningScreen(
                         Text("Les caractéristiques progressent désormais selon tes répétitions et durées réellement enregistrées.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
                     }
                 }
+            }
+            if (selectedTab == 2) {
             }
             item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
@@ -1031,6 +1038,8 @@ private fun AwakeningScreen(
                         )
                     }
                 }
+            }
+            if (selectedTab == 4) {
             }
             item {
                 val physicalMilestones = listOf(
@@ -1077,6 +1086,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
+            if (selectedTab == 0) {
+            }
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = if (bonusSuspended) Color(0xFF392B24) else Color(0xFF17233C)), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1092,6 +1103,8 @@ private fun AwakeningScreen(
                         Text("XP bonus de régularité : $bonusXp", color = Muted, fontSize = 12.sp)
                     }
                 }
+            }
+            if (selectedTab == 4) {
             }
             if (bossCodex.isNotBlank()) {
                 val codexEntries = bossCodexEntries(bossCodex).sortedByDescending { it.second }
@@ -1120,6 +1133,8 @@ private fun AwakeningScreen(
                         }
                     }
                 }
+            }
+            if (selectedTab == 2) {
             }
             if (mythicRelics.isNotBlank()) {
                 item {
@@ -1158,6 +1173,8 @@ private fun AwakeningScreen(
                     }
                 }
             }
+            if (selectedTab == 0) {
+            }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.LocalFireDepartment, null, tint = Color(0xFFFF9C58))
@@ -1177,6 +1194,7 @@ private fun AwakeningScreen(
                     }
                 }
             }
+            }
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1188,6 +1206,10 @@ private fun AwakeningScreen(
                         }
                     }
                 }
+                }
+            }
+            item {
+                if (selectedTab == 1) {
                 Text("ENTRAÎNEMENT DU JOUR", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1232,7 +1254,9 @@ private fun AwakeningScreen(
                         if (message.isNotBlank()) Text(message, color = Blue, fontSize = 12.sp)
                     }
                 }
+            if (selectedTab == 4) {
             }
+                }
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101A2D)), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1246,6 +1270,37 @@ private fun AwakeningScreen(
                 }
                 SettingsCard(cinematicsEnabled, soundEnabled, mythicMusicEnabled, onCinematicsEnabledChange, onSoundEnabledChange, onMythicMusicEnabledChange)
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+            }
+            }
+        }
+        if (playerClass.isNotBlank()) {
+            NavigationBar(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                containerColor = Color(0xFF0D1526),
+                contentColor = Color.White
+            ) {
+                val destinations = listOf(
+                    Triple("Sanctuaire", "⌂", 0),
+                    Triple("Entraîner", "⚒", 1),
+                    Triple("Arsenal", "✦", 2),
+                    Triple("Tours", "♜", 3),
+                    Triple("Héritage", "♛", 4)
+                )
+                destinations.forEach { destination ->
+                    NavigationBarItem(
+                        selected = selectedTab == destination.third,
+                        onClick = { selectedTab = destination.third },
+                        icon = { Text(destination.second, fontSize = 17.sp) },
+                        label = { Text(destination.first, fontSize = 9.sp, maxLines = 1) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFF8FD6E8),
+                            selectedTextColor = Color(0xFF8FD6E8),
+                            indicatorColor = Color(0xFF20344F),
+                            unselectedIconColor = Muted,
+                            unselectedTextColor = Muted
+                        )
+                    )
+                }
             }
         }
         if (showPerformanceHistory) PerformanceHistoryDialog(
