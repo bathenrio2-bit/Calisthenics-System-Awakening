@@ -345,6 +345,7 @@ class MainActivity : ComponentActivity() {
             var selectedTowerId by rememberSaveable { mutableStateOf("") }
             var selectedTowerFloor by rememberSaveable { mutableIntStateOf(1) }
             var towerProgress by rememberSaveable { mutableStateOf(prefs.getString("tower_progress", "") ?: "") }
+            var divineSeals by rememberSaveable { mutableStateOf(prefs.getString("divine_seals", "") ?: "") }
             var battleDay by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0) + 1) }
             var bestiaryStartDate by rememberSaveable { mutableStateOf(prefs.getString("bestiary_cycle_start", null)) }
             var completedSessions by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0)) }
@@ -414,6 +415,20 @@ class MainActivity : ComponentActivity() {
                         if (previousFloorWins == 0) {
                             towerBonusXp += 60
                             towerRewardMessage = " Premier triomphe à cet étage : +60 XP."
+                            if (selectedTowerFloor == 12) {
+                                val towerTitle = mythicTowers.firstOrNull { it.id == selectedTowerId }?.name ?: "Tour mythique"
+                                val sealEntries = divineSeals.split("|").filter { it.isNotBlank() }.toMutableSet()
+                                if (sealEntries.add(selectedTowerId)) {
+                                    divineSeals = sealEntries.joinToString("|")
+                                    prefs.edit().putString("divine_seals", divineSeals).apply()
+                                    towerBonusXp += 150
+                                    towerRewardMessage += " SCEAU DIVIN OBTENU : $towerTitle (+150 XP)."
+                                    if (sealEntries.size == mythicTowers.size) {
+                                        towerBonusXp += 1500
+                                        towerRewardMessage += " PANTHÉON ABSOLU ! Les 12 sceaux sont réunis : +1500 XP."
+                                    }
+                                }
+                            }
                         }
                         val clearedBefore = towerClearedFloors(towerProgress, selectedTowerId)
                         if (clearedBefore == 12 && previousFloorWins == 0) {
