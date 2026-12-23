@@ -855,6 +855,44 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     } else if (monsterHp > 0 && heroHp > 0) {
                         combatLog = "Tu as évité la frappe de $monsterName."
                     }
+                    // Les boss enchaînent leurs coups à partir de la phase II.
+                    // Une parade réussie interrompt immédiatement toute la séquence.
+                    val followUpCount = if (!isBoss) 0 else if (bossPhase >= 3) 2 else if (bossPhase == 2) 1 else 0
+                    for (chainIndex in 1..followUpCount) {
+                        if (enemyAttackParried || monsterHp <= 0 || heroHp <= 0) break
+                        combatLog = if (bossPhase >= 3) {
+                            "$monsterName poursuit son assaut ! Deuxième vague : esquive ou pare !"
+                        } else {
+                            "$monsterName enchaîne immédiatement ! Prépare une deuxième défense !"
+                        }
+                        delay(if (bossPhase >= 3) 340L else 430L)
+                        if (enemyAttackParried || monsterHp <= 0 || heroHp <= 0) break
+                        enemyAttackImpact += 1
+                        val chainDx = worldPosition[0] - enemyPosition[0]
+                        val chainDz = worldPosition[1] - enemyPosition[1]
+                        val chainDistance = kotlin.math.sqrt(chainDx * chainDx + chainDz * chainDz)
+                        if (chainDistance < bossAttackRange + 0.35f) {
+                            val chainStyleDamage = when (bossAttackStyle) {
+                                "Souffle", "Marée" -> 3
+                                "Plongeon", "Charge" -> 2
+                                else -> 0
+                            }
+                            val chainMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
+                            val chainDamage = ((when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + chainStyleDamage + if (bossRepeatedActionCount >= 3) 4 else 0) - chainMitigation).coerceAtLeast(1)
+                            heroHp = (heroHp - chainDamage).coerceAtLeast(0)
+                            val chainDistanceSafe = chainDistance.coerceAtLeast(0.01f)
+                            heroKnockback[0] = chainDx / chainDistanceSafe * 3.8f
+                            heroKnockback[1] = chainDz / chainDistanceSafe * 3.8f
+                            heroStagger[0] = 0.36f
+                            heroDamageFlash[0] = 1f
+                            cameraShake[0] = 0.17f
+                            cameraShake[1] = 1f
+                            combatLog = "$monsterName te touche dans son enchaînement ! $chainDamage dégâts : brise son rythme avec une parade."
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        } else {
+                            combatLog = "Tu as échappé au coup suivant de $monsterName !"
+                        }
+                    }
                     delay(480)
                     enemyAttackParried = false
                     enemyAttackActive = false
