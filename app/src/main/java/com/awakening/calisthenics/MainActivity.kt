@@ -768,6 +768,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     var bossHazardWarning by remember(day) { mutableStateOf(false) }
     var bossHazardActive by remember(day) { mutableStateOf(false) }
     var bossHazardSerial by remember(day) { mutableIntStateOf(0) }
+    var bossExposed by remember(day) { mutableStateOf(false) }
+    var bossExposureSerial by remember(day) { mutableIntStateOf(0) }
     val bossHazardPosition = remember(day) { floatArrayOf(-2.8f, -2.2f) }
     val haptic = LocalHapticFeedback.current
     fun updateBossPhase() {
@@ -893,7 +895,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     combatLog = "Déflagration du sanctuaire ! Tu subis $damage dégâts. Bouge avant le prochain sceau !"
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 } else {
-                    combatLog = "Tu as échappé à la déflagration du sanctuaire !"
+                    bossExposed = true
+                    bossExposureSerial += 1
+                    combatLog = "ESQUIVE PARFAITE ! $monsterName est exposé : contre-attaque maintenant !"
+                    combatEffectKind = "BossExpose"
+                    combatEffectSerial += 1
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
                 delay(1150L)
                 bossHazardActive = false
@@ -902,6 +909,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
         }
         bossHazardWarning = false
         bossHazardActive = false
+    }
+
+    // Une esquive parfaite d’un sceau ouvre une fenêtre de contre-attaque limitée.
+    LaunchedEffect(bossExposureSerial) {
+        if (bossExposed) {
+            delay(3200L)
+            if (bossExposureSerial == bossExposureSerial) bossExposed = false
+        }
     }
 
     // En combat, le chevalier garde naturellement son épée en position prête.
@@ -1022,7 +1037,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     comboCount = (comboCount + 1).coerceAtMost(5)
                     comboResetSerial += 1
                     val comboMultiplier = 1f + (comboCount - 1) * 0.07f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * if (critical) 1.8f else 1f).toInt()
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
                     combatBonus += 4
@@ -1093,7 +1109,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     "Voleur" -> if (monsterHp <= 40) 1.75f else 1.12f
                     else -> 1.0f
                 }
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier).toInt()
+                val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = if (avatarAwakened) 0.45f else 0.28f
