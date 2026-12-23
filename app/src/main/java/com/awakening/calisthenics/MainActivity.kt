@@ -4098,7 +4098,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 ) { Text("ATTAQUER", fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
             }
 
-            if (showBossIntro && isBoss && monsterHp > 0 && heroHp > 0) {
+            AnimatedVisibility(
+                visible = showBossIntro && isBoss && monsterHp > 0 && heroHp > 0,
+                enter = fadeIn(animationSpec = tween(durationMillis = 450)) +
+                    scaleIn(initialScale = 0.88f, animationSpec = tween(durationMillis = 550))
+            ) {
                 Box(
                     Modifier.align(Alignment.Center).fillMaxWidth(0.90f)
                         .background(Color(0xF20A0D16), RoundedCornerShape(24.dp))
