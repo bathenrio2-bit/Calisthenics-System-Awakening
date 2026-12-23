@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -391,6 +392,7 @@ class MainActivity : ComponentActivity() {
                 selectedTowerId = selectedTowerId,
                 towerProgress = towerProgress,
                 onOpenTowers = { showTowers = true },
+                onCloseTowers = { showTowers = false },
                 onEnterTower = { towerId, floor -> selectedTowerId = towerId; selectedTowerFloor = floor; showTowers = false; showBattle = true; showReward = false },
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
@@ -529,6 +531,7 @@ class MainActivity : ComponentActivity() {
                                 rewardBody = "Ta discipline fait progresser ton personnage. Continue ainsi."
                             }
                         }
+                        selectedTowerId = ""
                         showBattle = true
                         showReward = false
                     }
@@ -543,7 +546,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, towerProgress: String, onOpenTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, towerProgress: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -742,7 +745,7 @@ private fun AwakeningScreen(
             }
         }
         if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, onBattleVictory)
-        if (showTowers) MythicTowerDialog(towerProgress, onDismiss = onOpenTowers, onEnter = onEnterTower)
+        if (showTowers) MythicTowerDialog(towerProgress, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
@@ -881,6 +884,83 @@ private fun ExerciseRow(name: String, detail: String) {
 }
 
 
+
+@Composable
+private fun MythicTowerDialog(
+    progress: String,
+    onDismiss: () -> Unit,
+    onEnter: (String, Int) -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.88f),
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF0D121D),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF8F7048))
+        ) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("LES TOURS MYTHIQUES", color = Color(0xFFE2C18A), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                        Text("12 panthéons • 144 divinités • accès libre", color = Muted, fontSize = 10.sp)
+                    }
+                    TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFFD5B47D), fontSize = 10.sp) }
+                }
+                Text("Choisis une mythologie, puis le dieu ou la déesse de l'étage que tu souhaites défier. Aucun niveau minimum n'est requis.", color = Color(0xFFD0D2D8), fontSize = 11.sp)
+                mythicTowers.forEach { tower ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF171F2E)),
+                        shape = RoundedCornerShape(15.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(tower.symbol, fontSize = 23.sp)
+                                Spacer(Modifier.width(9.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(tower.name, color = Color(0xFFE8D6B8), fontSize = 13.sp, fontWeight = FontWeight.Black)
+                                    Text(tower.culture, color = Muted, fontSize = 9.sp)
+                                }
+                                Text("12 ÉTAGES", color = Color(0xFFD5B47D), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                tower.deities.forEachIndexed { index, deity ->
+                                    val floor = index + 1
+                                    val wins = towerWins(progress, tower.id, floor)
+                                    OutlinedButton(
+                                        onClick = { onEnter(tower.id, floor) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            contentColor = if (wins > 0) Color(0xFFB8DDAA) else Color(0xFFE0D5C4)
+                                        ),
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            1.dp,
+                                            if (wins > 0) Color(0xFF668E62) else Color(0xFF485366)
+                                        )
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("ÉTAGE $floor", fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                            Text(deity.first, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(if (wins > 0) "✓ $wins victoire(s)" else "DÉFI LIBRE", fontSize = 7.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, onVictory: (Int, String, String) -> Unit) {
