@@ -1383,6 +1383,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 "Voleur" -> Color(0xFFC28BFF)
                 else -> Color(0xFFC6A77A)
             }
+            val classSigil = when (playerClass) {
+                "Mage" -> "✧"
+                "Guerrier" -> "⬟"
+                "Chevalier de la mort" -> "☠"
+                "Voleur" -> "✦"
+                else -> "◆"
+            }
             Canvas(Modifier.fillMaxSize()) {
                 // Signature visuelle persistante de la classe : halo et sceau dédiés.
                 val sigilCenter = Offset(size.width * 0.5f, size.height * 0.69f)
@@ -1420,6 +1427,43 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     "Voleur" -> {
                         drawLine(classAccent.copy(alpha = 0.65f), Offset(sigilCenter.x - sigilRadius * 0.9f, sigilCenter.y + sigilRadius * 0.8f), Offset(sigilCenter.x + sigilRadius * 0.9f, sigilCenter.y - sigilRadius * 0.8f), 3f)
                         drawLine(classAccent.copy(alpha = 0.55f), Offset(sigilCenter.x - sigilRadius * 0.55f, sigilCenter.y - sigilRadius * 0.85f), Offset(sigilCenter.x + sigilRadius * 0.55f, sigilCenter.y + sigilRadius * 0.85f), 2f)
+                    }
+                }
+                // Effets ambiants propres à chaque classe, animés sans géométrie 3D supplémentaire.
+                when (playerClass) {
+                    "Mage" -> {
+                        for (i in 0 until 7) {
+                            val angle = atmospherePhase * 6.283f + i * (Math.PI.toFloat() * 2f / 7f)
+                            val orbit = sigilRadius * (1.45f + (i % 3) * 0.22f)
+                            val point = Offset(sigilCenter.x + kotlin.math.cos(angle) * orbit, sigilCenter.y + kotlin.math.sin(angle) * orbit)
+                            drawCircle(classAccent.copy(alpha = 0.65f), 2.2f + (i % 2), point)
+                            drawLine(classAccent.copy(alpha = 0.20f), sigilCenter, point, 1f)
+                        }
+                    }
+                    "Guerrier" -> {
+                        for (i in 0 until 6) {
+                            val drift = (atmospherePhase + i * 0.17f) % 1f
+                            val x = sigilCenter.x + (i - 2.5f) * sigilRadius * 0.42f
+                            val y = sigilCenter.y + sigilRadius * (1.65f + drift * 0.9f)
+                            drawLine(classAccent.copy(alpha = (1f - drift) * 0.7f), Offset(x - 5f, y + 8f), Offset(x + 4f, y - 8f), 2.4f, cap = StrokeCap.Round)
+                        }
+                    }
+                    "Chevalier de la mort" -> {
+                        for (i in 0 until 5) {
+                            val drift = (atmospherePhase + i * 0.2f) % 1f
+                            val angle = i * 1.256f + atmospherePhase * 1.4f
+                            val x = sigilCenter.x + kotlin.math.cos(angle) * sigilRadius * (1.5f + drift * 0.5f)
+                            val y = sigilCenter.y + kotlin.math.sin(angle) * sigilRadius * (1.5f + drift * 0.5f)
+                            drawCircle(classAccent.copy(alpha = (1f - drift) * 0.62f), 3f + drift * 2f, Offset(x, y))
+                        }
+                    }
+                    "Voleur" -> {
+                        for (i in 0 until 4) {
+                            val drift = (atmospherePhase + i * 0.23f) % 1f
+                            val x = sigilCenter.x + (i - 1.5f) * sigilRadius * 0.55f
+                            val y = sigilCenter.y - sigilRadius * (1.8f - drift * 0.5f)
+                            drawLine(classAccent.copy(alpha = (1f - drift) * 0.7f), Offset(x - 14f, y + 7f), Offset(x + 14f, y - 7f), 2f, cap = StrokeCap.Round)
+                        }
                     }
                 }
                 // Voiles de brume froide au ras de l'écran.
@@ -1651,7 +1695,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("$classSigil  ${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
                 LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
@@ -1684,6 +1728,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 Column(
                     Modifier.align(Alignment.Center).fillMaxWidth(0.86f)
                         .background(Color(0xF20D1017), RoundedCornerShape(18.dp))
+                        .border(1.dp, classAccent.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -1754,7 +1799,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500) { Text(if (playerXp >= 500) "✦ $classPowerName" else "✦ 500 XP", fontSize = 8.sp) }
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500, colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.24f), contentColor = classAccent)) { Text(if (playerXp >= 500) "$classSigil $classPowerName" else "$classSigil 500 XP", fontSize = 8.sp, fontWeight = FontWeight.Bold) }
                     FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
                     FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("ESQUIVE", fontSize = 9.sp) }
                 }
@@ -1762,7 +1807,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     onClick = { strike("Attaque") },
                     enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration",
                     modifier = Modifier.size(width = 164.dp, height = 58.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF63352F), contentColor = Color(0xFFFFE8D8))
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.30f), contentColor = classAccent)
                 ) { Text("ATTAQUER", fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
             }
 
