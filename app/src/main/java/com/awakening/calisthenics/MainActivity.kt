@@ -187,6 +187,14 @@ private fun bossMasteryNextMilestone(wins: Int): String = when {
     else -> "Première victoire requise"
 }
 
+private fun bossBountyPercent(wins: Int): Int = when {
+    wins >= 20 -> 20
+    wins >= 10 -> 15
+    wins >= 5 -> 10
+    wins >= 3 -> 5
+    else -> 0
+}
+
 private fun relicMasteryPoints(serialized: String, relic: String): Int =
     if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -290,7 +298,11 @@ class MainActivity : ComponentActivity() {
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName, bossName ->
-                    totalXp += gainedXp
+                    val previousBossWins = if (bossName.isNotBlank()) bossCodexEntries(bossCodex).firstOrNull { it.first == bossName }?.second ?: 0 else 0
+                    val bountyPercent = bossBountyPercent(previousBossWins)
+                    val bountyXp = if (bossName.isNotBlank()) gainedXp * bountyPercent / 100 else 0
+                    val totalBattleXp = gainedXp + bountyXp
+                    totalXp += totalBattleXp
                     if (relicName.isNotBlank() && !mythicRelics.split("|").contains(relicName)) {
                         mythicRelics = listOf(mythicRelics, relicName).filter { it.isNotBlank() }.joinToString("|")
                         prefs.edit().putString("mythic_relics", mythicRelics).apply()
@@ -302,17 +314,17 @@ class MainActivity : ComponentActivity() {
                         relicMastery = (entries + "$equippedRelic=$updatedPoints").joinToString("|")
                         prefs.edit().putString("relic_mastery", relicMastery).apply()
                     }
-                    rewardXp += gainedXp
+                    rewardXp += totalBattleXp
                     if (bossName.isNotBlank()) {
                         val entries = bossCodexEntries(bossCodex).toMutableList()
-                        val previousWins = entries.firstOrNull { it.first == bossName }?.second ?: 0
                         entries.removeAll { it.first == bossName }
-                        entries.add(bossName to (previousWins + 1))
+                        entries.add(bossName to (previousBossWins + 1))
                         bossCodex = entries.joinToString("|") { "${it.first}=${it.second}" }
                         prefs.edit().putString("boss_codex", bossCodex).apply()
                     }
                     rewardTitle = "MONSTRE VAINCU"
-                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."} Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience."
+                    val bountyMessage = if (bountyXp > 0) " Contrat de chasse : +$bountyXp XP supplémentaires (prime +$bountyPercent %)." else if (bossName.isNotBlank()) " Contrat de chasse enregistré : prochaine prime débloquée après 3 victoires contre ce boss." else ""
+                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."}$bountyMessage Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience.$bountyMessage"
                     saveProgress()
                     showBattle = false
                     showReward = cinematicsEnabled
@@ -511,8 +523,9 @@ private fun AwakeningScreen(
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                         Text(bossMasteryLabel(wins), color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                                        Text(bossMasteryNextMilestone(wins), color = Muted, fontSize = 9.sp)
+                                        Text("PRIME +${bossBountyPercent(wins)} % XP", color = Color(0xFF8FD6A8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
+                                    Text(bossMasteryNextMilestone(wins), color = Muted, fontSize = 9.sp)
                                     LinearProgressIndicator(progress = { bossMasteryProgress(wins).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(3.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF343944))
                                 }
                             }
