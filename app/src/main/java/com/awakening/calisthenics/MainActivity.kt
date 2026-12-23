@@ -390,6 +390,7 @@ class MainActivity : ComponentActivity() {
                 bossCodex = bossCodex,
                 showTowers = showTowers,
                 selectedTowerId = selectedTowerId,
+                selectedTowerFloor = selectedTowerFloor,
                 towerProgress = towerProgress,
                 onOpenTowers = { showTowers = true },
                 onCloseTowers = { showTowers = false },
@@ -546,7 +547,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, towerProgress: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, showTowers: Boolean, selectedTowerId: String, selectedTowerFloor: Int, towerProgress: String, onOpenTowers: () -> Unit, onCloseTowers: () -> Unit, onEnterTower: (String, Int) -> Unit, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
