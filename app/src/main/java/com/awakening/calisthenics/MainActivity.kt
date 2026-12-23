@@ -152,6 +152,41 @@ private fun bossCodexTitle(totalWins: Int): String = when {
     else -> "AUCUN BOSS VAINCU"
 }
 
+private fun bossMasteryRank(wins: Int): Int = when {
+    wins >= 20 -> 5
+    wins >= 10 -> 4
+    wins >= 5 -> 3
+    wins >= 3 -> 2
+    wins >= 1 -> 1
+    else -> 0
+}
+
+private fun bossMasteryLabel(wins: Int): String = when (bossMasteryRank(wins)) {
+    5 -> "FLÉAU"
+    4 -> "LÉGENDAIRE"
+    3 -> "VÉTÉRAN"
+    2 -> "CONFIRMÉ"
+    1 -> "INITIÉ"
+    else -> "INCONNU"
+}
+
+private fun bossMasteryProgress(wins: Int): Float = when {
+    wins >= 20 -> 1f
+    wins >= 10 -> (wins - 10) / 10f
+    wins >= 5 -> (wins - 5) / 5f
+    wins >= 3 -> (wins - 3) / 2f
+    else -> wins.coerceAtLeast(0) / 3f
+}
+
+private fun bossMasteryNextMilestone(wins: Int): String = when {
+    wins >= 20 -> "Maîtrise maximale atteinte"
+    wins >= 10 -> "Prochain rang : 20 victoires"
+    wins >= 5 -> "Prochain rang : 10 victoires"
+    wins >= 3 -> "Prochain rang : 5 victoires"
+    wins >= 1 -> "Prochain rang : 3 victoires"
+    else -> "Première victoire requise"
+}
+
 private fun relicMasteryPoints(serialized: String, relic: String): Int =
     if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -469,9 +504,16 @@ private fun AwakeningScreen(
                             Text("$totalBossWins victoire(s) mythique(s) enregistrée(s)", color = Muted, fontSize = 10.sp)
                             LinearProgressIndicator(progress = { (codexEntries.size / 10f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(4.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF343944))
                             codexEntries.forEach { (name, wins) ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text(name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("×$wins", color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Text(name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                        Text("×$wins", color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Text(bossMasteryLabel(wins), color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                                        Text(bossMasteryNextMilestone(wins), color = Muted, fontSize = 9.sp)
+                                    }
+                                    LinearProgressIndicator(progress = { bossMasteryProgress(wins).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(3.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF343944))
                                 }
                             }
                         }
