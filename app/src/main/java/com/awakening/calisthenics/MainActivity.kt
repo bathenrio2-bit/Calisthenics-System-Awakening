@@ -770,6 +770,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     var bossHazardSerial by remember(day) { mutableIntStateOf(0) }
     var bossExposed by remember(day) { mutableStateOf(false) }
     var bossExposureSerial by remember(day) { mutableIntStateOf(0) }
+    // Le boss observe les habitudes du joueur et adapte brièvement ses ripostes.
+    var bossLastPlayerAction by remember(day) { mutableStateOf("") }
+    var bossRepeatedActionCount by remember(day) { mutableIntStateOf(0) }
     val bossHazardPosition = remember(day) { floatArrayOf(-2.8f, -2.2f) }
     val haptic = LocalHapticFeedback.current
     fun updateBossPhase() {
@@ -811,6 +814,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     enemyAttackActive = true
                     combatLog = if (!isBoss) {
                         "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
+                    } else if (bossRepeatedActionCount >= 3) {
+                        "$monsterName a compris ton rythme et prépare une contre-attaque ! Varie tes actions."
                     } else when (bossAttackStyle) {
                         "Souffle" -> "$monsterName aspire l'air : souffle dévastateur imminent !"
                         "Plongeon" -> "$monsterName prend son envol : prépare-toi à esquiver son plongeon !"
@@ -833,7 +838,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                             else -> 0
                         }
                         val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
-                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage)) - classMitigation).coerceAtLeast(1)
+                        val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
+                        val incomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage)) - classMitigation).coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
@@ -1018,6 +1024,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
 
     fun strike(action: String) {
         if (monsterHp <= 0 || heroHp <= 0 || chosenAction != "Exploration") return
+        if (isBoss) {
+            if (bossLastPlayerAction == action) {
+                bossRepeatedActionCount = (bossRepeatedActionCount + 1).coerceAtMost(5)
+            } else {
+                bossLastPlayerAction = action
+                bossRepeatedActionCount = 1
+            }
+        }
         when (action) {
             "Attaque" -> {
                 val dx = enemyPosition[0] - worldPosition[0]
@@ -1070,8 +1084,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
                     combatBonus += 6
+                    if (isBoss) {
+                        bossExposed = true
+                        bossExposureSerial += 1
+                        combatEffectKind = "BossExpose"
+                        combatEffectSerial += 1
+                    }
+                    bossRepeatedActionCount = 0
                     updateBossPhase()
-                    combatLog = "PARADE PARFAITE ! Contre immédiat : le gardien est repoussé."
+                    combatLog = if (isBoss) "PARADE PARFAITE ! Le boss est vulnérable : profite de l'ouverture !" else "PARADE PARFAITE ! Contre immédiat : le gardien est repoussé."
                 } else {
                     combatLog = "Garde levée trop tôt : attends le signal d'attaque pour parer."
                 }
