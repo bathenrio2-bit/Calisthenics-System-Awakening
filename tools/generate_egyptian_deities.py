@@ -25,7 +25,7 @@ def rod(s,n,a,b,r,c):
  m=trimesh.creation.cylinder(radius=r,height=float((d@d)**.5),sections=12)
  m.apply_transform(trimesh.geometry.align_vectors([0,0,1],d));m.apply_translation((a+b)/2);add(s,n,m,c,.65)
 def cone(s,n,a,b,r,c):
- a=trimesh.util.array(a);b=trimesh.util.array(b);d=b-a
+ a=np.asarray(a, dtype=float);b=np.asarray(b, dtype=float);d=b-a
  m=trimesh.creation.cone(radius=r,height=float((d@d)**.5),sections=12)
  m.apply_transform(trimesh.geometry.align_vectors([0,0,1],d));m.apply_translation((a+b)/2);add(s,n,m,c,.6)
 def ring(s,n,p,R,r,c):
