@@ -3435,7 +3435,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 enemyModel?.let { model ->
                     ModelNode(
-                        modelInstance = model, scaleToUnits = if (isBoss) 2.42f else 2.12f,
+                        modelInstance = model, scaleToUnits = if (isBoss) 2.68f else 2.12f,
                         position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1]),
                         autoAnimate = true, apply = { enemyModelNode = this }
                     )
