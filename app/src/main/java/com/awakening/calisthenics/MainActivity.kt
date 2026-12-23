@@ -122,18 +122,45 @@ private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String
 
 
 
-private fun relicPassiveDescription(relic: String): String = when (relic) {
-    "Cœur solaire d'Amon" -> "+18 PV maximum • survivabilité solaire"
-    "Perle du dragon céleste" -> "+0,45 m de portée d'esquive"
-    "Rune éternelle d'Yggdrasil" -> "−5 dégâts reçus à chaque impact"
-    "Serment des anciens menhirs" -> "+8 PV supplémentaires lors d'une parade parfaite"
-    "Disque du soleil jaguar" -> "Les combos gagnent 6 % de dégâts supplémentaires par frappe"
-    "Sceau astral de Babylone" -> "+18 % de dégâts avec le pouvoir éveillé"
-    "Lotus immortel de Vishnu" -> "Le pouvoir restaure aussi 25 % des dégâts infligés en PV"
-    "Écaille sacrée du Bakunawa" -> "Les attaques de base rendent 12 % des dégâts en PV"
-    "Masque ancestral des esprits" -> "+8 PV restaurés lors d'une esquive"
-    "Lauriers d'or de l'Olympe" -> "+10 % de dégâts contre les boss"
+
+private fun relicMasteryPoints(serialized: String, relic: String): Int =
+    if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
+        ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
+private fun relicMasteryLevel(points: Int): Int = when {
+    points >= 9 -> 4
+    points >= 5 -> 3
+    points >= 2 -> 2
+    else -> 1
+}
+
+private fun relicMasteryProgress(points: Int): Float = when {
+    points >= 9 -> 1f
+    points >= 5 -> (points - 5) / 4f
+    points >= 2 -> (points - 2) / 3f
+    else -> points / 2f
+}
+
+private fun relicMasteryLabel(points: Int): String {
+    val roman = listOf("I", "II", "III", "IV")[relicMasteryLevel(points) - 1]
+    return "MAÎTRISE $roman • $points victoire(s) de boss"
+}
+
+private fun relicPassiveDescription(relic: String, mastery: Int = 1): String {
+    val rank = mastery.coerceIn(1, 4)
+    return when (relic) {
+    "Cœur solaire d'Amon" -> "+${18 + (rank - 1) * 4} PV maximum • survivabilité solaire"
+    "Perle du dragon céleste" -> "+${"%.2f".format(0.35f + rank * 0.10f)} m de portée d'esquive"
+    "Rune éternelle d'Yggdrasil" -> "−${4 + rank} dégâts reçus à chaque impact"
+    "Serment des anciens menhirs" -> "+${6 + rank * 2} PV supplémentaires lors d'une parade parfaite"
+    "Disque du soleil jaguar" -> "Les combos gagnent ${5 + rank} % de dégâts supplémentaires par frappe"
+    "Sceau astral de Babylone" -> "+${15 + rank * 3} % de dégâts avec le pouvoir éveillé"
+    "Lotus immortel de Vishnu" -> "Le pouvoir restaure aussi ${22 + rank * 3} % des dégâts infligés en PV"
+    "Écaille sacrée du Bakunawa" -> "Les attaques de base rendent ${10 + rank * 2} % des dégâts en PV"
+    "Masque ancestral des esprits" -> "+${6 + rank * 2} PV restaurés lors d'une esquive"
+    "Lauriers d'or de l'Olympe" -> "+${8 + rank * 2} % de dégâts contre les boss"
     else -> "Aucun pouvoir passif identifié"
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -162,6 +189,7 @@ class MainActivity : ComponentActivity() {
             var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
             var mythicRelics by rememberSaveable { mutableStateOf(prefs.getString("mythic_relics", "") ?: "") }
             var equippedRelic by rememberSaveable { mutableStateOf(prefs.getString("equipped_mythic_relic", "") ?: "") }
+            var relicMastery by rememberSaveable { mutableStateOf(prefs.getString("relic_mastery", "") ?: "") }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -192,6 +220,7 @@ class MainActivity : ComponentActivity() {
                 playerClass = playerClass,
                 mythicRelics = mythicRelics,
                 equippedRelic = equippedRelic,
+                relicMastery = relicMastery,
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName ->
@@ -200,9 +229,16 @@ class MainActivity : ComponentActivity() {
                         mythicRelics = listOf(mythicRelics, relicName).filter { it.isNotBlank() }.joinToString("|")
                         prefs.edit().putString("mythic_relics", mythicRelics).apply()
                     }
+                    val masteryGain = if (relicName.isNotBlank() && equippedRelic.isNotBlank()) 1 else 0
+                    if (masteryGain > 0) {
+                        val updatedPoints = relicMasteryPoints(relicMastery, equippedRelic) + masteryGain
+                        val entries = relicMastery.split("|").filter { it.contains("=") && it.substringBefore("=") != equippedRelic }
+                        relicMastery = (entries + "$equippedRelic=$updatedPoints").joinToString("|")
+                        prefs.edit().putString("relic_mastery", relicMastery).apply()
+                    }
                     rewardXp += gainedXp
                     rewardTitle = "MONSTRE VAINCU"
-                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience."
+                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."} Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience."
                     saveProgress()
                     showBattle = false
                     showReward = cinematicsEnabled
@@ -317,7 +353,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -392,21 +428,28 @@ private fun AwakeningScreen(
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(if (equippedRelic.isNotBlank()) "RELIQUE ÉQUIPÉE" else "AUCUNE RELIQUE ÉQUIPÉE", color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Black)
                                     Text(if (equippedRelic.isNotBlank()) equippedRelic else "Choisis un artefact pour renforcer ton héros.", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    if (equippedRelic.isNotBlank()) Text(relicPassiveDescription(equippedRelic), color = Color(0xFFB8E8D0), fontSize = 11.sp)
+                                    if (equippedRelic.isNotBlank()) {
+                                        val equippedPoints = relicMasteryPoints(relicMastery, equippedRelic)
+                                        Text(relicPassiveDescription(equippedRelic, relicMasteryLevel(equippedPoints)), color = Color(0xFFB8E8D0), fontSize = 11.sp)
+                                        Text(relicMasteryLabel(equippedPoints), color = Color(0xFFFFD166), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        LinearProgressIndicator(progress = { relicMasteryProgress(equippedPoints) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF453A4F))
+                                    }
                                 }
                             }
                             mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(relic, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        Text(if (relic == equippedRelic) "ÉQUIPÉE • ${relicPassiveDescription(relic)}" else relicPassiveDescription(relic), color = if (relic == equippedRelic) Color(0xFFB8E8D0) else Muted, fontSize = 10.sp)
+                                        val points = relicMasteryPoints(relicMastery, relic)
+                                        Text(relicMasteryLabel(points), color = if (relic == equippedRelic) Color(0xFFFFD166) else Muted, fontSize = 9.sp)
+                                        Text(relicPassiveDescription(relic, relicMasteryLevel(points)), color = if (relic == equippedRelic) Color(0xFFB8E8D0) else Muted, fontSize = 10.sp)
                                     }
                                     FilledTonalButton(onClick = { onEquipRelic(if (relic == equippedRelic) "" else relic) }) {
                                         Text(if (relic == equippedRelic) "RETIRER" else "ÉQUIPER", fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
-                            Text("Une seule relique peut être portée à la fois. Chaque artefact possède désormais un pouvoir passif unique.", color = Muted, fontSize = 11.sp)
+                            Text("Une seule relique peut être portée à la fois. Chaque victoire contre un boss fait progresser la maîtrise de la relique équipée. Les rangs II, III et IV renforcent son pouvoir.", color = Muted, fontSize = 11.sp)
                         }
                     }
                 }
@@ -468,7 +511,7 @@ private fun AwakeningScreen(
                 Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
             }
         }
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), onBattleVictory)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
@@ -609,7 +652,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, onVictory: (Int, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, onVictory: (Int, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -781,6 +824,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     }
     val baseHeroMaxHp = when (playerClass) { "Chevalier de la mort" -> 120; "Guerrier" -> 110; "Voleur" -> 95; else -> 85 }
     val relicEquipped = equippedRelic.isNotBlank()
+    val relicRank = relicMasteryLevel(relicMasteryPoints)
     val relicPower = when (equippedRelic) {
         "Cœur solaire d'Amon" -> "solar"
         "Perle du dragon céleste" -> "dragon"
@@ -794,7 +838,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         "Lauriers d'or de l'Olympe" -> "olympus"
         else -> ""
     }
-    val heroMaxHp = baseHeroMaxHp + if (relicPower == "solar") 18 else 0
+    val heroMaxHp = baseHeroMaxHp + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     var monsterHp by rememberSaveable(day) { mutableIntStateOf(100) }
     var heroHp by rememberSaveable(day, playerClass, equippedRelic) { mutableIntStateOf(heroMaxHp) }
     var bossPhase by rememberSaveable(day) { mutableIntStateOf(1) }
@@ -916,7 +960,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             else -> 0
                         }
                         val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
-                        val relicMitigation = if (relicPower == "yggdrasil") 5 else 0
+                        val relicMitigation = if (relicPower == "yggdrasil") 4 + relicRank else 0
                         val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
                         val ultimateDamage = if (bossUltimateStrike) 12 else 0
                         val relicGuard = 0
@@ -1177,14 +1221,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val comboMultiplier = 1f + (comboCount - 1) * 0.07f
                     val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                     val relicDamageMultiplier = when (relicPower) {
-                        "jaguar" -> 1f + (comboCount - 1) * 0.06f
-                        "olympus" -> if (isBoss) 1.10f else 1f
+                        "jaguar" -> 1f + (comboCount - 1) * (0.05f + relicRank * 0.01f)
+                        "olympus" -> if (isBoss) 1f + (0.08f + relicRank * 0.02f) else 1f
                         else -> 1f
                     }
                     val dealtDamage = (baseDamage * classDamage * comboMultiplier * exposureMultiplier * relicDamageMultiplier * if (critical) 1.8f else 1f).toInt()
                     monsterHp = (monsterHp - dealtDamage).coerceAtLeast(0)
                     if (playerClass == "Chevalier de la mort") heroHp = (heroHp + 5).coerceAtMost(heroMaxHp)
-                    if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * 0.12f).toInt()).coerceAtMost(heroMaxHp)
+                    if (relicPower == "bakunawa") heroHp = (heroHp + (dealtDamage * (0.10f + relicRank * 0.02f)).toInt()).coerceAtMost(heroMaxHp)
                     combatBonus += 4
                     combatLog = when {
                         critical -> "COUP CRITIQUE ! La lame du voleur frappe un point vital. COMBO x$comboCount !"
@@ -1209,7 +1253,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     enemyStagger[0] = 0.38f
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
-                    val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 8 else 0
+                    val guardHeal = (if (playerXp >= 500) 12 else 8) + if (relicPower == "menhir") 6 + relicRank * 2 else 0
                     val counterDamage = if (playerXp >= 1500) 18 else 12
                     heroHp = (heroHp + guardHeal).coerceAtMost(heroMaxHp)
                     monsterHp = (monsterHp - counterDamage).coerceAtLeast(0)
@@ -1261,14 +1305,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     else -> 1.0f
                 }
                 val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
-                val relicPowerMultiplier = if (relicPower == "babylon") 1.18f else 1f
+                val relicPowerMultiplier = if (relicPower == "babylon") 1f + 0.15f + relicRank * 0.03f else 1f
                 val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * exposureMultiplier * relicPowerMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = if (avatarAwakened) 0.45f else 0.28f
                     heroHp = (heroHp + (powerDamage * drainRatio).toInt()).coerceAtMost(heroMaxHp)
                 }
-                if (relicPower == "lotus") heroHp = (heroHp + (powerDamage * 0.25f).toInt()).coerceAtMost(heroMaxHp)
+                if (relicPower == "lotus") heroHp = (heroHp + (powerDamage * (0.22f + relicRank * 0.03f)).toInt()).coerceAtMost(heroMaxHp)
                 combatBonus += if (avatarAwakened) 12 else 8
                 updateBossPhase()
                 combatLog = when {
@@ -1288,13 +1332,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
             }
             "Esquive" -> {
-                val dodgeDistance = (if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f) + if (relicPower == "dragon") 0.45f else 0f
+                val dodgeDistance = (if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f) + if (relicPower == "dragon") 0.35f + relicRank * 0.10f else 0f
                 worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-4.8f, 4.8f)
                 worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-4.2f, 4.2f)
                 movementVelocity[0] = facingDirection[0] * if (playerXp >= 1500) 2.5f else 1.8f
                 movementVelocity[1] = facingDirection[1] * if (playerXp >= 1500) 2.5f else 1.8f
                 if (playerClass != "Mage") heroHp = (heroHp + if (playerXp >= 1500) 5 else 3).coerceAtMost(heroMaxHp)
-                if (relicPower == "mask") heroHp = (heroHp + 8).coerceAtMost(heroMaxHp)
+                if (relicPower == "mask") heroHp = (heroHp + 6 + relicRank * 2).coerceAtMost(heroMaxHp)
                 combatBonus += 3
                 combatLog = "Tu esquives et te replaces sur le flanc."
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
