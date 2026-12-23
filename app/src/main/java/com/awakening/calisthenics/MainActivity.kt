@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
             var cinematicsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("cinematics_enabled", true)) }
             var soundEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
             var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
+            var mythicRelics by rememberSaveable { mutableStateOf(prefs.getString("mythic_relics", "") ?: "") }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -173,12 +174,17 @@ class MainActivity : ComponentActivity() {
                 showBattle = showBattle,
                 battleDay = battleDay,
                 playerClass = playerClass,
+                mythicRelics = mythicRelics,
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
-                onBattleVictory = { gainedXp ->
+                onBattleVictory = { gainedXp, relicName ->
                     totalXp += gainedXp
+                    if (relicName.isNotBlank() && !mythicRelics.split("|").contains(relicName)) {
+                        mythicRelics = listOf(mythicRelics, relicName).filter { it.isNotBlank() }.joinToString("|")
+                        prefs.edit().putString("mythic_relics", mythicRelics).apply()
+                    }
                     rewardXp += gainedXp
                     rewardTitle = "MONSTRE VAINCU"
-                    rewardBody = "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience."
+                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience."
                     saveProgress()
                     showBattle = false
                     showReward = cinematicsEnabled
@@ -293,7 +299,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, onClassSelected: (String) -> Unit, onBattleVictory: (Int) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -356,6 +362,23 @@ private fun AwakeningScreen(
                             color = Color.White, fontSize = 13.sp
                         )
                         Text("XP bonus de régularité : $bonusXp", color = Muted, fontSize = 12.sp)
+                    }
+                }
+            }
+            if (mythicRelics.isNotBlank()) {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("RELIQUES MYTHIQUES • ${mythicRelics.split("|").size}", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+                            mythicRelics.split("|").filter { it.isNotBlank() }.forEach { relic ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("✦", color = Color(0xFFFFD166), fontSize = 18.sp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(relic, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                            Text("Chaque victoire contre un boss peut révéler une relique unique. Les doublons ne sont pas ajoutés.", color = Muted, fontSize = 11.sp)
+                        }
                     }
                 }
             }
@@ -557,7 +580,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVictory: (Int) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVictory: (Int, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -2425,7 +2448,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     Text(if (monsterHp <= 0) "VICTOIRE" else "VOUS ÊTES TOMBÉ", color = Color(0xFFD5B47D), fontSize = 23.sp, fontWeight = FontWeight.Black)
                     Text(if (monsterHp <= 0) "$monsterName vaincu" else "Le gardien demeure dans l'arène.", color = Color.White, fontSize = 12.sp)
                     if (monsterHp <= 0) {
-                        FilledTonalButton(onClick = { onVictory(reward) }) { Text("RÉCUPÉRER LE BUTIN • +$reward XP") }
+                        FilledTonalButton(onClick = {
+                            val relic = if (isBoss) when (arenaTheme) {
+                                "egypt" -> "Cœur solaire d'Amon"
+                                "east_asian" -> "Perle du dragon céleste"
+                                "nordic", "arctic" -> "Rune éternelle d'Yggdrasil"
+                                "celtic" -> "Serment des anciens menhirs"
+                                "mesoamerican" -> "Disque du soleil jaguar"
+                                "ancient_east" -> "Sceau astral de Babylone"
+                                "indian" -> "Lotus immortel de Vishnu"
+                                "tropical" -> "Écaille sacrée du Bakunawa"
+                                "african" -> "Masque ancestral des esprits"
+                                "classical" -> "Lauriers d'or de l'Olympe"
+                                else -> "Fragment du cœur abyssal"
+                            } else ""
+                            onVictory(reward, relic)
+                        }) { Text(if (isBoss) "RÉCUPÉRER LE BUTIN MYTHIQUE • +$reward XP" else "RÉCUPÉRER LE BUTIN • +$reward XP") }
                     } else {
                         FilledTonalButton(onClick = {
                             heroHp = heroMaxHp
