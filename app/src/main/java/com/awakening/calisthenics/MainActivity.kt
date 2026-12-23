@@ -764,6 +764,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     var enemyAttackActive by remember(day) { mutableStateOf(false) }
     var enemyAttackParried by remember(day) { mutableStateOf(false) }
     var showSkillTree by rememberSaveable(day) { mutableStateOf(false) }
+    // Les boss peuvent éveiller des zones dangereuses dans leur sanctuaire.
+    var bossHazardWarning by remember(day) { mutableStateOf(false) }
+    var bossHazardActive by remember(day) { mutableStateOf(false) }
+    var bossHazardSerial by remember(day) { mutableIntStateOf(0) }
+    val bossHazardPosition = remember(day) { floatArrayOf(-2.8f, -2.2f) }
     val haptic = LocalHapticFeedback.current
     fun updateBossPhase() {
         if (!isBoss || monsterHp <= 0) return
@@ -851,6 +856,54 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             }
         }
     }
+    // Cycle de zones telluriques : avertissement lisible, activation, puis récupération.
+    // Les quatre emplacements sont en périphérie et ne bloquent jamais les commandes tactiles.
+    LaunchedEffect(day, isBoss) {
+        if (isBoss) {
+            val hazardSpots = listOf(
+                -2.8f to -2.2f, 2.8f to -2.2f,
+                -2.8f to 2.2f, 2.8f to 2.2f
+            )
+            while (monsterHp > 0 && heroHp > 0) {
+                delay(if (bossPhase == 3) 4300L else if (bossPhase == 2) 5200L else 6500L)
+                if (monsterHp <= 0 || heroHp <= 0) break
+                val spot = hazardSpots[bossHazardSerial % hazardSpots.size]
+                bossHazardPosition[0] = spot.first
+                bossHazardPosition[1] = spot.second
+                bossHazardWarning = true
+                combatLog = "Le sanctuaire se fissure ! Une zone d'énergie va exploser : éloigne-toi."
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                delay(1350L)
+                if (monsterHp <= 0 || heroHp <= 0) break
+                bossHazardWarning = false
+                bossHazardActive = true
+                val hazardDx = worldPosition[0] - bossHazardPosition[0]
+                val hazardDz = worldPosition[1] - bossHazardPosition[1]
+                val hazardDistance = kotlin.math.sqrt(hazardDx * hazardDx + hazardDz * hazardDz)
+                if (hazardDistance < 1.55f) {
+                    val damage = when (bossPhase) { 1 -> 10; 2 -> 14; else -> 18 }
+                    heroHp = (heroHp - damage).coerceAtLeast(0)
+                    val recoil = (hazardDistance.coerceAtLeast(0.25f))
+                    heroKnockback[0] = hazardDx / recoil * 2.7f
+                    heroKnockback[1] = hazardDz / recoil * 2.7f
+                    heroStagger[0] = 0.3f
+                    heroDamageFlash[0] = 1f
+                    cameraShake[0] = 0.18f
+                    cameraShake[1] = 1f
+                    combatLog = "Déflagration du sanctuaire ! Tu subis $damage dégâts. Bouge avant le prochain sceau !"
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                } else {
+                    combatLog = "Tu as échappé à la déflagration du sanctuaire !"
+                }
+                delay(1150L)
+                bossHazardActive = false
+                bossHazardSerial += 1
+            }
+        }
+        bossHazardWarning = false
+        bossHazardActive = false
+    }
+
     // En combat, le chevalier garde naturellement son épée en position prête.
     // Les déplacements repassent sur les clips natifs Walk et Run.
     val joystickMagnitude = kotlin.math.sqrt(
@@ -1586,6 +1639,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     }
                 }
 
+                // Sceau tellurique 3D : son anneau apparaît avant l'explosion.
+                if (isBoss && (bossHazardWarning || bossHazardActive)) {
+                    val hazardMaterial = if (bossHazardActive) arenaThemeGlow else arenaThemeAccent
+                    CylinderNode(
+                        radius = if (bossHazardActive) 1.5f else 1.38f,
+                        height = 0.075f,
+                        materialInstance = hazardMaterial,
+                        position = Position(x = bossHazardPosition[0], y = if (bossHazardActive) 0.22f else 0.17f, z = bossHazardPosition[1])
+                    )
+                    CylinderNode(
+                        radius = if (bossHazardActive) 0.38f else 0.24f,
+                        height = 0.12f,
+                        materialInstance = arenaThemeGlow,
+                        position = Position(x = bossHazardPosition[0], y = 0.27f, z = bossHazardPosition[1])
+                    )
+                }
+
                 heroModel?.let { model ->
                     ModelNode(
                         modelInstance = model, scaleToUnits = 1.82f,
@@ -2125,6 +2195,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     Column {
                         Text("COMBO x$comboCount", color = classAccent, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                         Text("+${(comboCount - 1) * 7}% DÉGÂTS • ENCHAÎNEMENT ACTIF", color = Color(0xFFE0D6C7), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Avertissement distinct pour les zones dangereuses du sanctuaire.
+            if (isBoss && (bossHazardWarning || bossHazardActive)) {
+                Row(
+                    Modifier.align(Alignment.TopCenter).padding(top = 194.dp)
+                        .background(Color(0xE52B1B26), RoundedCornerShape(10.dp))
+                        .border(1.dp, arenaPalette[2].copy(alpha = 0.9f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(if (bossHazardActive) "✹" else "⚠", color = arenaPalette[2], fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    Column {
+                        Text(if (bossHazardActive) "DÉFLAGRATION !" else "ZONE INSTABLE", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text(if (bossHazardActive) "ÉLOIGNE-TOI DU SCEAU" else "DÉPLACE-TOI IMMÉDIATEMENT", color = Color(0xFFFFD8C8), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
