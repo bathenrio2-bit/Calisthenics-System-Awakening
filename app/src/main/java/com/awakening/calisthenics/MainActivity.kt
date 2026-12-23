@@ -1800,7 +1800,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier
     val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
     val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus
-    val incomingSpecializationMultiplier = incomingSpecializationMultiplier * relicSynergyBonus.incomingDamageMultiplier
+    val incomingSpecializationMultiplier = specializationBonus.incomingDamageMultiplier * relicSynergyBonus.incomingDamageMultiplier
     val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
