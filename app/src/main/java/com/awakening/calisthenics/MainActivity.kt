@@ -1343,14 +1343,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 PlaneNode(size = Size(x = 22.5f, z = 22.5f), materialInstance = arenaThemeGround, position = Position(y = -0.42f))
                 CylinderNode(radius = 6.225f, height = 0.51f, materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.27f))
                 CylinderNode(radius = 5.73f, height = 0.18f, materialInstance = arenaSurfaceMaterial ?: wornStoneMaterial, position = Position(y = -0.0225f))
-                CylinderNode(radius = 5.325f, height = 0.0525f, materialInstance = runeMaterial, position = Position(y = 0.0825f))
+                CylinderNode(radius = 5.325f, height = 0.0525f, materialInstance = arenaThemeAccent, position = Position(y = 0.0825f))
                 CylinderNode(radius = 5.13f, height = 0.0375f, materialInstance = floorMaterial, position = Position(y = 0.1275f))
                 CylinderNode(radius = 3.675f, height = 0.027f, materialInstance = stoneMaterial, position = Position(y = 0.1515f))
 
                 // Anneaux concentriques de métal noir et de pierre taillée : le cercle devient un ancien sceau.
                 CylinderNode(radius = 4.77f, height = 0.0675f, materialInstance = obsidianMaterial, position = Position(y = 0.168f))
                 CylinderNode(radius = 4.53f, height = 0.039f, materialInstance = ironSurfaceMaterial, position = Position(y = 0.2175f))
-                CylinderNode(radius = 4.365f, height = 0.027f, materialInstance = runeMaterial, position = Position(y = 0.2445f))
+                CylinderNode(radius = 4.365f, height = 0.027f, materialInstance = arenaThemeAccent, position = Position(y = 0.2445f))
                 CylinderNode(radius = 4.08f, height = 0.033f, materialInstance = obsidianMaterial, position = Position(y = 0.267f))
 
                 // Dalles brisées autour du sceau, avec des hauteurs alternées pour casser la répétition.
@@ -1711,6 +1711,58 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         }
                     }
                 }
+                // Particules d'ambiance propres à la mythologie de l'arène.
+                // Leur trajectoire est déterministe et animée par atmospherePhase pour rester fluide.
+                val themeParticleColor = arenaPalette[1]
+                val themeGlowColor = arenaPalette[2]
+                for (i in 0 until 34) {
+                    val seed = i.toFloat()
+                    val drift = (atmospherePhase * (0.72f + (i % 4) * 0.11f) + seed * 0.173f) % 1f
+                    val baseX = size.width * ((seed * 0.618f + 0.04f) % 0.92f)
+                    val sway = kotlin.math.sin(atmospherePhase * 6.283f + seed * 1.7f) * (8f + (i % 5) * 4f)
+                    val x = baseX + sway
+                    val y = size.height * (1f - drift)
+                    val alpha = (0.18f + (1f - drift) * 0.48f).coerceIn(0f, 0.68f)
+                    when (arenaTheme) {
+                        "arctic", "nordic" -> {
+                            drawCircle(Color(0xFFD9F2FF).copy(alpha = alpha), 1.2f + (i % 3) * 0.8f, Offset(x, y))
+                        }
+                        "egypt", "mesoamerican", "ancient_east" -> {
+                            val sandX = x + kotlin.math.sin(atmospherePhase * 6.283f + seed) * 15f
+                            drawCircle(themeGlowColor.copy(alpha = alpha * 0.72f), 1.1f + (i % 2) * 0.9f, Offset(sandX, y), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f))
+                        }
+                        "east_asian" -> {
+                            val petalAngle = atmospherePhase * 4f + seed
+                            val petal = Offset(x + kotlin.math.sin(petalAngle) * 13f, y)
+                            rotate(degrees = (petalAngle * 28f) % 360f, pivot = petal) {
+                                drawOval(Color(0xFFE9A4A7).copy(alpha = alpha), topLeft = Offset(petal.x - 2.2f, petal.y - 4f), size = Size(4.4f, 8f))
+                            }
+                        }
+                        "celtic", "tropical", "african" -> {
+                            val leafAngle = atmospherePhase * 5f + seed * 0.8f
+                            val leaf = Offset(x + kotlin.math.cos(leafAngle) * 12f, y)
+                            rotate(degrees = (leafAngle * 24f) % 360f, pivot = leaf) {
+                                drawOval(themeParticleColor.copy(alpha = alpha), topLeft = Offset(leaf.x - 2f, leaf.y - 4.5f), size = Size(4f, 9f))
+                            }
+                        }
+                        "indian" -> {
+                            drawCircle(themeGlowColor.copy(alpha = alpha), 2f + (i % 3), Offset(x, y))
+                            drawCircle(Color.White.copy(alpha = alpha * 0.45f), 1f, Offset(x, y))
+                        }
+                        else -> {
+                            drawCircle(themeParticleColor.copy(alpha = alpha), 1.2f + (i % 3) * 0.65f, Offset(x, y))
+                        }
+                    }
+                }
+                // Teinte atmosphérique subtile : le décor influence aussi la lumière perçue.
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(themeGlowColor.copy(alpha = 0.075f), Color.Transparent),
+                        center = Offset(size.width * 0.5f, size.height * 0.43f),
+                        radius = size.maxDimension * 0.72f
+                    ),
+                    size = size
+                )
                 // Voiles de brume froide au ras de l'écran.
                 drawRect(
                     brush = Brush.verticalGradient(
