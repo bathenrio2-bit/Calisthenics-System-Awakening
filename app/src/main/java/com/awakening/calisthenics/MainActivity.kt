@@ -2314,26 +2314,45 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 } else {
                     val tierMultiplier = when { divineSealCount >= 12 -> 1.65f; divineSealCount >= 9 -> 1.35f; else -> 1f }
                     val classMultiplier = when (playerClass) { "Mage" -> 1.35f; "Guerrier" -> 1.20f; "Voleur" -> 1.15f; else -> 1.25f }
+                    val targetHealthRatio = monsterHp.toFloat() / monsterMaxHp.coerceAtLeast(1)
+                    val classAwakeningMultiplier = when (playerClass) {
+                        "Mage" -> 1.18f
+                        "Guerrier" -> 1.08f
+                        "Chevalier de la mort" -> 1.05f
+                        "Voleur" -> if (targetHealthRatio <= 0.35f) 1.65f else 1.08f
+                        else -> 1f
+                    }
                     val baseDamage = 35 + divineSealCount * 7
-                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt().coerceAtLeast(1)
+                    val ultimateDamage = (baseDamage * tierMultiplier * classMultiplier * classAwakeningMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier).toInt().coerceAtLeast(1)
                     monsterHp = (monsterHp - ultimateDamage).coerceAtLeast(0)
                     if (divineSealCount >= 6) {
                         val healingRatio = if (divineSealCount >= 12) 0.35f else 0.20f
                         heroHp = (heroHp + (ultimateDamage * healingRatio).toInt()).coerceAtMost(heroMaxHp)
                     }
-                    enemyKnockback[0] = dx / distance * if (divineSealCount >= 9) 8.0f else 6.0f
-                    enemyKnockback[1] = dz / distance * if (divineSealCount >= 9) 8.0f else 6.0f
-                    enemyStagger[0] = if (divineSealCount >= 12) 1.35f else 0.85f
-                    cameraShake[0] = if (divineSealCount >= 12) 0.48f else 0.34f
+                    if (playerClass == "Chevalier de la mort") {
+                        val necroticRebirth = (ultimateDamage * if (divineSealCount >= 9) 0.30f else 0.20f).toInt()
+                        heroHp = (heroHp + necroticRebirth).coerceAtMost(heroMaxHp)
+                    }
+                    enemyKnockback[0] = dx / distance * if (playerClass == "Guerrier") 10.0f else if (divineSealCount >= 9) 8.0f else 6.0f
+                    enemyKnockback[1] = dz / distance * if (playerClass == "Guerrier") 10.0f else if (divineSealCount >= 9) 8.0f else 6.0f
+                    enemyStagger[0] = if (playerClass == "Guerrier") 1.65f else if (divineSealCount >= 12) 1.35f else 0.85f
+                    cameraShake[0] = if (playerClass == "Guerrier") 0.58f else if (divineSealCount >= 12) 0.48f else 0.34f
                     cameraShake[1] = 1f
                     divineUltimateUsed = true
                     combatBonus += if (divineSealCount >= 12) 30 else if (divineSealCount >= 9) 22 else 15
                     updateBossPhase()
-                    combatLog = when {
-                        divineSealCount >= 12 -> "CATACLYSME DU PANTHÉON ! Les douze sceaux convergent : $ultimateDamage dégâts et restauration divine !"
-                        divineSealCount >= 9 -> "JUGEMENT DES NEUF ! Une sentence divine frappe le gardien pour $ultimateDamage dégâts !"
-                        divineSealCount >= 6 -> "COLÈRE DES SIX ! $ultimateDamage dégâts et énergie vitale restaurée !"
-                        else -> "ÉCLAT DIVIN ! Les trois sceaux libèrent $ultimateDamage dégâts sacrés !"
+                    val divineTierName = when {
+                        divineSealCount >= 12 -> "CATACLYSME DU PANTHÉON"
+                        divineSealCount >= 9 -> "JUGEMENT DES NEUF"
+                        divineSealCount >= 6 -> "COLÈRE DES SIX"
+                        else -> "ÉCLAT DIVIN"
+                    }
+                    combatLog = when (playerClass) {
+                        "Mage" -> "$divineTierName — NOVA CÉLESTE ! Une déflagration arcanique amplifiée frappe pour $ultimateDamage dégâts."
+                        "Guerrier" -> "$divineTierName — RUPTURE TITANESQUE ! Le gardien est violemment projeté et étourdi."
+                        "Chevalier de la mort" -> "$divineTierName — RENAISSANCE NÉCROTIQUE ! Tu absorbes l'essence vitale de ta cible."
+                        "Voleur" -> if (targetHealthRatio <= 0.35f) "$divineTierName — EXÉCUTION DE L'OMBRE ! La cible affaiblie subit une sentence létale." else "$divineTierName — DANSE DU NÉANT ! Une frappe spectrale ouvre la garde."
+                        else -> "$divineTierName ! Les sceaux libèrent $ultimateDamage dégâts sacrés."
                     }
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
