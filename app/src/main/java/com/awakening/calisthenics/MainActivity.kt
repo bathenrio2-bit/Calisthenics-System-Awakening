@@ -2077,6 +2077,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val bossWeaknessHint = if (bossWeaknessActive) " • FAIBLESSE EXPLOITÉE : +20 % de dégâts !" else ""
     val bossAttackRange = if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f
     val bossLabel = if (isBoss) " • BOSS" else ""
+    var showBossIntro by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(isBoss) }
+    LaunchedEffect(day, selectedTowerId, selectedTowerFloor, isBoss) {
+        showBossIntro = isBoss
+        if (isBoss) {
+            delay(2600L)
+            showBossIntro = false
+        }
+    }
     val rankLabel = if (dayInSeason < 6) "E" else if (dayInSeason < 13) "D" else if (dayInSeason < 20) "C" else if (dayInSeason < 25) "B" else "A"
     val evolution = when (playerXp) {
         in 0..499 -> "APPRENTI"
@@ -4087,6 +4095,36 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     modifier = Modifier.size(width = 164.dp, height = 58.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = classAccent.copy(alpha = 0.30f), contentColor = classAccent)
                 ) { Text("ATTAQUER", fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
+            }
+
+            if (showBossIntro && isBoss && monsterHp > 0 && heroHp > 0) {
+                Box(
+                    Modifier.align(Alignment.Center).fillMaxWidth(0.90f)
+                        .background(Color(0xF20A0D16), RoundedCornerShape(24.dp))
+                        .border(1.5.dp, arenaPalette[1].copy(alpha = 0.88f), RoundedCornerShape(24.dp))
+                        .padding(horizontal = 22.dp, vertical = 26.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(if (selectedTower != null) "CONVOCATION DU PANTHÉON" else "UNE MENACE ÉMERGE", color = arenaPalette[1], fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Box(
+                            Modifier.size(76.dp).background(arenaPalette[1].copy(alpha = 0.13f), CircleShape)
+                                .border(1.dp, arenaPalette[1].copy(alpha = 0.75f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(monsterSymbol, fontSize = 43.sp)
+                        }
+                        Text(monsterName.uppercase(), color = Color(0xFFF4E8D2), fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp, textAlign = TextAlign.Center)
+                        Text(monsterCulture.uppercase(), color = Color(0xFFB7B0A5), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp, textAlign = TextAlign.Center)
+                        if (selectedTower != null) {
+                            Text(selectedTower.name.uppercase(), color = arenaPalette[1], fontSize = 10.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                            Text("ÉPREUVE $selectedTowerFloor / 12", color = Color(0xFFD8C5A3), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text("LE COMBAT MYTHIQUE COMMENCE", color = Color(0xFFFFD18A), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp, textAlign = TextAlign.Center)
+                        Text("Prépare-toi à affronter sa puissance.", color = Color(0xFFB7B0A5), fontSize = 10.sp, textAlign = TextAlign.Center)
+                    }
+                }
             }
 
             if (monsterHp <= 0 || heroHp <= 0) {
