@@ -2335,7 +2335,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     LaunchedEffect(perfectDodgeSerial) {
         if (perfectDodgeSerial > 0) {
             perfectDodgeWindow = true
-            delay(380L)
+            delay(720L)
             perfectDodgeWindow = false
         }
     }
