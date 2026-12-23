@@ -688,6 +688,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
             }
             cameraShake[0] = 0.22f
             cameraShake[1] = 1f
+            combatEffectKind = "BossPhase"
+            combatEffectSerial += 1
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
@@ -1414,8 +1416,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val isPower = combatEffectKind == "Pouvoir"
                     val isDodge = combatEffectKind == "Esquive"
                     val isParry = combatEffectKind == "Parade"
+                    val isPhaseShift = combatEffectKind == "BossPhase"
                     val isAvatar = isPower && playerXp >= 6000
-                    val glow = when { isAvatar -> Color(0xFFFFD27A); isPower -> Color(0xFFB18AFF); isDodge -> Color(0xFFB9C9D0); isParry -> Color(0xFF83C9C4); else -> Color(0xFFFFB36B) }
+                    val glow = when { isPhaseShift && bossPhase == 3 -> Color(0xFFFFD06B); isPhaseShift -> Color(0xFFFF754D); isAvatar -> Color(0xFFFFD27A); isPower -> Color(0xFFB18AFF); isDodge -> Color(0xFFB9C9D0); isParry -> Color(0xFF83C9C4); else -> Color(0xFFFFB36B) }
                     val radius = (34f + p * 210f)
                     drawCircle(
                         color = glow.copy(alpha = (1f - p) * 0.62f),
@@ -1423,7 +1426,30 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         center = center,
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (isPower) 4f else 2.5f)
                     )
-                    if (isPower) {
+                    if (isPhaseShift) {
+                        // Déferlement runique lors du changement de phase du gardien.
+                        drawRect(color = glow.copy(alpha = (1f - p) * 0.12f), size = size)
+                        for (ring in 0 until 3) {
+                            drawCircle(
+                                color = glow.copy(alpha = (1f - p) * (0.72f - ring * 0.14f)),
+                                radius = 30f + p * (150f + ring * 42f),
+                                center = center,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (ring == 0) 4f else 2f)
+                            )
+                        }
+                        for (i in 0 until 12) {
+                            val angle = i * (Math.PI / 6.0) + p.toDouble() * 0.45
+                            val inner = 38f + p * 48f
+                            val outer = 78f + p * 180f
+                            drawLine(
+                                color = glow.copy(alpha = (1f - p) * 0.9f),
+                                start = Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner),
+                                end = Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
+                                strokeWidth = if (i % 3 == 0) 3.2f else 1.8f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                    } else if (isPower) {
                         drawCircle(
                             color = if (isAvatar) Color(0x99FFD27A) else Color(0x66A88AFF),
                             radius = 22f + p * 115f,
