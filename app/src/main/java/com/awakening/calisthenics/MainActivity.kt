@@ -606,6 +606,15 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val monsterCulture = monster.second
     val monsterSymbol = monster.third
     val isBoss = dayInSeason >= 24
+    val bossAttackStyle = when {
+        listOf("dragon", "léviathan", "leviathan", "bakunawa", "jormungand", "naga", "uktena", "lindworm", "zmey", "vouivre", "drac", "typhon", "hydra", "serpent").any { monsterName.lowercase().contains(it) } -> "Souffle"
+        listOf("roc", "thunderbird", "garuda", "simurgh", "griffon", "anzu").any { monsterName.lowercase().contains(it) } -> "Plongeon"
+        listOf("léviathan", "leviathan", "qalupalik", "mishipeshu", "charybde", "scylla", "bakunawa").any { monsterName.lowercase().contains(it) } -> "Marée"
+        listOf("banshee", "wendigo", "draugr", "strigoi", "pontianak", "rangda", "vetala", "dullahan", "surtr", "empousa").any { monsterName.lowercase().contains(it) } -> "Malédiction"
+        listOf("minotaure", "fenrir", "amarok", "orthros", "krampus", "troll", "hadhayosh", "karkadann").any { monsterName.lowercase().contains(it) } -> "Charge"
+        else -> "Frappe lourde"
+    }
+    val bossAttackRange = if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f
     val bossLabel = if (isBoss) " • BOSS" else ""
     val rankLabel = if (dayInSeason < 6) "E" else if (dayInSeason < 13) "D" else if (dayInSeason < 20) "C" else if (dayInSeason < 25) "B" else "A"
     val evolution = when (playerXp) {
@@ -695,15 +704,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 val dx = worldPosition[0] - enemyPosition[0]
                 val dz = worldPosition[1] - enemyPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz)
-                if (distance < 2.15f) {
-                    // Télégraphie : le joueur dispose d'un court instant pour esquiver.
+                if (distance < bossAttackRange) {
+                    // Chaque archétype de boss annonce une attaque avec sa propre portée et son identité.
                     enemyAttackActive = true
                     combatLog = if (!isBoss) {
                         "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
-                    } else when (bossPhase) {
-                        1 -> "$monsterName prépare un coup lourd ! Pare ou esquive."
-                        2 -> "$monsterName enchaîne une attaque furieuse !"
-                        else -> "$monsterName concentre une frappe dévastatrice ! Éloigne-toi !"
+                    } else when (bossAttackStyle) {
+                        "Souffle" -> "$monsterName aspire l'air : souffle dévastateur imminent !"
+                        "Plongeon" -> "$monsterName prend son envol : prépare-toi à esquiver son plongeon !"
+                        "Marée" -> "$monsterName rassemble les eaux : vague imminente, éloigne-toi !"
+                        "Malédiction" -> "$monsterName libère une malédiction : romps la distance !"
+                        "Charge" -> "$monsterName gratte le sol : charge imminente, esquive latéralement !"
+                        else -> "$monsterName prépare une frappe écrasante ! Pare ou esquive."
                     }
                     delay(if (isBoss && bossPhase == 3) 560 else if (isBoss && bossPhase == 2) 490 else 420)
                     enemyAttackImpact += 1
@@ -712,12 +724,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     val impactDistance = kotlin.math.sqrt(impactDx * impactDx + impactDz * impactDz)
                     if (enemyAttackParried) {
                         combatLog = "Parade parfaite ! La frappe de $monsterName est déviée."
-                    } else if (monsterHp > 0 && heroHp > 0 && impactDistance < 2.45f) {
-                        val incomingDamage = if (!isBoss) 9 else when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 }
+                    } else if (monsterHp > 0 && heroHp > 0 && impactDistance < (if (isBoss) bossAttackRange + 0.35f else 2.45f)) {
+                        val styleDamage = when (bossAttackStyle) {
+                            "Souffle", "Marée" -> 3
+                            "Plongeon", "Charge" -> 2
+                            else -> 0
+                        }
+                        val incomingDamage = if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         val recoilDistance = impactDistance.coerceAtLeast(0.01f)
-                        heroKnockback[0] = impactDx / recoilDistance * if (isBoss) 3.8f else 3.0f
-                        heroKnockback[1] = impactDz / recoilDistance * if (isBoss) 3.8f else 3.0f
+                        val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 1.2f else 0f
+                        heroKnockback[0] = impactDx / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
+                        heroKnockback[1] = impactDz / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
                         heroStagger[0] = if (isBoss) 0.42f else 0.32f
                         heroDamageFlash[0] = 1f
                         facingDirection[0] = -impactDx / recoilDistance
