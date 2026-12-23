@@ -1340,6 +1340,26 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                         size = size
                     )
                 }
+                // Aura évolutive du boss : chaque phase possède une signature lumineuse.
+                if (isBoss && monsterHp > 0) {
+                    val phasePulse = 0.5f + 0.5f * kotlin.math.sin(atmospherePhase * 6.283f)
+                    val phaseColor = when (bossPhase) {
+                        2 -> Color(0xFFFF743F)
+                        3 -> Color(0xFFFFD06B)
+                        else -> Color(0xFF9D5260)
+                    }
+                    val phaseCenter = Offset(size.width * 0.5f, size.height * 0.48f)
+                    val phaseRadius = size.minDimension * (0.34f + phasePulse * 0.035f)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(phaseColor.copy(alpha = 0.025f + phasePulse * 0.035f), Color.Transparent),
+                            center = phaseCenter,
+                            radius = phaseRadius
+                        ),
+                        radius = phaseRadius,
+                        center = phaseCenter
+                    )
+                }
                 // Télégraphie visuelle propre aux boss : une menace lisible avant l'impact.
                 if (isBoss && enemyAttackActive && enemyAttackImpact == 0) {
                     val pulse = 0.5f + 0.5f * kotlin.math.sin(atmospherePhase * 6.283f * 2f)
@@ -1469,9 +1489,25 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                     Text(if (isBoss) "BOSS • RANG $rankLabel" else "RANG $rankLabel", color = Color(0xFFD59B82), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(monsterName.uppercase(), color = Color(0xFFE5DED2), fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                if (isBoss) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            when (bossPhase) { 1 -> "PHASE I • ÉVEIL"; 2 -> "PHASE II • FUREUR"; else -> "PHASE III • APOCALYPSE" },
+                            color = when (bossPhase) { 1 -> Color(0xFFC6A77A); 2 -> Color(0xFFFF8B59); else -> Color(0xFFFFD06B) },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.sp
+                        )
+                        Text(" ${100 - monsterHp}% DÉGÂTS", color = Color(0xFFB7B0A5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
                 Text(monsterCulture, color = Color(0xFFB7B0A5), fontSize = 10.sp)
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
+                LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("TOI  •  NIVEAU ${playerXp / 500 + 1}", color = Color(0xFFC6A77A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / 100", color = Color(0xFFE0D6C7), fontSize = 9.sp)
