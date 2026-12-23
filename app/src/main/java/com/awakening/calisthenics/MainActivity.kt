@@ -638,6 +638,36 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
     val monsterCulture = monster.second
     val monsterSymbol = monster.third
     val isBoss = dayInSeason >= 24
+    val cultureKey = monsterCulture.lowercase()
+    val arenaTheme = when {
+        listOf("égypte", "egypt").any { cultureKey.contains(it) } -> "egypt"
+        listOf("japon", "japanese", "chine", "chinois", "corée").any { cultureKey.contains(it) } -> "east_asian"
+        listOf("nordique", "scandinave", "germanique", "alpin", "orcadien", "écossais").any { cultureKey.contains(it) } -> "nordic"
+        listOf("celtique", "irlandais", "irland", "britannique", "anglais", "gallois").any { cultureKey.contains(it) } -> "celtic"
+        listOf("maya", "mexic", "aztèque", "azte", "inca", "andin").any { cultureKey.contains(it) } -> "mesoamerican"
+        listOf("mésopotam", "perse", "iran", "arabe", "proche-orient", "caucas").any { cultureKey.contains(it) } -> "ancient_east"
+        listOf("hindou", "indien", "indienne", "indiennes", "sanskrit").any { cultureKey.contains(it) } -> "indian"
+        listOf("philipp", "malais", "balinais", "indonés", "sud-est asiatique", "amazon", "tupi").any { cultureKey.contains(it) } -> "tropical"
+        listOf("inuit", "arctique", "nord-américain").any { cultureKey.contains(it) } -> "arctic"
+        listOf("afrique", "africain", "zoulou", "akan", "ewe", "sotho").any { cultureKey.contains(it) } -> "african"
+        listOf("grèce", "grec", "méditerranée", "rome").any { cultureKey.contains(it) } -> "classical"
+        else -> "gothic"
+    }
+    val arenaPalette = when (arenaTheme) {
+        "egypt" -> listOf(Color(0xFF806044), Color(0xFFD5AD62), Color(0xFFFFB64D), Color(0xFF33271F))
+        "east_asian" -> listOf(Color(0xFF24464A), Color(0xFF67B9A5), Color(0xFFDC6650), Color(0xFF142A32))
+        "nordic" -> listOf(Color(0xFF40515E), Color(0xFF9ABBCB), Color(0xFF8BD7E8), Color(0xFF182630))
+        "celtic" -> listOf(Color(0xFF354A38), Color(0xFF91A66A), Color(0xFFB4C878), Color(0xFF18251D))
+        "mesoamerican" -> listOf(Color(0xFF59402F), Color(0xFFC17A4A), Color(0xFFE5B45C), Color(0xFF2D201C))
+        "ancient_east" -> listOf(Color(0xFF454052), Color(0xFFB28A53), Color(0xFF6D9EB5), Color(0xFF211E2B))
+        "indian" -> listOf(Color(0xFF56333A), Color(0xFFD5A64E), Color(0xFFE46D4F), Color(0xFF281B25))
+        "tropical" -> listOf(Color(0xFF29483B), Color(0xFF78A66B), Color(0xFF62C6B0), Color(0xFF142820))
+        "arctic" -> listOf(Color(0xFF3B5365), Color(0xFFA8CBD8), Color(0xFF8DE5F2), Color(0xFF182A3A))
+        "african" -> listOf(Color(0xFF59432D), Color(0xFFC28B4B), Color(0xFFE1A85C), Color(0xFF2C2118))
+        "classical" -> listOf(Color(0xFF57545A), Color(0xFFC8BFA9), Color(0xFFD9A85F), Color(0xFF29272B))
+        else -> listOf(Color(0xFF343740), Color(0xFF858B9A), Color(0xFF9A657D), Color(0xFF17191E))
+    }
+    val isBoss = dayInSeason >= 24
     val bossAttackStyle = when {
         listOf("dragon", "léviathan", "leviathan", "bakunawa", "jormungand", "naga", "uktena", "lindworm", "zmey", "vouivre", "drac", "typhon", "hydra", "serpent").any { monsterName.lowercase().contains(it) } -> "Souffle"
         listOf("roc", "thunderbird", "garuda", "simurgh", "griffon", "anzu").any { monsterName.lowercase().contains(it) } -> "Plongeon"
@@ -1166,6 +1196,19 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             val moltenCoreMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFFC65B32), metallic = 0.28f, roughness = 0.3f)
             }
+            // Palette et matériaux d'architecture propres à la culture du monstre affronté.
+            val arenaThemeStone = remember(materialLoader, arenaTheme) {
+                materialLoader.createColorInstance(arenaPalette[0], metallic = 0.18f, roughness = 0.9f)
+            }
+            val arenaThemeAccent = remember(materialLoader, arenaTheme) {
+                materialLoader.createColorInstance(arenaPalette[1], metallic = 0.48f, roughness = 0.62f)
+            }
+            val arenaThemeGlow = remember(materialLoader, arenaTheme) {
+                materialLoader.createColorInstance(arenaPalette[2], metallic = 0.34f, roughness = 0.38f)
+            }
+            val arenaThemeGround = remember(materialLoader, arenaTheme) {
+                materialLoader.createColorInstance(arenaPalette[3], metallic = 0.12f, roughness = 0.96f)
+            }
             val classArmorMaterial = remember(materialLoader, playerClass) {
                 val metalColor = when (playerClass) {
                     "Mage" -> Color(0xFF78BFFF)
@@ -1298,7 +1341,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 mainLightNode = rememberMainLightNode(engine) { intensity = 22_000f }
             ) {
                 // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
-                PlaneNode(size = Size(x = 22.5f, z = 22.5f), materialInstance = arenaSurfaceMaterial ?: ashMaterial, position = Position(y = -0.42f))
+                PlaneNode(size = Size(x = 22.5f, z = 22.5f), materialInstance = arenaThemeGround, position = Position(y = -0.42f))
                 CylinderNode(radius = 6.225f, height = 0.51f, materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.27f))
                 CylinderNode(radius = 5.73f, height = 0.18f, materialInstance = arenaSurfaceMaterial ?: wornStoneMaterial, position = Position(y = -0.0225f))
                 CylinderNode(radius = 5.325f, height = 0.0525f, materialInstance = runeMaterial, position = Position(y = 0.0825f))
@@ -1417,6 +1460,114 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                     CylinderNode(radius = 0.255f, height = 0.24f, materialInstance = moltenCoreMaterial, position = Position(x = x, y = 1.905f, z = -4.725f))
                     CylinderNode(radius = 0.135f, height = 0.42f + (index % 2) * 0.12f, materialInstance = soulEmberMaterial, position = Position(x = x, y = 2.145f, z = -4.725f))
                 }
+                // Architecture procédurale inspirée de la mythologie et de la région du gardien.
+                // Les silhouettes restent en périphérie pour préserver entièrement l'espace de combat.
+                when (arenaTheme) {
+                    "egypt" -> {
+                        listOf(Triple(-5.4f, -5.8f, 4.2f), Triple(5.4f, -5.8f, 4.2f), Triple(-6.2f, 2.8f, 3.2f), Triple(6.2f, 2.8f, 3.2f)).forEach { (x, z, h) ->
+                            CylinderNode(radius = 0.24f, height = h, materialInstance = arenaThemeStone, position = Position(x = x, y = h * 0.5f, z = z))
+                            CylinderNode(radius = 0.38f, height = 0.22f, materialInstance = arenaThemeAccent, position = Position(x = x, y = h + 0.08f, z = z))
+                        }
+                        CylinderNode(radius = 1.15f, height = 0.16f, materialInstance = arenaThemeGlow, position = Position(x = 0f, y = 0.42f, z = -6.1f))
+                    }
+                    "east_asian" -> {
+                        listOf(-5.8f, 5.8f).forEach { x ->
+                            listOf(1.0f, 1.9f, 2.8f).forEachIndexed { tier, y ->
+                                CylinderNode(radius = 0.92f - tier * 0.18f, height = 0.16f, materialInstance = arenaThemeAccent, position = Position(x = x, y = y, z = -5.8f))
+                            }
+                            CylinderNode(radius = 0.16f, height = 3.35f, materialInstance = arenaThemeStone, position = Position(x = x, y = 1.6f, z = -5.8f))
+                        }
+                        listOf(-4.8f, 4.8f).forEach { x ->
+                            CylinderNode(radius = 0.18f, height = 2.7f, materialInstance = arenaThemeStone, position = Position(x = x, y = 1.35f, z = 5.7f))
+                            CylinderNode(radius = 0.36f, height = 0.2f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 2.72f, z = 5.7f))
+                        }
+                    }
+                    "nordic", "arctic" -> {
+                        repeat(7) { index ->
+                            val angle = index * (Math.PI * 2.0 / 7.0)
+                            val radius = 6.15f
+                            val x = kotlin.math.cos(angle).toFloat() * radius
+                            val z = kotlin.math.sin(angle).toFloat() * radius
+                            val h = if (arenaTheme == "arctic") 2.8f + (index % 3) * 0.55f else 2.2f + (index % 4) * 0.62f
+                            CylinderNode(radius = if (arenaTheme == "arctic") 0.22f else 0.34f, height = h, materialInstance = arenaThemeStone, position = Position(x = x, y = h * 0.5f, z = z))
+                            CylinderNode(radius = 0.11f, height = 0.08f, materialInstance = arenaThemeGlow, position = Position(x = x, y = h + 0.05f, z = z))
+                        }
+                    }
+                    "celtic" -> {
+                        repeat(8) { index ->
+                            val angle = index * (Math.PI * 2.0 / 8.0)
+                            val x = kotlin.math.cos(angle).toFloat() * 6.0f
+                            val z = kotlin.math.sin(angle).toFloat() * 6.0f
+                            val h = 2.0f + (index % 3) * 0.48f
+                            CylinderNode(radius = 0.38f, height = h, materialInstance = arenaThemeStone, position = Position(x = x, y = h * 0.5f, z = z))
+                            CylinderNode(radius = 0.47f, height = 0.13f, materialInstance = arenaThemeAccent, position = Position(x = x, y = h + 0.04f, z = z))
+                        }
+                    }
+                    "mesoamerican", "ancient_east" -> {
+                        listOf(Triple(0f, -6.5f, 1.0f), Triple(-5.8f, -4.4f, 0.72f), Triple(5.8f, -4.4f, 0.72f)).forEach { (x, z, scale) ->
+                            for (tier in 0..3) {
+                                val radius = (1.05f - tier * 0.17f) * scale
+                                CylinderNode(radius = radius, height = 0.42f * scale, materialInstance = if (tier % 2 == 0) arenaThemeStone else arenaThemeAccent, position = Position(x = x, y = 0.21f * scale + tier * 0.42f * scale, z = z))
+                            }
+                            CylinderNode(radius = 0.18f, height = 0.34f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 1.85f * scale, z = z))
+                        }
+                    }
+                    "indian" -> {
+                        listOf(-5.7f, 5.7f).forEach { x ->
+                            for (tier in 0..4) {
+                                CylinderNode(radius = 0.72f - tier * 0.12f, height = 0.22f, materialInstance = if (tier % 2 == 0) arenaThemeAccent else arenaThemeStone, position = Position(x = x, y = 0.75f + tier * 0.25f, z = -5.9f))
+                            }
+                            CylinderNode(radius = 0.12f, height = 0.72f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 2.05f, z = -5.9f))
+                        }
+                    }
+                    "tropical" -> {
+                        repeat(10) { index ->
+                            val angle = index * (Math.PI * 2.0 / 10.0)
+                            val x = kotlin.math.cos(angle).toFloat() * 6.6f
+                            val z = kotlin.math.sin(angle).toFloat() * 6.6f
+                            val h = 3.1f + (index % 3) * 0.7f
+                            CylinderNode(radius = 0.19f + (index % 2) * 0.08f, height = h, materialInstance = arenaThemeStone, position = Position(x = x, y = h * 0.5f, z = z))
+                            CylinderNode(radius = 0.62f, height = 0.24f, materialInstance = arenaThemeAccent, position = Position(x = x, y = h, z = z))
+                        }
+                    }
+                    "african" -> {
+                        repeat(6) { index ->
+                            val x = if (index % 2 == 0) -6.1f else 6.1f
+                            val z = -5.5f + (index / 2) * 2.5f
+                            val h = 2.2f + (index % 3) * 0.55f
+                            CylinderNode(radius = 0.34f, height = h, materialInstance = arenaThemeStone, position = Position(x = x, y = h * 0.5f, z = z))
+                            CylinderNode(radius = 0.46f, height = 0.18f, materialInstance = arenaThemeGlow, position = Position(x = x, y = h + 0.08f, z = z))
+                        }
+                    }
+                    "classical" -> {
+                        listOf(-6.1f, -3.8f, 3.8f, 6.1f).forEach { x ->
+                            CylinderNode(radius = 0.28f, height = 3.2f, materialInstance = arenaThemeStone, position = Position(x = x, y = 1.6f, z = -5.9f))
+                            CylinderNode(radius = 0.48f, height = 0.24f, materialInstance = arenaThemeAccent, position = Position(x = x, y = 3.25f, z = -5.9f))
+                            CylinderNode(radius = 0.38f, height = 0.18f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 0.18f, z = -5.9f))
+                        }
+                    }
+                    else -> {
+                        repeat(6) { index ->
+                            val angle = index * (Math.PI * 2.0 / 6.0)
+                            val x = kotlin.math.cos(angle).toFloat() * 6.2f
+                            val z = kotlin.math.sin(angle).toFloat() * 6.2f
+                            val h = 2.8f + (index % 3) * 0.5f
+                            CylinderNode(radius = 0.32f, height = h, materialInstance = arenaThemeStone, position = Position(x = x, y = h * 0.5f, z = z))
+                            CylinderNode(radius = 0.46f, height = 0.16f, materialInstance = arenaThemeAccent, position = Position(x = x, y = h + 0.08f, z = z))
+                        }
+                    }
+                }
+                // Les boss reçoivent une couronne monumentale supplémentaire, teintée par leur mythologie.
+                if (isBoss) {
+                    repeat(8) { index ->
+                        val angle = index * (Math.PI * 2.0 / 8.0)
+                        val x = kotlin.math.cos(angle).toFloat() * 5.25f
+                        val z = kotlin.math.sin(angle).toFloat() * 5.25f
+                        CylinderNode(radius = 0.16f, height = 1.45f + (index % 3) * 0.38f, materialInstance = arenaThemeAccent, position = Position(x = x, y = 0.72f + (index % 3) * 0.19f, z = z))
+                        CylinderNode(radius = 0.22f, height = 0.12f, materialInstance = arenaThemeGlow, position = Position(x = x, y = 1.48f + (index % 3) * 0.38f, z = z))
+                    }
+                }
+
                 heroModel?.let { model ->
                     ModelNode(
                         modelInstance = model, scaleToUnits = 1.82f,
