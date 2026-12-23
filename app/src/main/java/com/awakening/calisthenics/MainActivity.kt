@@ -971,8 +971,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
             }
             "Esquive" -> {
                 val dodgeDistance = if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f
-                worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-3.2f, 3.2f)
-                worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-2.8f, 2.8f)
+                worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-4.8f, 4.8f)
+                worldPosition[1] = (worldPosition[1] + facingDirection[1] * dodgeDistance).coerceIn(-4.2f, 4.2f)
                 movementVelocity[0] = facingDirection[0] * if (playerXp >= 1500) 2.5f else 1.8f
                 movementVelocity[1] = facingDirection[1] * if (playerXp >= 1500) 2.5f else 1.8f
                 if (playerClass != "Mage") heroHp = (heroHp + if (playerXp >= 1500) 5 else 3).coerceAtMost(heroMaxHp)
@@ -1179,11 +1179,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
 
                         // Caméra d'action à verrouillage souple : elle garde le chevalier
                         // au premier plan tout en intégrant le gardien dans le cadre.
-                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 3.65f
-                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 3.65f
+                        val cameraTargetX = worldPosition[0] - facingDirection[0] * 4.9f
+                        val cameraTargetZ = worldPosition[1] - facingDirection[1] * 4.9f
                         val cameraEase = 1f - kotlin.math.exp(-10.5f * dt)
                         cameraPosition[0] += (cameraTargetX - cameraPosition[0]) * cameraEase
-                        cameraPosition[1] += (2.9f - cameraPosition[1]) * cameraEase
+                        cameraPosition[1] += (3.35f - cameraPosition[1]) * cameraEase
                         cameraPosition[2] += (cameraTargetZ - cameraPosition[2]) * cameraEase
                         cameraShake[0] *= kotlin.math.exp(-13f * dt)
                         val shakeWave = kotlin.math.sin(frameNanos / 1_000_000.0 * 58.0).toFloat() * cameraShake[0]
@@ -1200,124 +1200,124 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 mainLightNode = rememberMainLightNode(engine) { intensity = 22_000f }
             ) {
                 // Socle de l'arène : plusieurs strates de pierre sombre et un cercle ancien.
-                PlaneNode(size = Size(x = 15f, z = 15f), materialInstance = arenaSurfaceMaterial ?: ashMaterial, position = Position(y = -0.28f))
-                CylinderNode(radius = 4.15f, height = 0.34f, materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.18f))
-                CylinderNode(radius = 3.82f, height = 0.12f, materialInstance = arenaSurfaceMaterial ?: wornStoneMaterial, position = Position(y = -0.015f))
-                CylinderNode(radius = 3.55f, height = 0.035f, materialInstance = runeMaterial, position = Position(y = 0.055f))
-                CylinderNode(radius = 3.42f, height = 0.025f, materialInstance = floorMaterial, position = Position(y = 0.085f))
-                CylinderNode(radius = 2.45f, height = 0.018f, materialInstance = stoneMaterial, position = Position(y = 0.101f))
+                PlaneNode(size = Size(x = 22.5f, z = 22.5f), materialInstance = arenaSurfaceMaterial ?: ashMaterial, position = Position(y = -0.42f))
+                CylinderNode(radius = 6.225f, height = 0.51f, materialInstance = basaltTextureMaterial ?: ashMaterial, position = Position(y = -0.27f))
+                CylinderNode(radius = 5.73f, height = 0.18f, materialInstance = arenaSurfaceMaterial ?: wornStoneMaterial, position = Position(y = -0.0225f))
+                CylinderNode(radius = 5.325f, height = 0.0525f, materialInstance = runeMaterial, position = Position(y = 0.0825f))
+                CylinderNode(radius = 5.13f, height = 0.0375f, materialInstance = floorMaterial, position = Position(y = 0.1275f))
+                CylinderNode(radius = 3.675f, height = 0.027f, materialInstance = stoneMaterial, position = Position(y = 0.1515f))
 
                 // Anneaux concentriques de métal noir et de pierre taillée : le cercle devient un ancien sceau.
-                CylinderNode(radius = 3.18f, height = 0.045f, materialInstance = obsidianMaterial, position = Position(y = 0.112f))
-                CylinderNode(radius = 3.02f, height = 0.026f, materialInstance = ironSurfaceMaterial, position = Position(y = 0.145f))
-                CylinderNode(radius = 2.91f, height = 0.018f, materialInstance = runeMaterial, position = Position(y = 0.163f))
-                CylinderNode(radius = 2.72f, height = 0.022f, materialInstance = obsidianMaterial, position = Position(y = 0.178f))
+                CylinderNode(radius = 4.77f, height = 0.0675f, materialInstance = obsidianMaterial, position = Position(y = 0.168f))
+                CylinderNode(radius = 4.53f, height = 0.039f, materialInstance = ironSurfaceMaterial, position = Position(y = 0.2175f))
+                CylinderNode(radius = 4.365f, height = 0.027f, materialInstance = runeMaterial, position = Position(y = 0.2445f))
+                CylinderNode(radius = 4.08f, height = 0.033f, materialInstance = obsidianMaterial, position = Position(y = 0.267f))
 
                 // Dalles brisées autour du sceau, avec des hauteurs alternées pour casser la répétition.
                 repeat(20) { index ->
                     val angle = index * (2.0 * Math.PI / 20.0)
-                    val radius = if (index % 4 == 0) 3.72f else 3.88f
+                    val radius = if (index % 4 == 0) 5.58f else 5.82f
                     val x = kotlin.math.cos(angle).toFloat() * radius
                     val z = kotlin.math.sin(angle).toFloat() * radius
-                    val tileRadius = if (index % 3 == 0) 0.31f else 0.23f
+                    val tileRadius = if (index % 3 == 0) 0.465f else 0.345f
                     CylinderNode(
                         radius = tileRadius,
-                        height = if (index % 2 == 0) 0.13f else 0.075f,
+                        height = if (index % 2 == 0) 0.195f else 0.1125f,
                         materialInstance = if (index % 3 == 0) ironSurfaceMaterial else wornStoneMaterial,
-                        position = Position(x = x, y = 0.075f, z = z)
+                        position = Position(x = x, y = 0.1125f, z = z)
                     )
                 }
 
                 // Dalles de basalte taillées à la main dans la couronne intérieure, avec joints et variations de matière.
                 repeat(12) { index ->
                     val angle = index * (2.0 * Math.PI / 16.0) + 0.065
-                    val radius = if (index % 2 == 0) 2.18f else 2.34f
+                    val radius = if (index % 2 == 0) 3.27f else 3.51f
                     val x = kotlin.math.cos(angle).toFloat() * radius
                     val z = kotlin.math.sin(angle).toFloat() * radius
                     CylinderNode(
-                        radius = if (index % 4 == 0) 0.19f else 0.145f,
-                        height = 0.035f,
+                        radius = if (index % 4 == 0) 0.285f else 0.2175f,
+                        height = 0.0525f,
                         materialInstance = if (index % 3 == 0) (arenaSurfaceMaterial ?: basaltDetailMaterial) else (arenaSurfaceMaterial ?: wornStoneMaterial),
-                        position = Position(x = x, y = 0.125f, z = z)
+                        position = Position(x = x, y = 0.1875f, z = z)
                     )
                     if (index % 3 == 0) {
-                        CylinderNode(radius = 0.045f, height = 0.022f, materialInstance = silverVeinMaterial,
-                            position = Position(x = x * 1.035f, y = 0.15f, z = z * 1.035f))
+                        CylinderNode(radius = 0.0675f, height = 0.033f, materialInstance = silverVeinMaterial,
+                            position = Position(x = x * 1.5525f, y = 0.225f, z = z * 1.5525f))
                     }
                 }
 
                 // Marques runiques rouge braise incrustées dans le pourtour du cercle.
                 repeat(16) { index ->
                     val angle = index * (2.0 * Math.PI / 12.0)
-                    val x = kotlin.math.cos(angle).toFloat() * 3.31f
-                    val z = kotlin.math.sin(angle).toFloat() * 3.31f
+                    val x = kotlin.math.cos(angle).toFloat() * 4.965f
+                    val z = kotlin.math.sin(angle).toFloat() * 4.965f
                     CylinderNode(
-                        radius = if (index % 4 == 0) 0.105f else 0.065f,
-                        height = 0.035f,
+                        radius = if (index % 4 == 0) 0.1575f else 0.0975f,
+                        height = 0.0525f,
                         materialInstance = soulEmberMaterial,
-                        position = Position(x = x, y = 0.19f, z = z)
+                        position = Position(x = x, y = 0.285f, z = z)
                     )
                 }
 
                 // Monolithes irréguliers : les hauteurs cassées évitent l'effet de colonnes uniformes.
                 listOf(
-                    Triple(-4.55f, -3.55f, 2.15f), Triple(-2.2f, -4.65f, 3.25f),
-                    Triple(0.35f, -4.85f, 1.75f), Triple(3.35f, -4.15f, 3.8f),
-                    Triple(4.65f, -1.45f, 2.55f), Triple(4.25f, 2.65f, 3.15f),
-                    Triple(1.9f, 4.55f, 2.0f), Triple(-1.75f, 4.65f, 3.55f),
-                    Triple(-4.45f, 2.35f, 2.7f), Triple(-4.8f, -0.75f, 1.85f)
+                    Triple(-6.825f, -5.325f, 3.225f), Triple(-3.3f, -6.975f, 4.875f),
+                    Triple(0.525f, -7.275f, 2.625f), Triple(5.025f, -6.225f, 5.7f),
+                    Triple(6.975f, -2.175f, 3.825f), Triple(6.375f, 3.975f, 4.725f),
+                    Triple(2.85f, 6.825f, 3f), Triple(-2.625f, 6.975f, 5.325f),
+                    Triple(-6.675f, 3.525f, 4.05f), Triple(-7.2f, -1.125f, 2.775f)
                 ).forEachIndexed { index, pillar ->
                     val (x, z, height) = pillar
                     CylinderNode(
-                        radius = if (index % 3 == 0) 0.31f else 0.23f,
+                        radius = if (index % 3 == 0) 0.465f else 0.345f,
                         height = height,
                         materialInstance = if (index % 2 == 0) stoneMaterial else wornStoneMaterial,
-                        position = Position(x = x, y = height * 0.5f - 0.02f, z = z)
+                        position = Position(x = x, y = height * 0.75f - 0.03f, z = z)
                     )
                     CylinderNode(
-                        radius = if (index % 3 == 0) 0.38f else 0.29f,
-                        height = 0.16f,
+                        radius = if (index % 3 == 0) 0.57f else 0.435f,
+                        height = 0.24f,
                         materialInstance = ashMaterial,
-                        position = Position(x = x, y = 0.06f, z = z)
+                        position = Position(x = x, y = 0.09f, z = z)
                     )
                 }
 
                 // Éclats de pierre et fragments anguleux : un champ de débris moins répétitif autour du sceau.
                 repeat(12) { index ->
                     val angle = index * (2.0 * Math.PI / 12.0) + 0.19
-                    val radius = 2.55f + (index % 4) * 0.19f
+                    val radius = 3.825f + (index % 4) * 0.285f
                     val x = kotlin.math.cos(angle).toFloat() * radius
                     val z = kotlin.math.sin(angle).toFloat() * radius
-                    CylinderNode(radius = 0.055f + (index % 3) * 0.025f, height = 0.12f + (index % 2) * 0.07f,
+                    CylinderNode(radius = 0.0825f + (index % 3) * 0.0375f, height = 0.18f + (index % 2) * 0.105f,
                         materialInstance = if (index % 2 == 0) basaltDetailMaterial else ashMaterial,
-                        position = Position(x = x, y = 0.09f, z = z))
+                        position = Position(x = x, y = 0.135f, z = z))
                 }
 
                 // Vestiges effondrés au sol, autour du cercle de combat.
                 listOf(
-                    Triple(-3.8f, -1.8f, 0.42f), Triple(-2.9f, 3.1f, 0.3f),
-                    Triple(3.65f, 1.25f, 0.5f), Triple(2.75f, -3.0f, 0.34f),
-                    Triple(-1.25f, -4.0f, 0.26f), Triple(4.0f, 3.55f, 0.38f)
+                    Triple(-5.7f, -2.7f, 0.63f), Triple(-4.35f, 4.65f, 0.45f),
+                    Triple(5.475f, 1.875f, 0.75f), Triple(4.125f, -4.5f, 0.51f),
+                    Triple(-1.875f, -6f, 0.39f), Triple(6f, 5.325f, 0.57f)
                 ).forEachIndexed { index, rubble ->
                     val (x, z, radius) = rubble
                     CylinderNode(
                         radius = radius,
-                        height = 0.22f + (index % 3) * 0.07f,
+                        height = 0.33f + (index % 3) * 0.105f,
                         materialInstance = if (index % 2 == 0) ashMaterial else wornStoneMaterial,
-                        position = Position(x = x, y = 0.02f, z = z)
+                        position = Position(x = x, y = 0.03f, z = z)
                     )
                 }
 
                 // Autels de braises et pierres runiques aux abords de l'arène.
-                listOf(-2.8f, 0f, 2.8f).forEachIndexed { index, x ->
+                listOf(-4.2f, 0f, 4.2f).forEachIndexed { index, x ->
                     // Autels reconstruits en plusieurs pièces : socle, fût cerclé, coupe et cœur incandescent.
-                    CylinderNode(radius = 0.34f, height = 0.16f, materialInstance = obsidianMaterial, position = Position(x = x, y = 0.08f, z = -3.15f))
-                    CylinderNode(radius = 0.24f, height = 0.12f, materialInstance = ironSurfaceMaterial, position = Position(x = x, y = 0.19f, z = -3.15f))
-                    CylinderNode(radius = 0.15f, height = 0.92f, materialInstance = ashMaterial, position = Position(x = x, y = 0.68f, z = -3.15f))
-                    CylinderNode(radius = 0.19f, height = 0.075f, materialInstance = paleAshMaterial, position = Position(x = x, y = 0.42f, z = -3.15f))
-                    CylinderNode(radius = 0.27f, height = 0.13f, materialInstance = ironSurfaceMaterial, position = Position(x = x, y = 1.13f, z = -3.15f))
-                    CylinderNode(radius = 0.17f, height = 0.16f, materialInstance = moltenCoreMaterial, position = Position(x = x, y = 1.27f, z = -3.15f))
-                    CylinderNode(radius = 0.09f, height = 0.28f + (index % 2) * 0.08f, materialInstance = soulEmberMaterial, position = Position(x = x, y = 1.43f, z = -3.15f))
+                    CylinderNode(radius = 0.51f, height = 0.24f, materialInstance = obsidianMaterial, position = Position(x = x, y = 0.12f, z = -4.725f))
+                    CylinderNode(radius = 0.36f, height = 0.18f, materialInstance = ironSurfaceMaterial, position = Position(x = x, y = 0.285f, z = -4.725f))
+                    CylinderNode(radius = 0.225f, height = 1.38f, materialInstance = ashMaterial, position = Position(x = x, y = 1.02f, z = -4.725f))
+                    CylinderNode(radius = 0.285f, height = 0.1125f, materialInstance = paleAshMaterial, position = Position(x = x, y = 0.63f, z = -4.725f))
+                    CylinderNode(radius = 0.405f, height = 0.195f, materialInstance = ironSurfaceMaterial, position = Position(x = x, y = 1.695f, z = -4.725f))
+                    CylinderNode(radius = 0.255f, height = 0.24f, materialInstance = moltenCoreMaterial, position = Position(x = x, y = 1.905f, z = -4.725f))
+                    CylinderNode(radius = 0.135f, height = 0.42f + (index % 2) * 0.12f, materialInstance = soulEmberMaterial, position = Position(x = x, y = 2.145f, z = -4.725f))
                 }
                 heroModel?.let { model ->
                     ModelNode(
@@ -1702,10 +1702,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         FilledTonalButton(onClick = {
                             heroHp = heroMaxHp
                             monsterHp = 100
-                            worldPosition[0] = -0.95f
-                            worldPosition[1] = 0.35f
-                            enemyPosition[0] = 0.95f
-                            enemyPosition[1] = -0.55f
+                            worldPosition[0] = -1.45f
+                            worldPosition[1] = 0.55f
+                            enemyPosition[0] = 1.45f
+                            enemyPosition[1] = -0.85f
                             enemyKnockback[0] = 0f
                             enemyKnockback[1] = 0f
                             movementVelocity[0] = 0f
