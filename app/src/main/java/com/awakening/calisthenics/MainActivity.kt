@@ -81,7 +81,16 @@ private val Muted = Color(0xFF9AAAC5)
 
 private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String, srgb: Boolean = true): Texture? {
     return runCatching {
-        val bitmap = context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+        // Les textures source peuvent être très grandes : on limite le côté le plus long
+        // à 1024 px avant de créer le buffer CPU et la texture GPU.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > 1024 || bounds.outHeight / sampleSize > 1024) {
+            sampleSize *= 2
+        }
+        val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val bitmap = context.assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, decodeOptions) }
             ?: return null
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
@@ -1103,8 +1112,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                         heroStagger[0] = (heroStagger[0] - dt).coerceAtLeast(0f)
                         heroDamageFlash[0] = (heroDamageFlash[0] - dt * 2.8f).coerceAtLeast(0f)
                         val canControlHero = monsterHp > 0 && heroHp > 0 && heroStagger[0] <= 0f
-                        val inputX = if (canControlHero) -joystickVector.x else 0f
-                        val inputZ = if (canControlHero) -joystickVector.y else 0f
+                        // Les axes suivent maintenant directement le mouvement du pouce :
+                        // droite = droite, haut = avancer, sans inversion des deux axes.
+                        val inputX = if (canControlHero) joystickVector.x else 0f
+                        val inputZ = if (canControlHero) joystickVector.y else 0f
 
                         // Accélération douce, suspension momentanée du contrôle pendant le choc.
                         val desiredX = inputX * 3.35f
@@ -1203,8 +1214,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 CylinderNode(radius = 2.72f, height = 0.022f, materialInstance = obsidianMaterial, position = Position(y = 0.178f))
 
                 // Dalles brisées autour du sceau, avec des hauteurs alternées pour casser la répétition.
-                repeat(28) { index ->
-                    val angle = index * (2.0 * Math.PI / 28.0)
+                repeat(20) { index ->
+                    val angle = index * (2.0 * Math.PI / 20.0)
                     val radius = if (index % 4 == 0) 3.72f else 3.88f
                     val x = kotlin.math.cos(angle).toFloat() * radius
                     val z = kotlin.math.sin(angle).toFloat() * radius
@@ -1218,8 +1229,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 }
 
                 // Dalles de basalte taillées à la main dans la couronne intérieure, avec joints et variations de matière.
-                repeat(24) { index ->
-                    val angle = index * (2.0 * Math.PI / 24.0) + 0.065
+                repeat(12) { index ->
+                    val angle = index * (2.0 * Math.PI / 16.0) + 0.065
                     val radius = if (index % 2 == 0) 2.18f else 2.34f
                     val x = kotlin.math.cos(angle).toFloat() * radius
                     val z = kotlin.math.sin(angle).toFloat() * radius
@@ -1237,7 +1248,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
 
                 // Marques runiques rouge braise incrustées dans le pourtour du cercle.
                 repeat(16) { index ->
-                    val angle = index * (2.0 * Math.PI / 16.0)
+                    val angle = index * (2.0 * Math.PI / 12.0)
                     val x = kotlin.math.cos(angle).toFloat() * 3.31f
                     val z = kotlin.math.sin(angle).toFloat() * 3.31f
                     CylinderNode(
@@ -1272,8 +1283,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 }
 
                 // Éclats de pierre et fragments anguleux : un champ de débris moins répétitif autour du sceau.
-                repeat(18) { index ->
-                    val angle = index * (2.0 * Math.PI / 18.0) + 0.19
+                repeat(12) { index ->
+                    val angle = index * (2.0 * Math.PI / 12.0) + 0.19
                     val radius = 2.55f + (index % 4) * 0.19f
                     val x = kotlin.math.cos(angle).toFloat() * radius
                     val z = kotlin.math.sin(angle).toFloat() * radius
@@ -1571,9 +1582,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
                 LinearProgressIndicator(progress = { monsterHp / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (isBoss && bossPhase == 3) Color(0xFFFFB84D) else if (isBoss && bossPhase == 2) Color(0xFFFF7048) else Color(0xFF9D3D36), trackColor = Color(0xFF392B32))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = Color(0xFFC6A77A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text("$heroHp / 100", color = Color(0xFFE0D6C7), fontSize = 9.sp)
+                    Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
-                LinearProgressIndicator(progress = { heroHp / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF718B70), trackColor = Color(0xFF303A32))
+                LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF718B70), trackColor = Color(0xFF303A32))
                 TextButton(onClick = { showSkillTree = !showSkillTree }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
                     Text(if (showSkillTree) "FERMER LES COMPÉTENCES" else "VOIR L’ARBRE DE COMPÉTENCES", color = Color(0xFFD5B47D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
