@@ -43,6 +43,111 @@ def box(scene,name,pos,size,color):
 def ring(scene,name,pos,R,r,color):
     m=trimesh.creation.torus(major_radius=R,minor_radius=r,major_sections=20,minor_sections=7)
     m.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[1,0,0]));m.apply_translation(pos);add(scene,name,m,color,.72)
+
+def bespoke_regalia(scene,d,rng,primary,secondary,metal):
+    """Build recognizable, deity-specific iconography instead of a generic staff."""
+    prop=str(d.get("signatureProp","")).lower()
+    name=str(d.get("deity",""))
+    tower=d.get("towerId","")
+    # Layered silhouette details: mantle, segmented cuirass, shoulder forms and crown.
+    for side in (-1,1):
+        ellipsoid(scene,"mantle_clasp",(side*.31,1.93,.29),(.12,.15,.08),metal,1)
+        if tower in ("norse","slavic"):
+            cone(scene,"shoulder_spur",(side*.34,1.94,0),(side*.66,2.18,-.02),.09,metal)
+        elif tower in ("egypt","mesopotamia"):
+            ellipsoid(scene,"ceremonial_pauldron",(side*.38,1.91,0),(.20,.15,.22),secondary,1)
+    # A distinct crown/halo silhouette, with a different number and spread per deity.
+    crown_count=3+int(hashlib.sha256(d["id"].encode()).hexdigest()[:2],16)%6
+    crown_radius=.25+float(rng.uniform(.02,.13))
+    ring(scene,"deity_halo",(0,2.68,-.18),crown_radius,.035,metal)
+    for i in range(crown_count):
+        a=math.tau*i/crown_count
+        p=(math.cos(a)*crown_radius,2.68+math.sin(a)*crown_radius,-.18)
+        q=(p[0]*1.18, p[1]+float(rng.uniform(.18,.42)),p[2])
+        cone(scene,"crown_ray",p,q,.045,secondary)
+    # Mythological prop-specific construction.
+    x=float(rng.choice([-1,1]))*float(rng.uniform(.68,.94))
+    def shaft(y0=.48,y1=2.28,col=metal):
+        rod(scene,"signature_shaft",(x,y0,.02),(x,y1,.02),.052,col)
+    if any(k in prop for k in ("disk","disc","sun","moon","halo","wheel")):
+        ring(scene,"iconic_disc",(x,2.05,.02),.36,.075,metal)
+        ellipsoid(scene,"disc_core",(x,2.05,.02),(.24,.24,.055),secondary)
+        for i in range(10):
+            a=math.tau*i/10
+            cone(scene,"disc_ray",(x+math.cos(a)*.35,2.05+math.sin(a)*.35,.02),
+                 (x+math.cos(a)*.58,2.05+math.sin(a)*.58,.02),.045,metal)
+    elif any(k in prop for k in ("trident","bident","fork","flail","crook","sceptre","scepter","staff","rod","wand")):
+        shaft()
+        for i in (-1,0,1):
+            if "trident" in prop or "bident" in prop or "fork" in prop:
+                xx=x+i*.17
+                cone(scene,"fork_prong",(xx,2.18,.02),(xx,2.78-(abs(i)*.16),.02),.075,secondary)
+            elif "flail" in prop:
+                rod(scene,"flail_chain",(x,2.12,.02),(x+.28,2.55,.02),.025,metal)
+                ellipsoid(scene,"flail_weight",(x+.31,2.62,.02),(.16,.18,.16),secondary)
+            elif "crook" in prop:
+                ring(scene,"crook_hook",(x+.10,2.42,.02),.20,.055,metal)
+            elif "sceptre" in prop or "scepter" in prop:
+                ellipsoid(scene,"sceptre_gem",(x,2.48,.02),(.15,.18,.12),secondary)
+    elif any(k in prop for k in ("bow","arch","arrow","quiver")):
+        ring(scene,"war_bow",(x,1.55,.02),.53,.045,metal)
+        rod(scene,"bow_string",(x,1.02,.02),(x,2.08,.02),.018,secondary)
+        for j in range(3):
+            rod(scene,"arrow",(x+.16+j*.07,1.15,.02),(x+.16+j*.07,2.12,.02),.018,metal)
+            cone(scene,"arrow_tip",(x+.16+j*.07,2.08,.02),(x+.16+j*.07,2.25,.02),.035,secondary)
+    elif any(k in prop for k in ("hammer","mace","club","axe","hatchet")):
+        shaft(.42,2.12)
+        if "axe" in prop or "hatchet" in prop:
+            ellipsoid(scene,"axe_blade",(x-.18,2.12,.02),(.27,.34,.10),secondary)
+        else:
+            box(scene,"hammer_head",(x,2.22,.02),(.48,.30,.34),secondary)
+            for j in range(3):
+                ellipsoid(scene,"rune",(x-.14+j*.14,2.23,.20),(.035,.05,.025),metal,1)
+    elif any(k in prop for k in ("sword","blade","spear","lance","dagger","javelin")):
+        shaft(.45,2.35)
+        cone(scene,"weapon_blade",(x,2.22,.02),(x,2.88,.02),.13,secondary)
+        for side in (-1,1):
+            cone(scene,"crossguard",(x,2.17,.02),(x+side*.22,2.17,.02),.045,metal)
+    elif any(k in prop for k in ("mask","skull","fang","jackal","falcon","eagle","owl","serpent","dragon","wolf","boar","lion","bull")):
+        ellipsoid(scene,"totem_head",(x,2.05,.04),(.24,.27,.20),secondary)
+        for side in (-1,1):
+            cone(scene,"totem_horn",(x+side*.13,2.18,.03),(x+side*.28,2.58,.02),.075,metal)
+        ellipsoid(scene,"totem_eye",(x,2.08,.22),(.10,.08,.04),primary,1)
+    elif any(k in prop for k in ("wing","feather","mantle","throne")):
+        for side in (-1,1):
+            for j in range(4):
+                cone(scene,"regalia_feather",(x+side*j*.10,1.55+j*.12,.02),
+                     (x+side*(.35+j*.13),1.85+j*.16,-.02),.09-j*.012,secondary)
+    elif any(k in prop for k in ("drum","lyre","harp","flute","bell","mirror","lotus","flower","shell","coral","pearl","cornucopia")):
+        if any(k in prop for k in ("lyre","harp")):
+            ring(scene,"instrument_frame",(x,1.55,.02),.34,.055,metal)
+            for j in range(5): rod(scene,"instrument_string",(x-.22+j*.11,1.25,.08),(x-.22+j*.11,1.85,.08),.012,secondary)
+        elif "drum" in prop:
+            rod(scene,"drum_body",(x,1.25,.02),(x,1.85,.02),.22,secondary)
+            ring(scene,"drum_rim",(x,1.85,.02),.22,.035,metal)
+        elif "mirror" in prop:
+            ring(scene,"mirror_frame",(x,1.72,.02),.30,.06,metal)
+            ellipsoid(scene,"mirror_face",(x,1.72,.05),(.23,.23,.035),secondary)
+        else:
+            ring(scene,"sacred_emblem",(x,1.75,.02),.28,.07,metal)
+            ellipsoid(scene,"emblem_center",(x,1.75,.04),(.16,.16,.07),secondary)
+    else:
+        # Even less specific iconography gets a bespoke standard with an individual crest.
+        shaft()
+        ring(scene,"relic_guard",(x,2.26,.02),.20,.045,metal)
+        cone(scene,"relic_finial",(x,2.34,.02),(x,2.85,.02),.12,secondary)
+    # Distinct layered skirt/armor panels, with a pantheon-specific motif.
+    for side in (-1,1):
+        panel=trimesh.creation.box(extents=(.22,.58,.055))
+        panel.apply_translation((side*.23,1.08,.25))
+        add(scene,"ceremonial_panel",panel,secondary,.55)
+    motif={"egypt":"solar","norse":"rune","japan":"crest","china":"cloud",
+           "celtic":"knot","slavic":"sunwheel","hindu":"lotus",
+           "mesopotamia":"star","maya":"step","yoruba":"bead","polynesia":"wave"}.get(tower,"sigil")
+    for j in range(4):
+        yy=1.02+j*.17
+        ellipsoid(scene,motif+"_inlay",(0,yy,.325),(.045,.045,.025),metal,1)
+
 def build(d):
     seed=int(hashlib.sha256(d["id"].encode()).hexdigest()[:8],16)
     rng=np.random.default_rng(seed)
@@ -142,19 +247,7 @@ def build(d):
         y=1.12+j*.23
         ellipsoid(s,f"armor_{j}",(0,y,.27),(.25*w,.09,.07),metal)
     ring(s,"aura",(0,2.55,-.35),float(rng.uniform(.32,.62)),.025,metal)
-    # A deity-specific emblem standard and signature weapon silhouette.
-    weapon_x=float(rng.choice([-1,1]))*float(rng.uniform(.65,1.0))
-    rod(s,"relic_shaft",(weapon_x,.35,0),(weapon_x,2.38,0),.045,metal)
-    cone(s,"relic_head",(weapon_x,2.25,0),(weapon_x,2.78,0),.13,secondary)
-    for k in range(4):
-        yy=float(rng.uniform(.8,2.25))
-        cone(s,f"relic_fork_{k}",(weapon_x,yy,0),(weapon_x+float(rng.uniform(-.22,.22)),yy+.2,.02),.035,metal)
-    for side in (-1,1):
-        ellipsoid(s,"emblem_gem",(side*.23,2.55,.18),(.055,.07,.045),primary)
-    # Unique asymmetry and proportions make even shared anatomical families individual.
-    for j in range(5):
-        x=float(rng.uniform(-.75,.75)); y=float(rng.uniform(.5,2.5))
-        ellipsoid(s,f"ornament_{j}",(x,y,float(rng.uniform(-.25,.25))),(.045,.07,.045),[primary,secondary,metal][j%3],1)
+    bespoke_regalia(s,d,rng,primary,secondary,metal)
     target=OUT/d["towerId"];target.mkdir(parents=True,exist_ok=True)
     s.export(target/(Path(d["asset"]).name))
 def main():
