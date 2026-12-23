@@ -667,7 +667,6 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, onVict
         "classical" -> listOf(Color(0xFF57545A), Color(0xFFC8BFA9), Color(0xFFD9A85F), Color(0xFF29272B))
         else -> listOf(Color(0xFF343740), Color(0xFF858B9A), Color(0xFF9A657D), Color(0xFF17191E))
     }
-    val isBoss = dayInSeason >= 24
     val bossAttackStyle = when {
         listOf("dragon", "léviathan", "leviathan", "bakunawa", "jormungand", "naga", "uktena", "lindworm", "zmey", "vouivre", "drac", "typhon", "hydra", "serpent").any { monsterName.lowercase().contains(it) } -> "Souffle"
         listOf("roc", "thunderbird", "garuda", "simurgh", "griffon", "anzu").any { monsterName.lowercase().contains(it) } -> "Plongeon"
