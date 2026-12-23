@@ -1775,32 +1775,61 @@ private fun MythicTowerDialog(
                 }
                 Text("Choisis une mythologie, puis le dieu ou la déesse de l'étage que tu souhaites défier. Aucun niveau minimum n'est requis.", color = Color(0xFFD0D2D8), fontSize = 11.sp)
                 mythicTowers.forEach { tower ->
+                    val towerAccent = when (tower.theme) {
+                        "classical" -> Color(0xFFFFC56E)
+                        "egypt" -> Color(0xFFE7B85C)
+                        "nordic" -> Color(0xFF8CC9F0)
+                        "east_asian" -> Color(0xFFEF8D83)
+                        "celtic" -> Color(0xFF8CCB91)
+                        "gothic" -> Color(0xFFB49AE8)
+                        "indian" -> Color(0xFFE9A0C2)
+                        "ancient_east" -> Color(0xFFD5A66F)
+                        "mesoamerican" -> Color(0xFFE0C46C)
+                        "african" -> Color(0xFFD99A68)
+                        "tropical" -> Color(0xFF6FD4CF)
+                        else -> Color(0xFFC5B38D)
+                    }
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF171F2E)),
-                        shape = RoundedCornerShape(15.dp)
+                        modifier = Modifier.fillMaxWidth().border(1.dp, towerAccent.copy(alpha = 0.42f), RoundedCornerShape(18.dp)),
+                        colors = CardDefaults.cardColors(containerColor = towerAccent.copy(alpha = 0.075f)),
+                        shape = RoundedCornerShape(18.dp)
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(tower.symbol, fontSize = 23.sp)
-                                Spacer(Modifier.width(9.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(tower.name, color = Color(0xFFE8D6B8), fontSize = 13.sp, fontWeight = FontWeight.Black)
-                                    Text(tower.culture, color = Muted, fontSize = 9.sp)
-                                }
-                                val cleared = towerClearedFloors(progress, tower.id)
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text("$cleared / 12", color = if (cleared == 12) Color(0xFFB8DDAA) else Color(0xFFD5B47D), fontSize = 11.sp, fontWeight = FontWeight.Black)
-                                    Text(if (cleared == 12) "PANTHÉON CONQUIS" else "ÉTAGES CONQUIS", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            val cleared = towerClearedFloors(progress, tower.id)
+                            Box(
+                                Modifier.fillMaxWidth().background(
+                                    Brush.linearGradient(listOf(towerAccent.copy(alpha = 0.22f), Color(0xFF111827), towerAccent.copy(alpha = 0.08f))),
+                                    RoundedCornerShape(14.dp)
+                                ).padding(horizontal = 13.dp, vertical = 13.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        Modifier.size(58.dp).background(towerAccent.copy(alpha = 0.15f), RoundedCornerShape(17.dp))
+                                            .border(1.dp, towerAccent.copy(alpha = 0.48f), RoundedCornerShape(17.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(tower.symbol, fontSize = 31.sp)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(tower.culture.uppercase(), color = towerAccent, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                                        Text(tower.name, color = Color(0xFFF2E5CF), fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                        Text("12 DIVINITÉS • 12 ÉPREUVES", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text("$cleared / 12", color = if (cleared == 12) Color(0xFFB8DDAA) else towerAccent, fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                        Text(if (cleared == 12) "CONQUIS" else "PROGRESSION", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                             LinearProgressIndicator(
-                                progress = { towerClearedFloors(progress, tower.id) / 12f },
-                                modifier = Modifier.fillMaxWidth().height(5.dp),
-                                color = Color(0xFFB8955A),
+                                progress = { cleared / 12f },
+                                modifier = Modifier.fillMaxWidth().height(6.dp),
+                                color = towerAccent,
                                 trackColor = Color(0xFF303A49)
                             )
                             if (tower.id in divineSealIds(divineSeals)) {
-                                Text("✦ SCEAU OBTENU • ${divineSealPassive(tower.id)}", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text("✦ SCEAU OBTENU • ${divineSealPassive(tower.id)}", color = towerAccent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             } else {
                                 Text("Sceau verrouillé • vaincre la divinité du 12e étage", color = Muted, fontSize = 8.sp)
                             }
