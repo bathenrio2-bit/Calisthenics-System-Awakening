@@ -715,46 +715,76 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
     val joystickMagnitude = kotlin.math.sqrt(
         joystickVector.x * joystickVector.x + joystickVector.y * joystickVector.y
     )
-    val heroLocomotion = when {
-        joystickMagnitude > 0.72f -> "Run"
-        joystickMagnitude > 0.12f -> "Walk"
-        else -> "Sword Idle"
-    }
+    var heroLocomotion by remember(day) { mutableStateOf("Sword Idle") }
+    var heroAnimationClip by remember(day) { mutableStateOf("") }
     var enemyLocomotion by remember(day) { mutableStateOf("Idle") }
 
-    // Locomotion is only restarted when the movement state changes, not on every
-    // joystick sample. This avoids repeatedly resetting the walk/run animation.
-    LaunchedEffect(heroLocomotion, heroModelNode, chosenAction) {
+    // Hystérésis légère : évite les bascules Walk/Run répétées lorsque le
+    // joystick oscille autour d'un seuil.
+    LaunchedEffect(joystickVector) {
+        val nextLocomotion = when (heroLocomotion) {
+            "Run" -> when {
+                joystickMagnitude < 0.14f -> "Sword Idle"
+                joystickMagnitude < 0.62f -> "Walk"
+                else -> "Run"
+            }
+            "Walk" -> when {
+                joystickMagnitude < 0.10f -> "Sword Idle"
+                joystickMagnitude > 0.78f -> "Run"
+                else -> "Walk"
+            }
+            else -> when {
+                joystickMagnitude > 0.78f -> "Run"
+                joystickMagnitude > 0.16f -> "Walk"
+                else -> "Sword Idle"
+            }
+        }
+        if (heroLocomotion != nextLocomotion) heroLocomotion = nextLocomotion
+    }
+
+    // Un seul clip de locomotion est lancé par changement d'état réel.
+    // Les variations du joystick ne peuvent plus interrompre une action de combat.
+    LaunchedEffect(heroLocomotion, chosenAction, heroModelNode) {
         if (chosenAction == "Exploration") {
             heroModelNode?.let { node ->
-                node.playingAnimations.clear()
-                node.playAnimation(heroLocomotion, loop = true)
+                if (heroAnimationClip != heroLocomotion) {
+                    node.playingAnimations.clear()
+                    node.playAnimation(heroLocomotion, loop = true)
+                    heroAnimationClip = heroLocomotion
+                }
             }
         }
     }
-    // The upgraded knight contains native sword slash and sword block clips.
+
+    // Les actions ont leur propre verrou temporel : une animation n'est lancée
+    // qu'une fois, puis le chevalier revient à sa posture d'épée ou à sa marche.
     LaunchedEffect(chosenAction, heroModelNode) {
-        if (chosenAction != "Exploration") {
-            val clip = when (chosenAction) {
+        val actionAtStart = chosenAction
+        if (actionAtStart != "Exploration") {
+            val clip = when (actionAtStart) {
                 "Attaque" -> "Sword Slash"
                 "Parade" -> "Sword Block"
                 "Pouvoir" -> "Sword Slash"
                 "Esquive" -> "Run"
-                else -> "Idle"
+                else -> "Sword Idle"
             }
             heroModelNode?.let { node ->
-                node.playingAnimations.clear()
-                node.playAnimation(clip, loop = chosenAction == "Esquive")
+                if (heroAnimationClip != clip) {
+                    node.playingAnimations.clear()
+                    node.playAnimation(clip, loop = actionAtStart == "Esquive")
+                    heroAnimationClip = clip
+                }
             }
             delay(
-                when (chosenAction) {
-                    "Attaque" -> 1350
-                    "Parade", "Pouvoir" -> 1500
+                when (actionAtStart) {
+                    "Attaque" -> 1120
+                    "Parade" -> 980
+                    "Pouvoir" -> 1280
                     "Esquive" -> 520
                     else -> 700
                 }
             )
-            if (chosenAction != "Exploration") chosenAction = "Exploration"
+            if (chosenAction == actionAtStart) chosenAction = "Exploration"
         }
     }
     // L’état de clip est dérivé avant l’effet : une variation du joystick
@@ -1435,13 +1465,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, onVictory: (Int) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && playerXp >= 500) { Text(if (playerXp >= 500) "✦ POUVOIR" else "✦ 500 XP", fontSize = 8.sp) }
-                    FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0) { Text("GARDER", fontSize = 9.sp) }
-                    FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0) { Text("ESQUIVE", fontSize = 9.sp) }
+                    FilledTonalButton(onClick = { strike("Pouvoir") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" && playerXp >= 500) { Text(if (playerXp >= 500) "✦ POUVOIR" else "✦ 500 XP", fontSize = 8.sp) }
+                    FilledTonalButton(onClick = { strike("Parade") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("GARDER", fontSize = 9.sp) }
+                    FilledTonalButton(onClick = { strike("Esquive") }, enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration") { Text("ESQUIVE", fontSize = 9.sp) }
                 }
                 FilledTonalButton(
                     onClick = { strike("Attaque") },
-                    enabled = monsterHp > 0 && heroHp > 0,
+                    enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration",
                     modifier = Modifier.size(width = 164.dp, height = 58.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF63352F), contentColor = Color(0xFFFFE8D8))
                 ) { Text("ATTAQUER", fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
