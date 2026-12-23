@@ -137,6 +137,21 @@ private fun relicCollectionDescription(count: Int): String = when (relicCollecti
     else -> "Trouve 3 reliques pour éveiller la Concordance mythique."
 }
 
+private fun bossCodexEntries(serialized: String): List<Pair<String, Int>> =
+    serialized.split("|").mapNotNull { entry ->
+        val name = entry.substringBefore("=")
+        val wins = entry.substringAfter("=", "").toIntOrNull()
+        if (name.isNotBlank() && wins != null && wins > 0) name to wins else null
+    }
+
+private fun bossCodexTitle(totalWins: Int): String = when {
+    totalWins >= 20 -> "FLÉAU DES TITANS"
+    totalWins >= 10 -> "BRISEUR DE LÉGENDES"
+    totalWins >= 5 -> "CHASSEUR MYTHIQUE"
+    totalWins >= 1 -> "INITIÉ DU BESTIAIRE"
+    else -> "AUCUN BOSS VAINCU"
+}
+
 private fun relicMasteryPoints(serialized: String, relic: String): Int =
     if (relic.isBlank()) 0 else serialized.split("|").firstOrNull { it.substringBefore("=") == relic }
         ?.substringAfter("=")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -203,7 +218,7 @@ class MainActivity : ComponentActivity() {
             var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
             var mythicRelics by rememberSaveable { mutableStateOf(prefs.getString("mythic_relics", "") ?: "") }
             var equippedRelic by rememberSaveable { mutableStateOf(prefs.getString("equipped_mythic_relic", "") ?: "") }
-            var relicMastery by rememberSaveable { mutableStateOf(prefs.getString("relic_mastery", "") ?: "") }
+            var relicMastery by rememberSaveable { mutableStateOf(prefs.getString("relic_mastery", "") ?: "") }\n            var bossCodex by rememberSaveable { mutableStateOf(prefs.getString("boss_codex", "") ?: "") }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -235,9 +250,9 @@ class MainActivity : ComponentActivity() {
                 mythicRelics = mythicRelics,
                 equippedRelic = equippedRelic,
                 relicMastery = relicMastery,
-                onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
+                bossCodex = bossCodex,\n                onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
-                onBattleVictory = { gainedXp, relicName ->
+                onBattleVictory = { gainedXp, relicName, bossName ->
                     totalXp += gainedXp
                     if (relicName.isNotBlank() && !mythicRelics.split("|").contains(relicName)) {
                         mythicRelics = listOf(mythicRelics, relicName).filter { it.isNotBlank() }.joinToString("|")
@@ -251,6 +266,12 @@ class MainActivity : ComponentActivity() {
                         prefs.edit().putString("relic_mastery", relicMastery).apply()
                     }
                     rewardXp += gainedXp
+                    if (bossName.isNotBlank()) {
+                        val entries = bossCodexEntries(bossCodex).toMutableMap()
+                        entries[bossName] = (entries[bossName] ?: 0) + 1
+                        bossCodex = entries.entries.joinToString("|") { "${it.key}=${it.value}" }
+                        prefs.edit().putString("boss_codex", bossCodex).apply()
+                    }
                     rewardTitle = "MONSTRE VAINCU"
                     rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."} Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience."
                     saveProgress()
@@ -367,7 +388,7 @@ private fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
-    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String) -> Unit,
+    showBattle: Boolean, battleDay: Int, playerClass: String, mythicRelics: String, equippedRelic: String, relicMastery: String, bossCodex: String, onEquipRelic: (String) -> Unit, onClassSelected: (String) -> Unit, onBattleVictory: (Int, String, String) -> Unit,
     cinematicsEnabled: Boolean, soundEnabled: Boolean,
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     showReward: Boolean, onDismissReward: () -> Unit, onComplete: () -> Unit
@@ -430,6 +451,26 @@ private fun AwakeningScreen(
                             color = Color.White, fontSize = 13.sp
                         )
                         Text("XP bonus de régularité : $bonusXp", color = Muted, fontSize = 12.sp)
+                    }
+                }
+            }
+            if (bossCodex.isNotBlank()) {
+                val codexEntries = bossCodexEntries(bossCodex).sortedByDescending { it.second }
+                val totalBossWins = codexEntries.sumOf { it.second }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B202B)), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("CODEX DES BOSS • ${codexEntries.size} / 10 ARCHÉTYPES", color = Color(0xFFD5B47D), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp)
+                            Text(bossCodexTitle(totalBossWins), color = Color(0xFFFFD166), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("$totalBossWins victoire(s) mythique(s) enregistrée(s)", color = Muted, fontSize = 10.sp)
+                            LinearProgressIndicator(progress = { (codexEntries.size / 10f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(4.dp), color = Color(0xFFD5B47D), trackColor = Color(0xFF343944))
+                            codexEntries.forEach { (name, wins) ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("×$wins", color = Color(0xFFFFD166), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -668,7 +709,7 @@ private fun ExerciseRow(name: String, detail: String) {
 
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, onVictory: (Int, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, onVictory: (Int, String, String) -> Unit) {
     // Chaque collection représente un cycle de 30 jours. Les créatures sont renouvelées
     // automatiquement à partir de la date de départ du bestiaire, sans mise à jour de l'APK.
     val bestiarySeasons = listOf(
@@ -2580,7 +2621,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                                 "classical" -> "Lauriers d'or de l'Olympe"
                                 else -> "Fragment du cœur abyssal"
                             } else ""
-                            onVictory(reward, relic)
+                            onVictory(reward, relic, if (isBoss) monsterName else "")
                         }) { Text(if (isBoss) "RÉCUPÉRER LE BUTIN MYTHIQUE • +$reward XP" else "RÉCUPÉRER LE BUTIN • +$reward XP") }
                     } else {
                         FilledTonalButton(onClick = {
