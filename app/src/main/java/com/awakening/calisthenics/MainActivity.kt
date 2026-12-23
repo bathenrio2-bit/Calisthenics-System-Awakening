@@ -742,7 +742,7 @@ private fun AwakeningScreen(
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("$totalXp XP  •  +$bonusXp XP bonus", color = Muted, fontSize = 12.sp)
-                            Text("\${(totalXp % 500) * 100 / 500}% du niveau", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("${(totalXp % 500) * 100 / 500}% du niveau", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         LinearProgressIndicator(progress = { (totalXp % 500) / 500f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Blue, trackColor = Color(0xFF263550))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1075,7 +1075,7 @@ private fun MythicTowerDialog(
                     Column(Modifier.weight(1f)) {
                         Text("LES TOURS MYTHIQUES", color = Color(0xFFE2C18A), fontSize = 18.sp, fontWeight = FontWeight.Black)
                         Text("12 panthéons • 144 divinités • accès libre", color = Muted, fontSize = 10.sp)
-                        Text("SCEAUX DIVINS : \${divineSealIds(divineSeals).size} / 12 • BONUS PASSIFS ACTIFS", color = Color(0xFFD8B6FF), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                        Text("SCEAUX DIVINS : ${divineSealIds(divineSeals).size} / 12 • BONUS PASSIFS ACTIFS", color = Color(0xFFD8B6FF), fontSize = 9.sp, fontWeight = FontWeight.Black)
                     }
                     TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFFD5B47D), fontSize = 10.sp) }
                 }
@@ -1106,7 +1106,7 @@ private fun MythicTowerDialog(
                                 trackColor = Color(0xFF303A49)
                             )
                             if (tower.id in divineSealIds(divineSeals)) {
-                                Text("✦ SCEAU OBTENU • \${divineSealPassive(tower.id)}", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text("✦ SCEAU OBTENU • ${divineSealPassive(tower.id)}", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             } else {
                                 Text("Sceau verrouillé • vaincre la divinité du 12e étage", color = Muted, fontSize = 8.sp)
                             }
@@ -1391,7 +1391,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val towerAttackIntervalMultiplier = if (towerAffixIndex == 2) 0.82f else 1f
     val towerAffixReward = if (towerAffixIndex == 3) 20 else 0
     var monsterHp by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(monsterMaxHp) }
-    var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(heroMaxHp) }
+    var heroHp by rememberSaveable(day, playerClass, equippedRelic, selectedTowerId, selectedTowerFloor, divineSeals) { mutableIntStateOf(heroMaxHp) }
     var deityWardActive by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var deityAscended by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var bossPhase by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(1) }
@@ -2966,7 +2966,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("ÉTAGE $towerFloorRank / 12 • MENACE +${((towerDamageMultiplier - 1f) * 100).toInt()} % • VITALITÉ $monsterMaxHp", color = Color(0xFFE0BD83), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("AFFIXE : $towerAffixName • $towerAffixDescription", color = when (towerAffixIndex) { 0 -> Color(0xFF9FC7E8); 1 -> Color(0xFFFF8B68); 2 -> Color(0xFFC9A7F2); else -> Color(0xFFE7CB83) }, fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("POUVOIR DIVIN : $monsterName • $deitySignatureName", color = Color(0xFFD8B6FF), fontSize = 8.sp, fontWeight = FontWeight.Black)
-                    Text("PANTHÉON : \${divineSealIds(divineSeals).size}/12 • +\${(divineSealDamageBonus(divineSeals) * 100).toInt()} % dégâts • +$divineVitalityBonus PV • -\${(divineSealGuardBonus(divineSeals) * 100).toInt()} % dégâts subis", color = Color(0xFFE0C8F5), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                    Text("PANTHÉON : ${divineSealIds(divineSeals).size}/12 • +${(divineSealDamageBonus(divineSeals) * 100).toInt()} % dégâts • +$divineVitalityBonus PV • -${(divineSealGuardBonus(divineSeals) * 100).toInt()} % dégâts subis", color = Color(0xFFE0C8F5), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (mythicMusicEnabled) "MÉLODIE SACRÉE • $monsterName" else "BANDE-SON MYTHIQUE DÉSACTIVÉE", color = Color(0xFFB7C7D9), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                     Text(if (deityAscended) "ASCENSION DIVINE • pouvoir renforcé de 50 %" else deitySignatureDescription, color = if (deityAscended) Color(0xFFFFD166) else Color(0xFFC7BED8), fontSize = 7.sp)
                 }
