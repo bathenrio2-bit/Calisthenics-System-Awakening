@@ -1895,6 +1895,7 @@ private fun MythicTowerDialog(
 @Composable
 private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, onVictory: (Int, String, String) -> Unit) {
     val hostActivity = LocalContext.current as? ComponentActivity
+    val mythicContext = LocalContext.current
     DisposableEffect(hostActivity) {
         val previousOrientation = hostActivity?.requestedOrientation
         hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -1989,6 +1990,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         onDispose { MythicSoundscape.stop() }
     }
     val monsterName = monster.first
+    val deityAbilities = remember(mythicContext, monsterName, selectedTowerId, selectedTowerFloor) {
+        MythicAbilityCatalog.load(mythicContext, monsterName)
+    }
     val deityPowerIndex = if (selectedTower != null) (selectedTowerFloor - 1) % 4 else -1
     val deitySignatureName = when (deityPowerIndex) {
         0 -> "Foudre souveraine"
@@ -2224,6 +2228,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     // Ressource tactique commune : les actions fortes doivent être choisies, pas spammées.
     val heroMaxStamina = 100
     var heroStamina by rememberSaveable(day, playerClass, selectedTowerId, selectedTowerFloor) { mutableIntStateOf(heroMaxStamina) }
+    val mythicAbilityCooldowns = remember(day, selectedTowerId, selectedTowerFloor) { mutableStateListOf(0L, 0L, 0L) }
+    var cooldownClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(day, selectedTowerId, selectedTowerFloor, monsterHp, heroHp) {
+        while (monsterHp > 0 && heroHp > 0) {
+            cooldownClock = System.currentTimeMillis()
+            delay(250L)
+        }
+    }
     var deityWardActive by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var divineUltimateUsed by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
     var deityAscended by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(false) }
@@ -2705,7 +2717,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
 
     fun strike(action: String) {
         if (monsterHp <= 0 || heroHp <= 0 || chosenAction != "Exploration") return
-        val staminaCost = when (action) {
+        val mythicAbilityIndex = when (action) {
+            "Pouvoir mythique 0" -> 0
+            "Pouvoir mythique 1" -> 1
+            "Pouvoir mythique 2" -> 2
+            else -> -1
+        }
+        val selectedMythicAbility = deityAbilities.getOrNull(mythicAbilityIndex)
+        if (mythicAbilityIndex >= 0) {
+            if (selectedMythicAbility == null) {
+                combatLog = "Cette divinité ne possède pas de capacité chargée."
+                return
+            }
+            if (System.currentTimeMillis() < mythicAbilityCooldowns[mythicAbilityIndex]) {
+                combatLog = "Pouvoir mythique en recharge."
+                return
+            }
+        }
+        val staminaCost = if (selectedMythicAbility != null) selectedMythicAbility.energyCost else when (action) {
             "Attaque" -> 8
             "Attaque lourde" -> 26
             "Parade" -> 14
@@ -2727,8 +2756,70 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 bossRepeatedActionCount = 1
             }
         }
-        when (action) {
-            "Attaque" -> {
+        when {
+            mythicAbilityIndex >= 0 && selectedMythicAbility != null -> {
+                val ability = selectedMythicAbility
+                val dx = enemyPosition[0] - worldPosition[0]
+                val dz = enemyPosition[1] - worldPosition[1]
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                val abilityRange = if (playerClass == "Mage" || ability.role == "CONTRÔLE") 5.2f else 3.8f
+                if (distance > abilityRange) {
+                    combatLog = "${ability.name} : rapproche-toi de la cible (portée ${abilityRange} m)."
+                    heroStamina = (heroStamina + ability.energyCost).coerceAtMost(heroMaxStamina)
+                } else {
+                    val phaseMultiplier = when (ability.phase) { 1 -> 1.0f; 2 -> 1.25f; else -> 1.6f }
+                    val roleDamageMultiplier = when (ability.role) {
+                        "ASSAUT" -> 1.0f
+                        "CONTRÔLE" -> 0.72f
+                        "DÉFENSE" -> 0.35f
+                        "MOBILITÉ" -> 0.82f
+                        "SOUTIEN" -> 0.25f
+                        else -> 0.7f
+                    }
+                    val abilityDamage = (22f * phaseMultiplier * roleDamageMultiplier *
+                        collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier *
+                        bossWeaknessMultiplier * if (isBoss && bossExposed) 1.5f else 1f).toInt().coerceAtLeast(1)
+                    when (ability.role) {
+                        "DÉFENSE" -> {
+                            heroHp = (heroHp + 8 + ability.phase * 4).coerceAtMost(heroMaxHp)
+                            deityWardActive = true
+                        }
+                        "SOUTIEN" -> {
+                            heroHp = (heroHp + 10 + ability.phase * 5).coerceAtMost(heroMaxHp)
+                            heroStamina = (heroStamina + 8).coerceAtMost(heroMaxStamina)
+                        }
+                        "MOBILITÉ" -> {
+                            worldPosition[0] = (worldPosition[0] + facingDirection[0] * 1.25f).coerceIn(-4.8f, 4.8f)
+                            worldPosition[1] = (worldPosition[1] + facingDirection[1] * 1.25f).coerceIn(-4.2f, 4.2f)
+                            enemyStagger[0] = 0.24f + ability.phase * 0.08f
+                        }
+                        "CONTRÔLE" -> {
+                            enemyStagger[0] = 0.42f + ability.phase * 0.16f
+                            bossExposed = isBoss
+                            if (isBoss) bossExposureSerial += 1
+                        }
+                    }
+                    if (ability.role == "ASSAUT" || ability.role == "CONTRÔLE" || ability.role == "MOBILITÉ") {
+                        monsterHp = (monsterHp - abilityDamage).coerceAtLeast(0)
+                        enemyKnockback[0] = dx / distance * (2.4f + ability.phase * 0.65f)
+                        enemyKnockback[1] = dz / distance * (2.4f + ability.phase * 0.65f)
+                    } else if (ability.role == "DÉFENSE" || ability.role == "SOUTIEN") {
+                        monsterHp = (monsterHp - abilityDamage).coerceAtLeast(0)
+                    }
+                    enemyStagger[0] = maxOf(enemyStagger[0], 0.22f + ability.phase * 0.12f)
+                    cameraShake[0] = 0.14f + ability.phase * 0.06f
+                    cameraShake[1] = 1f
+                    mythicAbilityCooldowns[mythicAbilityIndex] = System.currentTimeMillis() + ability.cooldownSeconds * 1000L
+                    combatBonus += 5 + ability.phase * 2
+                    comboCount = (comboCount + 1).coerceAtMost(5)
+                    updateBossPhase()
+                    combatLog = "${monsterName.uppercase()} • ${ability.name} : ${ability.effect.take(145)}"
+                    combatEffectKind = "ClassPower"
+                    combatEffectSerial += 1
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+            }
+            action == "Attaque" -> {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
@@ -4413,6 +4504,30 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
+                if (selectedTower != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        deityAbilities.forEachIndexed { index, ability ->
+                            val remaining = ((mythicAbilityCooldowns.getOrNull(index) ?: 0L) - cooldownClock).coerceAtLeast(0L)
+                            val seconds = ((remaining + 999L) / 1000L).toInt()
+                            FilledTonalButton(
+                                onClick = { strike("Pouvoir mythique $index") },
+                                enabled = monsterHp > 0 && heroHp > 0 && chosenAction == "Exploration" &&
+                                    heroStamina >= ability.energyCost && remaining == 0L,
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 3.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = if (remaining > 0L) Color(0xFF252A35) else Color(0xFF49366B),
+                                    contentColor = Color(0xFFE9D9FF)
+                                )
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(ability.name.take(17).uppercase(), fontSize = 7.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                                    Text(if (remaining > 0L) "${seconds}s" else "${ability.energyCost} ÉNERGIE", fontSize = 7.sp)
+                                }
+                            }
+                        }
+                    }
+                }
                 if (divineUltimateUnlocked) {
                     FilledTonalButton(
                         onClick = { strike("Ultime divin") },
