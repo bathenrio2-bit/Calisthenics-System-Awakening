@@ -223,6 +223,35 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                 if (deity.signaturePose.isNotBlank()) Text("POSE : ${deity.signaturePose}", color = Color(0xFFB7C0D0), fontSize = 9.sp)
                                 if (deity.materials.isNotBlank()) Text("MATÉRIAUX : ${deity.materials}", color = Color(0xFFB7C0D0), fontSize = 9.sp)
                                 if (deity.animationProfile.isNotBlank()) Text("ANIMATION : ${deity.animationProfile}", color = Color(0xFFB7C0D0), fontSize = 9.sp)
+                                val combatPhases = deity.animationProfile.split("/").map { it.trim() }.filter { it.isNotBlank() }.take(3)
+                                if (combatPhases.isNotEmpty()) {
+                                    Text("PHASES DE COMBAT", color = Color(0xFFE2C18A), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                    Row(
+                                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        combatPhases.forEachIndexed { index, phase ->
+                                            Column(
+                                                Modifier.widthIn(min = 92.dp, max = 145.dp)
+                                                    .background(Color(0xFF202B3B), RoundedCornerShape(9.dp))
+                                                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                                            ) {
+                                                Text(
+                                                    when (index) {
+                                                        0 -> "I • POSTURE"
+                                                        1 -> "II • ASSAUT"
+                                                        else -> "III • APOGÉE"
+                                                    },
+                                                    color = Color(0xFFE2C18A),
+                                                    fontSize = 8.sp,
+                                                    fontWeight = FontWeight.Black
+                                                )
+                                                Text(phase, color = Color(0xFFD0D7E2), fontSize = 9.sp, lineHeight = 12.sp)
+                                            }
+                                        }
+                                    }
+                                }
                                 if (deity.combatIdentity.isNotBlank()) Text(deity.combatIdentity, color = Color(0xFFFFDDA8), fontSize = 9.sp)
                                 else if (deity.visualIdentity.isNotBlank()) Text(deity.visualIdentity, color = Color(0xFFB7C0D0), fontSize = 9.sp)
                             }
