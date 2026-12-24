@@ -76,7 +76,7 @@
       "emblem": "⚡",
       "asset": "models/deities/greek/zeus.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Zeus, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: ⚡.",
+      "designBrief": "Sculpture grecque dédiée à Zeus. Silhouette: Large mature sky sovereign with broad shoulders, flowing beard and a high storm-crowned profile. Palette: storm bronze, ivory, electric blue, aged gold. Attributs: forged thunderbolt and eagle standard. Pose: one arm raised to call lightning, mantle streaming upward. Animation: measured sovereign idle / lightning-charged sweep / thunderclap descent. Identité de combat: Sky control, ranged lightning arcs and a devastating thunderclap.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -88,7 +88,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Zeus: Large mature sky sovereign with broad shoulders, flowing beard and a high storm-crowned profile. Attribut central: forged thunderbolt and eagle standard.",
+      "bodyPlan": "regal_humanoid",
+      "silhouetteBrief": "Large mature sky sovereign with broad shoulders, flowing beard and a high storm-crowned profile.",
+      "materialPalette": [
+        "storm bronze",
+        "ivory",
+        "electric blue",
+        "aged gold"
+      ],
+      "signatureProp": "forged thunderbolt and eagle standard",
+      "signaturePose": "one arm raised to call lightning, mantle streaming upward",
+      "animationProfile": "measured sovereign idle / lightning-charged sweep / thunderclap descent",
+      "combatIdentity": "Sky control, ranged lightning arcs and a devastating thunderclap."
     },
     {
       "id": "greek_02",
@@ -100,7 +112,7 @@
       "emblem": "👑",
       "asset": "models/deities/greek/hera.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Héra, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 👑.",
+      "designBrief": "Sculpture grecque dédiée à Héra. Silhouette: Tall queenly figure with structured peplos, broad mantle and peacock-fan diadem. Palette: royal purple, peacock teal, ivory, gold. Attributs: sceptre crowned with pomegranate and peacock-feather halo. Pose: upright throne-like stance with sceptre held vertically. Animation: imperial stillness / sceptre command / peacock-plumed divine flare. Identité de combat: Regal command, protective wards and sweeping peacock-feather energy.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -112,7 +124,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Héra: Tall queenly figure with structured peplos, broad mantle and peacock-fan diadem. Attribut central: sceptre crowned with pomegranate and peacock-feather halo.",
+      "bodyPlan": "regal_humanoid",
+      "silhouetteBrief": "Tall queenly figure with structured peplos, broad mantle and peacock-fan diadem.",
+      "materialPalette": [
+        "royal purple",
+        "peacock teal",
+        "ivory",
+        "gold"
+      ],
+      "signatureProp": "sceptre crowned with pomegranate and peacock-feather halo",
+      "signaturePose": "upright throne-like stance with sceptre held vertically",
+      "animationProfile": "imperial stillness / sceptre command / peacock-plumed divine flare",
+      "combatIdentity": "Regal command, protective wards and sweeping peacock-feather energy."
     },
     {
       "id": "greek_03",
@@ -124,7 +148,7 @@
       "emblem": "🔱",
       "asset": "models/deities/greek/poseidon.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Poséidon, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🔱.",
+      "designBrief": "Sculpture grecque dédiée à Poséidon. Silhouette: Massive sea-worn titan with wave-shaped beard, shell ridges and trident-wide outline. Palette: deep sea teal, oxidized bronze, salt ivory, abyssal blue. Attributs: three-pronged trident. Pose: trident planted forward as a cresting wave rises behind him. Animation: rolling tidal idle / trident surge / abyssal breaker. Identité de combat: Tidal shockwaves, sweeping trident strikes and crushing water columns.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -136,7 +160,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Poséidon: Massive sea-worn titan with wave-shaped beard, shell ridges and trident-wide outline. Attribut central: three-pronged trident.",
+      "bodyPlan": "aquatic_colossus",
+      "silhouetteBrief": "Massive sea-worn titan with wave-shaped beard, shell ridges and trident-wide outline.",
+      "materialPalette": [
+        "deep sea teal",
+        "oxidized bronze",
+        "salt ivory",
+        "abyssal blue"
+      ],
+      "signatureProp": "three-pronged trident",
+      "signaturePose": "trident planted forward as a cresting wave rises behind him",
+      "animationProfile": "rolling tidal idle / trident surge / abyssal breaker",
+      "combatIdentity": "Tidal shockwaves, sweeping trident strikes and crushing water columns."
     },
     {
       "id": "greek_04",
@@ -148,7 +184,7 @@
       "emblem": "🦉",
       "asset": "models/deities/greek/athena.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Athéna, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🦉.",
+      "designBrief": "Sculpture grecque dédiée à Athéna. Silhouette: Disciplined warrior strategist in a crested helmet, aegis mantle and balanced shield profile. Palette: polished bronze, owl ivory, olive green, dark leather. Attributs: aegis bearing the Gorgon emblem, spear and owl motif. Pose: shield angled forward with spear poised in precise guard. Animation: watchful tactical idle / measured spear sequence / aegis counterburst. Identité de combat: Precise counters, shield protection and tactical spear combinations.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -160,7 +196,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Athéna: Disciplined warrior strategist in a crested helmet, aegis mantle and balanced shield profile. Attribut central: aegis bearing the Gorgon emblem, spear and owl motif.",
+      "bodyPlan": "armored_humanoid",
+      "silhouetteBrief": "Disciplined warrior strategist in a crested helmet, aegis mantle and balanced shield profile.",
+      "materialPalette": [
+        "polished bronze",
+        "owl ivory",
+        "olive green",
+        "dark leather"
+      ],
+      "signatureProp": "aegis bearing the Gorgon emblem, spear and owl motif",
+      "signaturePose": "shield angled forward with spear poised in precise guard",
+      "animationProfile": "watchful tactical idle / measured spear sequence / aegis counterburst",
+      "combatIdentity": "Precise counters, shield protection and tactical spear combinations."
     },
     {
       "id": "greek_05",
@@ -172,7 +220,7 @@
       "emblem": "⚔️",
       "asset": "models/deities/greek/ares.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Arès, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: ⚔️.",
+      "designBrief": "Sculpture grecque dédiée à Arès. Silhouette: Brutal broad-chested war figure with battered cuirass, heavy greaves and aggressive forward mass. Palette: blood iron, dark bronze, oxblood red, soot black. Attributs: war spear and battered round shield. Pose: low aggressive stance with spear drawn back for a charge. Animation: restless battle idle / shield-break charge / berserker assault. Identité de combat: Relentless pressure, shield-breaking charges and brutal close combat.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -184,7 +232,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Arès: Brutal broad-chested war figure with battered cuirass, heavy greaves and aggressive forward mass. Attribut central: war spear and battered round shield.",
+      "bodyPlan": "heavy_armored_humanoid",
+      "silhouetteBrief": "Brutal broad-chested war figure with battered cuirass, heavy greaves and aggressive forward mass.",
+      "materialPalette": [
+        "blood iron",
+        "dark bronze",
+        "oxblood red",
+        "soot black"
+      ],
+      "signatureProp": "war spear and battered round shield",
+      "signaturePose": "low aggressive stance with spear drawn back for a charge",
+      "animationProfile": "restless battle idle / shield-break charge / berserker assault",
+      "combatIdentity": "Relentless pressure, shield-breaking charges and brutal close combat."
     },
     {
       "id": "greek_06",
@@ -196,7 +256,7 @@
       "emblem": "☀️",
       "asset": "models/deities/greek/apollon.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Apollon, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: ☀️.",
+      "designBrief": "Sculpture grecque dédiée à Apollon. Silhouette: Luminous youthful archer-musician with laurel crown, flowing cloak and elegant bow silhouette. Palette: sunlit gold, white marble, laurel green, warm amber. Attributs: lyre and recurved bow. Pose: bow held diagonally while the free hand forms a musical gesture. Animation: radiant poised idle / swift arrow volley / golden prophetic crescendo. Identité de combat: Accurate light-infused arrows, resonant sonic waves and radiant bursts.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -208,7 +268,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Apollon: Luminous youthful archer-musician with laurel crown, flowing cloak and elegant bow silhouette. Attribut central: lyre and recurved bow.",
+      "bodyPlan": "athletic_humanoid",
+      "silhouetteBrief": "Luminous youthful archer-musician with laurel crown, flowing cloak and elegant bow silhouette.",
+      "materialPalette": [
+        "sunlit gold",
+        "white marble",
+        "laurel green",
+        "warm amber"
+      ],
+      "signatureProp": "lyre and recurved bow",
+      "signaturePose": "bow held diagonally while the free hand forms a musical gesture",
+      "animationProfile": "radiant poised idle / swift arrow volley / golden prophetic crescendo",
+      "combatIdentity": "Accurate light-infused arrows, resonant sonic waves and radiant bursts."
     },
     {
       "id": "greek_07",
@@ -220,7 +292,7 @@
       "emblem": "🏹",
       "asset": "models/deities/greek/artemis.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Artémis, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🏹.",
+      "designBrief": "Sculpture grecque dédiée à Artémis. Silhouette: Lean forest huntress with layered travel tunic, high quiver and crescent-like bow outline. Palette: moon silver, forest green, bark brown, pale linen. Attributs: silver hunting bow, crescent ornament and stag emblem. Pose: silent archer crouch with drawn bow and weight on the rear foot. Animation: stalking stillness / rapid tracking shots / spectral hunt. Identité de combat: Mobile ranged attacks, tracking volleys and spectral stag charges.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -232,7 +304,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Artémis: Lean forest huntress with layered travel tunic, high quiver and crescent-like bow outline. Attribut central: silver hunting bow, crescent ornament and stag emblem.",
+      "bodyPlan": "agile_huntress",
+      "silhouetteBrief": "Lean forest huntress with layered travel tunic, high quiver and crescent-like bow outline.",
+      "materialPalette": [
+        "moon silver",
+        "forest green",
+        "bark brown",
+        "pale linen"
+      ],
+      "signatureProp": "silver hunting bow, crescent ornament and stag emblem",
+      "signaturePose": "silent archer crouch with drawn bow and weight on the rear foot",
+      "animationProfile": "stalking stillness / rapid tracking shots / spectral hunt",
+      "combatIdentity": "Mobile ranged attacks, tracking volleys and spectral stag charges."
     },
     {
       "id": "greek_08",
@@ -244,7 +328,7 @@
       "emblem": "🌾",
       "asset": "models/deities/greek/demeter.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Déméter, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🌾.",
+      "designBrief": "Sculpture grecque dédiée à Déméter. Silhouette: Mature harvest goddess with layered mantle, wheat-crowned head and grounded flowing silhouette. Palette: ripe wheat gold, earth umber, leaf green, terracotta. Attributs: wheat sheaf and harvest torch. Pose: torch lifted while grain-bearing hand reaches toward the ground. Animation: gentle seasonal sway / roots and harvest sweep / fertile earth awakening. Identité de combat: Root snares, earthen waves and restorative harvest magic.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -256,7 +340,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Déméter: Mature harvest goddess with layered mantle, wheat-crowned head and grounded flowing silhouette. Attribut central: wheat sheaf and harvest torch.",
+      "bodyPlan": "earth_mother_humanoid",
+      "silhouetteBrief": "Mature harvest goddess with layered mantle, wheat-crowned head and grounded flowing silhouette.",
+      "materialPalette": [
+        "ripe wheat gold",
+        "earth umber",
+        "leaf green",
+        "terracotta"
+      ],
+      "signatureProp": "wheat sheaf and harvest torch",
+      "signaturePose": "torch lifted while grain-bearing hand reaches toward the ground",
+      "animationProfile": "gentle seasonal sway / roots and harvest sweep / fertile earth awakening",
+      "combatIdentity": "Root snares, earthen waves and restorative harvest magic."
     },
     {
       "id": "greek_09",
@@ -268,7 +364,7 @@
       "emblem": "🌹",
       "asset": "models/deities/greek/aphrodite.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Aphrodite, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🌹.",
+      "designBrief": "Sculpture grecque dédiée à Aphrodite. Silhouette: Graceful sea-born figure framed by flowing drapery, shell forms and delicate rose motifs. Palette: seafoam pearl, rose pink, warm ivory, soft gold. Attributs: ornate girdle with shell and dove motifs. Pose: open fluid stance with one hand extended and mantle flowing like surf. Animation: languid sea-breeze idle / graceful charm arc / rose-and-foam apparition. Identité de combat: Disorienting charm fields, flowing evasive movement and cutting rose-petal waves.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -280,7 +376,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Aphrodite: Graceful sea-born figure framed by flowing drapery, shell forms and delicate rose motifs. Attribut central: ornate girdle with shell and dove motifs.",
+      "bodyPlan": "graceful_humanoid",
+      "silhouetteBrief": "Graceful sea-born figure framed by flowing drapery, shell forms and delicate rose motifs.",
+      "materialPalette": [
+        "seafoam pearl",
+        "rose pink",
+        "warm ivory",
+        "soft gold"
+      ],
+      "signatureProp": "ornate girdle with shell and dove motifs",
+      "signaturePose": "open fluid stance with one hand extended and mantle flowing like surf",
+      "animationProfile": "languid sea-breeze idle / graceful charm arc / rose-and-foam apparition",
+      "combatIdentity": "Disorienting charm fields, flowing evasive movement and cutting rose-petal waves."
     },
     {
       "id": "greek_10",
@@ -292,7 +400,7 @@
       "emblem": "🪽",
       "asset": "models/deities/greek/hermes.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Hermès, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🪽.",
+      "designBrief": "Sculpture grecque dédiée à Hermès. Silhouette: Light-footed messenger with winged petasos, travel cloak and winged-sandal silhouette. Palette: traveller bronze, leather brown, sky blue, ivory. Attributs: caduceus and winged sandals. Pose: forward-leaning runner stance with caduceus held behind. Animation: restless quickstep / blink-fast dash / multi-image messenger flurry. Identité de combat: Extreme mobility, feints, rapid strikes and deceptive afterimages.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -304,7 +412,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Hermès: Light-footed messenger with winged petasos, travel cloak and winged-sandal silhouette. Attribut central: caduceus and winged sandals.",
+      "bodyPlan": "slender_athletic_humanoid",
+      "silhouetteBrief": "Light-footed messenger with winged petasos, travel cloak and winged-sandal silhouette.",
+      "materialPalette": [
+        "traveller bronze",
+        "leather brown",
+        "sky blue",
+        "ivory"
+      ],
+      "signatureProp": "caduceus and winged sandals",
+      "signaturePose": "forward-leaning runner stance with caduceus held behind",
+      "animationProfile": "restless quickstep / blink-fast dash / multi-image messenger flurry",
+      "combatIdentity": "Extreme mobility, feints, rapid strikes and deceptive afterimages."
     },
     {
       "id": "greek_11",
@@ -316,7 +436,7 @@
       "emblem": "🔥",
       "asset": "models/deities/greek/hephaistos.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Héphaïstos, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 🔥.",
+      "designBrief": "Sculpture grecque dédiée à Héphaïstos. Silhouette: Powerfully built smith with asymmetrical work apron, heavy forearms and forge-scarred silhouette. Palette: forge iron, charcoal, molten orange, copper. Attributs: smith hammer, tongs and portable anvil motif. Pose: wide planted stance with hammer raised over one shoulder. Animation: heavy forge rhythm / hammer impact / volcanic furnace awakening. Identité de combat: Armored endurance, crushing hammer blows and molten ground eruptions.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -328,7 +448,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Héphaïstos: Powerfully built smith with asymmetrical work apron, heavy forearms and forge-scarred silhouette. Attribut central: smith hammer, tongs and portable anvil motif.",
+      "bodyPlan": "stocky_smith_humanoid",
+      "silhouetteBrief": "Powerfully built smith with asymmetrical work apron, heavy forearms and forge-scarred silhouette.",
+      "materialPalette": [
+        "forge iron",
+        "charcoal",
+        "molten orange",
+        "copper"
+      ],
+      "signatureProp": "smith hammer, tongs and portable anvil motif",
+      "signaturePose": "wide planted stance with hammer raised over one shoulder",
+      "animationProfile": "heavy forge rhythm / hammer impact / volcanic furnace awakening",
+      "combatIdentity": "Armored endurance, crushing hammer blows and molten ground eruptions."
     },
     {
       "id": "greek_12",
@@ -340,7 +472,7 @@
       "emblem": "💀",
       "asset": "models/deities/greek/hades.glb",
       "assetStatus": "generated_by_ci",
-      "designBrief": "Créer une sculpture 3D originale de Hadès, issue de Mythologie grecque. Son identité doit être reconnaissable par sa silhouette, ses attributs iconographiques, ses vêtements, ses matériaux et ses accessoires propres; éviter les variantes recolorées d'un même humanoïde. Emblème de référence: 💀.",
+      "designBrief": "Sculpture grecque dédiée à Hadès. Silhouette: Severe underworld king wrapped in a long shadow mantle, with crown-like helm and dark vertical profile. Palette: obsidian, funeral silver, deep violet, pomegranate red. Attributs: bident and Helm of Darkness, with Cerberus imagery. Pose: still sovereign stance, bident grounded as shadow gathers at his feet. Animation: silent chthonic idle / bident rift sweep / underworld gate eruption. Identité de combat: Shadow rifts, spectral hounds and area-denial attacks from the underworld.",
       "uniquenessRequirements": [
         "silhouette",
         "anatomy_or_body_plan",
@@ -352,7 +484,19 @@
       ],
       "modelFormat": "glb",
       "renderer": "SceneView/Filament",
-      "visualIdentity": "Dedicated low-poly PBR sculpt with deity-specific silhouette, costume, materials and mythological props"
+      "visualIdentity": "Sculpture PBR dédiée à Hadès: Severe underworld king wrapped in a long shadow mantle, with crown-like helm and dark vertical profile. Attribut central: bident and Helm of Darkness, with Cerberus imagery.",
+      "bodyPlan": "underworld_regal_humanoid",
+      "silhouetteBrief": "Severe underworld king wrapped in a long shadow mantle, with crown-like helm and dark vertical profile.",
+      "materialPalette": [
+        "obsidian",
+        "funeral silver",
+        "deep violet",
+        "pomegranate red"
+      ],
+      "signatureProp": "bident and Helm of Darkness, with Cerberus imagery",
+      "signaturePose": "still sovereign stance, bident grounded as shadow gathers at his feet",
+      "animationProfile": "silent chthonic idle / bident rift sweep / underworld gate eruption",
+      "combatIdentity": "Shadow rifts, spectral hounds and area-denial attacks from the underworld."
     },
     {
       "id": "egypt_01",
