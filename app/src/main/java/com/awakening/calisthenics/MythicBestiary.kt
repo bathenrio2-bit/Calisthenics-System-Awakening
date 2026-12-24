@@ -131,6 +131,8 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                             onClick = {
                                 selectedTower = tower.id
                                 deities.firstOrNull { it.towerId == tower.id }?.let { selectedAsset = it.asset }
+                                previewYaw = 0f
+                                previewZoom = 1f
                             },
                             label = { Text(tower.culture.removePrefix("Mythologie "), fontSize = 10.sp) },
                             colors = FilterChipDefaults.filterChipColors(
@@ -224,6 +226,30 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                 if (deity.combatIdentity.isNotBlank()) Text(deity.combatIdentity, color = Color(0xFFFFDDA8), fontSize = 9.sp)
                                 else if (deity.visualIdentity.isNotBlank()) Text(deity.visualIdentity, color = Color(0xFFB7C0D0), fontSize = 9.sp)
                             }
+val deityIndex = towerDeities.indexOfFirst { it.asset == selectedAsset }
+                            Row(
+                                Modifier.fillMaxWidth().padding(top = 5.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(
+                                    enabled = deityIndex > 0,
+                                    onClick = {
+                                        selectedAsset = towerDeities[deityIndex - 1].asset
+                                        previewYaw = 0f
+                                        previewZoom = 1f
+                                    }
+                                ) { Text("‹ PRÉCÉDENTE", color = if (deityIndex > 0) Color(0xFFE2C18A) else Color(0xFF596273), fontSize = 9.sp) }
+                                Text((deityIndex + 1).toString() + " / " + towerDeities.size, color = Color(0xFF9BAAC0), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                TextButton(
+                                    enabled = deityIndex >= 0 && deityIndex < towerDeities.lastIndex,
+                                    onClick = {
+                                        selectedAsset = towerDeities[deityIndex + 1].asset
+                                        previewYaw = 0f
+                                        previewZoom = 1f
+                                    }
+                                ) { Text("SUIVANTE ›", color = if (deityIndex >= 0 && deityIndex < towerDeities.lastIndex) Color(0xFFE2C18A) else Color(0xFF596273), fontSize = 9.sp) }
+                            }
                             Text(selectedDeity?.asset.orEmpty(), color = Color(0xFF6F829F), fontSize = 8.sp)
                         }
                     }
@@ -240,7 +266,11 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                             Modifier.fillMaxWidth().background(
                                 if (active) Color(0xFF3B3025) else Color(0xFF151D2B),
                                 RoundedCornerShape(10.dp)
-                            ).clickable { selectedAsset = deity.asset }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            ).clickable {
+                                selectedAsset = deity.asset
+                                previewYaw = 0f
+                                previewZoom = 1f
+                            }.padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(deity.emblem, fontSize = 17.sp)
