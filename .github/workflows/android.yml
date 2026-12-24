@@ -150,6 +150,9 @@ jobs:
       - name: Verify all 144 unique GLB models and runtime asset mappings
         run: |
           python3 tools/verify_mythic_models.py
+      - name: Verify 432 unique deity-specific combat abilities
+        run: |
+          python3 tools/verify_deity_abilities.py
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
