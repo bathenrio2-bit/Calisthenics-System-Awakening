@@ -30,6 +30,22 @@ required_design_fields = ("bodyPlan", "silhouetteBrief", "materialPalette", "sig
 for item in deities:
     missing = [field for field in required_design_fields if not item.get(field)]
     assert not missing, f"Incomplete mythological design metadata for {item.get('deity')}: {missing}"
+    abilities = item.get("signatureAbilities", [])
+    profiles = item.get("abilityProfiles", [])
+    assert len(abilities) == 3, f"Expected three signature abilities for {item.get('deity')}"
+    assert len(profiles) == 3, f"Expected three tactical profiles for {item.get('deity')}"
+    assert [profile.get("name") for profile in profiles] == abilities, (
+        f"Ability/profile mapping mismatch for {item.get('deity')}"
+    )
+    for index, profile in enumerate(profiles, start=1):
+        assert profile.get("role") in {"ASSAUT", "CONTRÔLE", "DÉFENSE", "SOUTIEN", "MOBILITÉ"}, (
+            f"Unknown ability role for {item.get('deity')}: {profile.get('role')}"
+        )
+        assert profile.get("phase") == index, f"Incorrect ability phase for {item.get('deity')}"
+        assert 0 < profile.get("cooldownSeconds", 0) <= 60, f"Invalid cooldown for {item.get('deity')}"
+        assert 0 < profile.get("energyCost", 0) <= 100, f"Invalid energy cost for {item.get('deity')}"
+        assert profile.get("effect"), f"Missing tactical effect for {item.get('deity')}"
+
     assert isinstance(item.get("materialPalette"), list) and len(item["materialPalette"]) >= 3, (
         f"Material palette must contain at least three entries: {item.get('deity')}"
     )
