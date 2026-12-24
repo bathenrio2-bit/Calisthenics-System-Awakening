@@ -7,6 +7,9 @@ import trimesh
 
 OUT=Path("app/src/main/assets/models/deities/japan")
 OUT.mkdir(parents=True,exist_ok=True)
+# Remove earlier placeholder/duplicate exports so this generator owns exactly these 12 files.
+for old_model in OUT.glob("*.glb"):
+    old_model.unlink()
 C={
 "lacquer":[.12,.025,.035,1],"gold":[.9,.62,.12,1],"ivory":[.88,.82,.67,1],
 "jade":[.08,.38,.28,1],"indigo":[.09,.12,.32,1],"white":[.9,.91,.86,1],
