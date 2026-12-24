@@ -26,6 +26,14 @@ expected_towers = {item["id"] for item in towers}
 assert set(tower_counts) == expected_towers, "Manifest tower IDs and deity tower IDs differ"
 assert all(tower_counts[tower_id] == 12 for tower_id in expected_towers), tower_counts
 
+required_design_fields = ("bodyPlan", "silhouetteBrief", "materialPalette", "signatureProp", "signaturePose", "animationProfile", "combatIdentity", "visualIdentity")
+for item in deities:
+    missing = [field for field in required_design_fields if not item.get(field)]
+    assert not missing, f"Incomplete mythological design metadata for {item.get('deity')}: {missing}"
+    assert isinstance(item.get("materialPalette"), list) and len(item["materialPalette"]) >= 3, (
+        f"Material palette must contain at least three entries: {item.get('deity')}"
+    )
+
 asset_paths = [item.get("asset", "") for item in deities]
 assert len(set(asset_paths)) == 144, "Duplicate asset paths in manifest"
 
