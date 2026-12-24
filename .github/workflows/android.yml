@@ -119,7 +119,7 @@ jobs:
           for model in brahma vishnu shiva lakshmi saraswati parvati ganesha kartikeya hanuman indra kali yama; do
             test -s "app/src/main/assets/models/deities/hindu/$model.glb"
           done
-      - name: Replace Mesopotamian placeholders with twelve bespoke mythological sculpts
+      - name: Retry Mesopotamian bespoke sculpts after adding stone material
         run: |
           python3 tools/generate_mesopotamian_deities.py
           test "$(find app/src/main/assets/models/deities/mesopotamia -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
