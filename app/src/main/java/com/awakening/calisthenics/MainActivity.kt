@@ -2669,10 +2669,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         if (actionAtStart != "Exploration") {
             val clip = when (actionAtStart) {
                 "Attaque" -> "Sword Slash"
-                action == "Attaque lourde" -> "Sword Slash"
-                action == "Parade" -> "Sword Block"
-                action == "Pouvoir" -> "Sword Slash"
-                action == "Esquive" -> "Run"
+                "Attaque lourde" -> "Sword Slash"
+                "Parade" -> "Sword Block"
+                "Pouvoir" -> "Sword Slash"
+                "Esquive" -> "Run"
                 else -> "Sword Idle"
             }
             heroModelNode?.let { node ->
@@ -2740,7 +2740,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             "Parade" -> 14
             "Esquive" -> 22
             "Pouvoir" -> 30
-            action == "Ultime divin" -> 45
+            "Ultime divin" -> 45
             else -> 0
         }
         if (heroStamina < staminaCost) {
@@ -2891,7 +2891,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
-            "Attaque lourde" -> {
+            action == "Attaque lourde" -> {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
@@ -2925,7 +2925,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
-            "Parade" -> {
+            action == "Parade" -> {
                 val dx = enemyPosition[0] - worldPosition[0]
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
@@ -2976,7 +2976,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
-            "Ultime divin" -> {
+            action == "Ultime divin" -> {
                 if (!divineUltimateUnlocked) {
                     combatLog = "Réunis au moins 3 sceaux divins pour éveiller ton ultime."
                     return
@@ -3036,7 +3036,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
-            "Pouvoir" -> {
+            action == "Pouvoir" -> {
                 if (playerXp < 500) {
                     combatLog = "Le pouvoir éveillé nécessite 500 XP."
                     return
@@ -3108,7 +3108,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
-            "Esquive" -> {
+            action == "Esquive" -> {
                 if (enemyAttackActive) perfectDodgeSerial += 1
                 val dodgeDistance = (if (playerClass == "Voleur") 1.8f else if (playerXp >= 1500) 1.3f else 0.9f) + physicalDodgeBonus + if (relicPower == "dragon") 0.35f + relicRank * 0.10f else 0f
                 worldPosition[0] = (worldPosition[0] + facingDirection[0] * dodgeDistance).coerceIn(-4.8f, 4.8f)
