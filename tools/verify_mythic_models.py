@@ -30,7 +30,7 @@ asset_paths = [item.get("asset", "") for item in deities]
 assert len(set(asset_paths)) == 144, "Duplicate asset paths in manifest"
 
 source = KOTLIN.read_text(encoding="utf-8")
-runtime_paths = set(re.findall(r'"(models/deities/[^"]+\\.glb)"', source))
+runtime_paths = set(re.findall(r'"(models/deities/[^"]+\.glb)"', source))
 manifest_paths = set(asset_paths)
 missing_runtime = sorted(manifest_paths - runtime_paths)
 extra_runtime = sorted(runtime_paths - manifest_paths)
