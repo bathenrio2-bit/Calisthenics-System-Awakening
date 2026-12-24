@@ -52,7 +52,8 @@ private data class BestiaryDeity(
     val signaturePose: String,
     val animationProfile: String,
     val visualIdentity: String,
-    val combatIdentity: String
+    val combatIdentity: String,
+    val signatureAbilities: List<String>
 )
 
 private data class BestiaryTower(val id: String, val name: String, val culture: String)
@@ -74,7 +75,8 @@ private suspend fun readBestiaryManifest(context: android.content.Context): Pair
                 item.optString("bodyPlan"), item.optString("silhouetteBrief"),
                 item.optJSONArray("materialPalette")?.let { palette -> (0 until palette.length()).joinToString(" • ") { palette.optString(it) } }.orEmpty(),
                 item.optString("signatureProp"), item.optString("signaturePose"),
-                item.optString("animationProfile"), item.optString("visualIdentity"), item.optString("combatIdentity")
+                item.optString("animationProfile"), item.optString("visualIdentity"), item.optString("combatIdentity"),
+                item.optJSONArray("signatureAbilities")?.let { abilities -> (0 until abilities.length()).map { abilities.optString(it) } }.orEmpty()
             )
         }
         towers to deities
@@ -253,6 +255,22 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                     }
                                 }
                                 if (deity.combatIdentity.isNotBlank()) Text(deity.combatIdentity, color = Color(0xFFFFDDA8), fontSize = 9.sp)
+                                if (deity.signatureAbilities.isNotEmpty()) {
+                                    Text("CAPACITÉS SIGNATURE", color = Color(0xFFE2C18A), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        deity.signatureAbilities.forEachIndexed { index, ability ->
+                                            Row(
+                                                Modifier.fillMaxWidth().background(Color(0xFF202B3B), RoundedCornerShape(8.dp))
+                                                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text((index + 1).toString().padStart(2, '0'), color = Color(0xFFE2C18A), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(ability, color = Color(0xFFD0D7E2), fontSize = 9.sp)
+                                            }
+                                        }
+                                    }
+                                }
                                 else if (deity.visualIdentity.isNotBlank()) Text(deity.visualIdentity, color = Color(0xFFB7C0D0), fontSize = 9.sp)
                             }
 val deityIndex = towerDeities.indexOfFirst { it.asset == selectedAsset }
