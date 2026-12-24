@@ -147,6 +147,9 @@ jobs:
           for model in tangaroa tane tu rongo haumia tawhirimatea ruaumoko hina pele kanaloa lono maui; do
             test -s "app/src/main/assets/models/deities/polynesia/$model.glb"
           done
+      - name: Verify all 144 unique GLB models and runtime asset mappings
+        run: |
+          python3 tools/verify_mythic_models.py
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
