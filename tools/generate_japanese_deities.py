@@ -226,24 +226,30 @@ def izanami():
  ball(s,"spirit_flame",(.85,2.35,0),(.15,.22,.12),"purple")
  base(s,"black");save(s,"izanami")
 
-def kagutsuchi():
+def okuninushi():
  s=trimesh.Scene()
- ball(s,"molten_body",(0,1.55,0),(.52,.72,.36),"orange")
- ball(s,"lava_chest",(0,1.8,.22),(.34,.4,.18),"red")
- head(s,"orange",2.45)
- for x in (-.4,.4):
-  ball(s,"basalt_pauldron",(x,2.0,0),(.28,.26,.27),"black")
-  rod(s,"flame_arm",(x,1.95,0),(x*1.8,1.15,.05),.16,"orange")
-  rod(s,"obsidian_leg",(x*.3,.98,0),(x*.38,.12,.03),.18,"black")
- for i in range(11):
-  x=(i-5)*.1
-  cone(s,"flame_crown",(x,2.65,0),(x*1.4,3.25+(.18 if i%2 else 0),-.04),.085,"orange")
- for i in range(7):
-  a=math.tau*i/7
-  cone(s,"lava_spine",(.4*math.cos(a),1.6,.0),(.68*math.cos(a),2.1,.0),.075,"red")
- rod(s,"volcanic_blade",(.9,.25,0),(.9,2.35,0),.08,"black")
- cone(s,"magma_edge",(.9,2.2,0),(.9,3.1,0),.20,"orange")
- base(s,"orange");save(s,"kagutsuchi")
+ # Land-shaping kami: broad traveller's mantle, sacred staff, healing pouch and white hare.
+ ball(s,"earth_mantle",(0,1.35,-.08),(.55,.88,.31),"green")
+ ball(s,"earth_cuirass",(0,1.82,.12),(.42,.43,.25),"wood")
+ head(s,"skin",2.47)
+ ball(s,"woven_traveller_hat",(0,2.77,-.02),(.48,.16,.34),"wood")
+ for x in (-.34,.34):
+  rod(s,"mantle_sleeve",(x,2.0,0),(x*1.85,1.22,.04),.15,"green")
+  ball(s,"gold_cuff",(x*1.85,1.22,.04),(.16,.12,.15),"gold")
+  rod(s,"sandalled_leg",(x*.55,.95,0),(x*.68,.12,.03),.13,"skin")
+ # Sacred land staff crowned with a magatama-shaped jewel.
+ rod(s,"land_staff",(.88,.22,0),(.88,2.55,0),.055,"wood")
+ ring(s,"magatama_ring",(.88,2.58,.02),.20,.055,"jade")
+ ball(s,"magatama_core",(.88,2.58,.08),(.12,.16,.10),"jade")
+ # A small white hare companion, a defining reference to the Hare of Inaba.
+ ball(s,"white_hare_body",(-.72,.52,.18),(.25,.18,.16),"white")
+ ball(s,"white_hare_head",(-.82,.72,.22),(.15,.15,.13),"white")
+ for x in (-.91,-.73):
+  cone(s,"hare_ear",(x,.80,.20),(x-.03,1.12,.20),.045,"white")
+  ball(s,"hare_eye",(x,.73,.33),(.025,.025,.02),"red")
+ ball(s,"healing_pouch",(.40,1.15,.28),(.22,.28,.13),"red")
+ ring(s,"land_halo",(0,2.75,-.35),.58,.045,"gold")
+ base(s,"green");save(s,"okuninushi")
 
 def ryujin():
  s=trimesh.Scene()
@@ -265,7 +271,7 @@ def ryujin():
  ball(s,"tide_pearl",(0,1.75,.42),(.14,.14,.08),"white")
  base(s,"teal");save(s,"ryujin")
 
-RECIPES=[amaterasu,tsukuyomi,susanoo,inari,hachiman,raijin,fujin,benzaiten,izanagi,izanami,kagutsuchi,ryujin]
+RECIPES=[amaterasu,tsukuyomi,susanoo,inari,hachiman,raijin,fujin,benzaiten,izanagi,izanami,okuninushi,ryujin]
 if __name__=="__main__":
  for recipe in RECIPES:recipe()
  if len(list(OUT.glob("*.glb")))!=12:raise RuntimeError("Expected 12 Japanese deity models")
