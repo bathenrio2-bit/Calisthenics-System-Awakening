@@ -1,0 +1,202 @@
+package com.awakening.calisthenics
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import io.github.sceneview.SceneView
+import io.github.sceneview.rememberEngine
+import io.github.sceneview.rememberCameraNode
+import io.github.sceneview.rememberMainLightNode
+import io.github.sceneview.rememberMaterialLoader
+import io.github.sceneview.rememberModelLoader
+import io.github.sceneview.rememberModelInstance
+import io.github.sceneview.math.Position
+import io.github.sceneview.math.Direction
+import io.github.sceneview.math.Size
+import io.github.sceneview.node.ModelNode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+private data class BestiaryDeity(
+    val name: String,
+    val mythology: String,
+    val towerId: String,
+    val towerName: String,
+    val emblem: String,
+    val asset: String
+)
+
+private data class BestiaryTower(val id: String, val name: String, val culture: String)
+
+private suspend fun readBestiaryManifest(context: android.content.Context): Pair<List<BestiaryTower>, List<BestiaryDeity>> =
+    withContext(Dispatchers.IO) {
+        val root = context.assets.open("models/mythic_model_manifest.json").bufferedReader().use { JSONObject(it.readText()) }
+        val towersJson = root.getJSONArray("towers")
+        val towers = (0 until towersJson.length()).map { i ->
+            val item = towersJson.getJSONObject(i)
+            BestiaryTower(item.getString("id"), item.getString("name"), item.getString("culture"))
+        }
+        val deitiesJson = root.getJSONArray("deities")
+        val deities = (0 until deitiesJson.length()).map { i ->
+            val item = deitiesJson.getJSONObject(i)
+            BestiaryDeity(
+                item.getString("deity"), item.getString("mythology"), item.getString("towerId"),
+                item.getString("towerName"), item.optString("emblem", "✦"), item.getString("asset")
+            )
+        }
+        towers to deities
+    }
+
+@Composable
+fun MythicBestiaryDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var towers by remember { mutableStateOf<List<BestiaryTower>>(emptyList()) }
+    var deities by remember { mutableStateOf<List<BestiaryDeity>>(emptyList()) }
+    var selectedTower by rememberSaveable { mutableStateOf("greek") }
+    var selectedAsset by rememberSaveable { mutableStateOf("models/deities/greek/zeus.glb") }
+    var manifestError by remember { mutableStateOf(false) }
+
+    LaunchedEffect(context) {
+        runCatching { readBestiaryManifest(context) }
+            .onSuccess { (loadedTowers, loadedDeities) ->
+                towers = loadedTowers
+                deities = loadedDeities
+                if (loadedDeities.isNotEmpty()) selectedAsset = loadedDeities.first().asset
+            }
+            .onFailure { manifestError = true }
+    }
+
+    val towerDeities = remember(deities, selectedTower) { deities.filter { it.towerId == selectedTower } }
+    val selectedDeity = remember(deities, selectedAsset) { deities.firstOrNull { it.asset == selectedAsset } }
+
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFF080B12)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("BESTIAIRE MYTHOLOGIQUE", color = Color(0xFFE2C18A), fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("144 divinités • 12 panthéons • aperçu 3D individuel", color = Color(0xFF9BAAC0), fontSize = 10.sp)
+                }
+                TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFFE2C18A)) }
+            }
+
+            if (manifestError) {
+                Text("Impossible de lire le catalogue mythologique.", color = Color(0xFFFF8B80))
+            } else if (towers.isEmpty()) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color(0xFFE2C18A))
+                }
+            } else {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    towers.forEach { tower ->
+                        FilterChip(
+                            selected = selectedTower == tower.id,
+                            onClick = {
+                                selectedTower = tower.id
+                                towerDeities.firstOrNull()?.let { selectedAsset = it.asset }
+                            },
+                            label = { Text(tower.culture.removePrefix("Mythologie "), fontSize = 10.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Color(0xFF4A3828),
+                                selectedLabelColor = Color(0xFFFFDDA8),
+                                labelColor = Color(0xFFB7C0D0)
+                            )
+                        )
+                    }
+                }
+
+                Card(
+                    Modifier.fillMaxWidth().weight(1f),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                ) {
+                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF080D17))) {
+                            val engine = rememberEngine()
+                            val modelLoader = rememberModelLoader(engine)
+                            val materialLoader = rememberMaterialLoader(engine)
+                            val cameraNode = rememberCameraNode(engine)
+                            val model = rememberModelInstance(modelLoader, selectedAsset)
+                            SceneView(
+                                modifier = Modifier.fillMaxSize(),
+                                engine = engine,
+                                modelLoader = modelLoader,
+                                materialLoader = materialLoader,
+                                cameraNode = cameraNode,
+                                cameraManipulator = null,
+                                onFrame = {
+                                    cameraNode.lookAt(
+                                        eye = Position(0f, 2.45f, 6.4f),
+                                        center = Position(0f, 1.05f, 0f),
+                                        up = Direction(0f, 1f, 0f)
+                                    )
+                                },
+                                mainLightNode = rememberMainLightNode(engine) { intensity = 28_000f }
+                            ) {
+                                model?.let {
+                                    ModelNode(
+                                        modelInstance = it,
+                                        scaleToUnits = 2.65f,
+                                        position = Position(0f, 0f, 0f),
+                                        autoAnimate = true
+                                    )
+                                }
+                            }
+                            if (model == null) {
+                                Text("CHARGEMENT DU MODÈLE…", color = Color(0xFFE2C18A), fontSize = 11.sp,
+                                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp))
+                            }
+                        }
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(selectedDeity?.emblem.orEmpty() + "  " + (selectedDeity?.name ?: "Sélectionne une divinité"), color = Color(0xFFFFDDA8), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                            Text(selectedDeity?.mythology.orEmpty(), color = Color(0xFF9BAAC0), fontSize = 10.sp)
+                            Text(selectedDeity?.asset.orEmpty(), color = Color(0xFF6F829F), fontSize = 8.sp)
+                        }
+                    }
+                }
+
+                Text("DIVINITÉS • ${towerDeities.size}/12", color = Color(0xFFE2C18A), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                LazyColumn(
+                    Modifier.fillMaxWidth().heightIn(max = 190.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    items(towerDeities, key = { it.asset }) { deity ->
+                        val active = deity.asset == selectedAsset
+                        Row(
+                            Modifier.fillMaxWidth().background(
+                                if (active) Color(0xFF3B3025) else Color(0xFF151D2B),
+                                RoundedCornerShape(10.dp)
+                            ).clickable { selectedAsset = deity.asset }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(deity.emblem, fontSize = 17.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(deity.name, color = if (active) Color(0xFFFFDDA8) else Color(0xFFE1E5EC), fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
+                            if (active) Text("APERÇU", color = Color(0xFFFFDDA8), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
