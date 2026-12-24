@@ -133,6 +133,13 @@ jobs:
           for model in itzamna kukulkan chaac ix_chel ah_puch kinich_ahau hun_hunahpu ixbalanque hunahpu yum_kaax ek_chuah huracan; do
             test -s "app/src/main/assets/models/deities/maya/$model.glb"
           done
+      - name: Replace Yoruba placeholders with twelve bespoke Orisha and primordial-being sculpts
+        run: |
+          python3 tools/generate_yoruba_deities.py
+          test "$(find app/src/main/assets/models/deities/yoruba -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in olodumare obatala ogun shango yemoja oshun oya eshu orunmila osanyin babalu_aye olokun; do
+            test -s "app/src/main/assets/models/deities/yoruba/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
