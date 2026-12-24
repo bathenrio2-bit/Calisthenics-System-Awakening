@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -113,7 +114,7 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                             selected = selectedTower == tower.id,
                             onClick = {
                                 selectedTower = tower.id
-                                towerDeities.firstOrNull()?.let { selectedAsset = it.asset }
+                                deities.firstOrNull { it.towerId == tower.id }?.let { selectedAsset = it.asset }
                             },
                             label = { Text(tower.culture.removePrefix("Mythologie "), fontSize = 10.sp) },
                             colors = FilterChipDefaults.filterChipColors(
