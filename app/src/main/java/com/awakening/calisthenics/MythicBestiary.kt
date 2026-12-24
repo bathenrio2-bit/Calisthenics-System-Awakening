@@ -2,7 +2,7 @@ package com.awakening.calisthenics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -77,6 +77,7 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
     var selectedAsset by rememberSaveable { mutableStateOf("models/deities/greek/zeus.glb") }
     var manifestError by remember { mutableStateOf(false) }
     var previewYaw by rememberSaveable { mutableFloatStateOf(0f) }
+    var previewZoom by rememberSaveable { mutableFloatStateOf(1f) }
 
     LaunchedEffect(context) {
         runCatching { readBestiaryManifest(context) }
@@ -138,9 +139,9 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                         Box(
                             Modifier.fillMaxWidth().weight(1f).background(Color(0xFF080D17))
                                 .pointerInput(selectedAsset) {
-                                    detectDragGestures { change, dragAmount ->
-                                        change.consume()
-                                        previewYaw = (previewYaw + dragAmount.x * 0.7f) % 360f
+                                    detectTransformGestures { _, pan, zoomChange, _ ->
+                                        previewYaw = (previewYaw + pan.x * 0.7f) % 360f
+                                        previewZoom = (previewZoom * zoomChange).coerceIn(0.65f, 1.8f)
                                     }
                                 }
                         ) {
@@ -168,15 +169,26 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                 model?.let {
                                     ModelNode(
                                         modelInstance = it,
-                                        scaleToUnits = 2.65f,
+                                        scaleToUnits = 2.65f * previewZoom,
                                         position = Position(0f, 0f, 0f),
                                         autoAnimate = true,
                                         apply = { rotation = io.github.sceneview.math.Rotation(y = previewYaw) }
                                     )
                                 }
                             }
-                            Text("GLISSE POUR TOURNER LE MODÈLE", color = Color(0xFF9BAAC0), fontSize = 9.sp,
-                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp))
+                            Row(
+                                Modifier.align(Alignment.TopCenter).padding(top = 7.dp)
+                                    .background(Color(0xAA080B12), RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Text("GLISSER : ROTATION • PINCER : ZOOM", color = Color(0xFFCBD3E0), fontSize = 8.sp)
+                                TextButton(onClick = { previewZoom = (previewZoom - 0.15f).coerceAtLeast(0.65f) }) { Text("−", color = Color(0xFFE2C18A)) }
+                                Text("${(previewZoom * 100).toInt()}%", color = Color(0xFFE2C18A), fontSize = 9.sp)
+                                TextButton(onClick = { previewZoom = (previewZoom + 0.15f).coerceAtMost(1.8f) }) { Text("+", color = Color(0xFFE2C18A)) }
+                                TextButton(onClick = { previewYaw = 0f; previewZoom = 1f }) { Text("RESET", color = Color(0xFFE2C18A), fontSize = 8.sp) }
+                            }
                             if (model == null) {
                                 Text("CHARGEMENT DU MODÈLE…", color = Color(0xFFE2C18A), fontSize = 11.sp,
                                     modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp))
