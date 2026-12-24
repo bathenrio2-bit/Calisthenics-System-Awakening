@@ -105,6 +105,35 @@
         "Foudre à longue portée",
         "Arc électrique en balayage",
         "Fracas céleste dévastateur"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Foudre à longue portée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Arc électrique en balayage",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Fracas céleste dévastateur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -146,6 +175,35 @@
         "Ordres royaux qui entravent l'adversaire",
         "Égide protectrice",
         "Vague d'énergie aux plumes de paon"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ordres royaux qui entravent l'adversaire",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Égide protectrice",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague d'énergie aux plumes de paon",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -187,6 +245,35 @@
         "Onde de choc des marées",
         "Balayage du trident",
         "Colonnes d'eau écrasantes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Onde de choc des marées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Balayage du trident",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Colonnes d'eau écrasantes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -228,6 +315,35 @@
         "Contre précis",
         "Garde de l'égide",
         "Enchaînement tactique à la lance"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Contre précis",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Garde de l'égide",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Enchaînement tactique à la lance",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -269,6 +385,35 @@
         "Pression de mêlée incessante",
         "Charge brise-bouclier",
         "Furie guerrière"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Pression de mêlée incessante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge brise-bouclier",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Furie guerrière",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -310,6 +455,35 @@
         "Salve de flèches lumineuses",
         "Onde sonore de la lyre",
         "Explosion de lumière prophétique"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Salve de flèches lumineuses",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde sonore de la lyre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Explosion de lumière prophétique",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -351,6 +525,35 @@
         "Tirs mobiles",
         "Salve de flèches traqueuses",
         "Charge du cerf spectral"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Tirs mobiles",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Salve de flèches traqueuses",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge du cerf spectral",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -392,6 +595,35 @@
         "Entraves de racines",
         "Vagues telluriques",
         "Éveil fertile régénérant"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Entraves de racines",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Vagues telluriques",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éveil fertile régénérant",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -433,6 +665,35 @@
         "Voile de charme désorientant",
         "Esquive fluide",
         "Lames de pétales et d'écume"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile de charme désorientant",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Esquive fluide",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Lames de pétales et d'écume",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -474,6 +735,35 @@
         "Déplacement éclair",
         "Feintes et frappes rapides",
         "Rafale d'images rémanentes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Déplacement éclair",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Feintes et frappes rapides",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rafale d'images rémanentes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -515,6 +805,35 @@
         "Endurance cuirassée",
         "Impact du marteau de forge",
         "Éruption de sol en fusion"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Endurance cuirassée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Impact du marteau de forge",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éruption de sol en fusion",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -556,6 +875,35 @@
         "Failles d'ombre",
         "Invocation des chiens spectraux",
         "Déferlement des portes infernales"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Failles d'ombre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Invocation des chiens spectraux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Déferlement des portes infernales",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -594,6 +942,35 @@
         "Rayonnement du disque solaire",
         "Passage de la barque solaire",
         "Jugement par embrasement solaire"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rayonnement du disque solaire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Passage de la barque solaire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Jugement par embrasement solaire",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -632,6 +1009,35 @@
         "Crochet du gardien funéraire",
         "Balance de Maât et jugement des âmes",
         "Linceul des sables nécromantiques"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Crochet du gardien funéraire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Balance de Maât et jugement des âmes",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Linceul des sables nécromantiques",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -670,6 +1076,35 @@
         "Frappe du sceptre et du fléau",
         "Renaissance osirienne",
         "Jugement du royaume des morts"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Frappe du sceptre et du fléau",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Renaissance osirienne",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Jugement du royaume des morts",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -708,6 +1143,35 @@
         "Ailes protectrices",
         "Sorts de guérison et de restauration",
         "Sceau magique du trône"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ailes protectrices",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Sorts de guérison et de restauration",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau magique du trône",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -746,6 +1210,35 @@
         "Plongeon du faucon",
         "Rayon de l'Œil d'Horus",
         "Couronne du souverain céleste"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Plongeon du faucon",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayon de l'Œil d'Horus",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Couronne du souverain céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -784,6 +1277,35 @@
         "Rafale du désert",
         "Masse des tempêtes",
         "Chaos déchaîné"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rafale du désert",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Masse des tempêtes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Chaos déchaîné",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -822,6 +1344,35 @@
         "Glyphes lunaires",
         "Écriture magique de la destinée",
         "Sagesse qui entrave le temps"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Glyphes lunaires",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Écriture magique de la destinée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Sagesse qui entrave le temps",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -860,6 +1411,35 @@
         "Ruée féline",
         "Griffes du gardien",
         "Danse protectrice du sistre"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ruée féline",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Griffes du gardien",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Danse protectrice du sistre",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -898,6 +1478,35 @@
         "Onde sonore céleste",
         "Charme de la déesse de la joie",
         "Rituel de renaissance"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Onde sonore céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Charme de la déesse de la joie",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rituel de renaissance",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -936,6 +1545,35 @@
         "Rafale de feu solaire",
         "Charge de la lionne",
         "Fureur de la déesse guerrière"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rafale de feu solaire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge de la lionne",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Fureur de la déesse guerrière",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -974,6 +1612,35 @@
         "Morsure du crocodile",
         "Vague du Nil",
         "Mâchoires abyssales"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Morsure du crocodile",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague du Nil",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Mâchoires abyssales",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1012,6 +1679,35 @@
         "Voile du dieu caché",
         "Rafale du vent invisible",
         "Puissance du bélier divin"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile du dieu caché",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rafale du vent invisible",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Puissance du bélier divin",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1050,6 +1746,35 @@
         "Lancer de Gungnir guidé par les runes",
         "Invocation des corbeaux Huginn et Muninn",
         "Frappe prophétique du Ragnarök"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lancer de Gungnir guidé par les runes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Invocation des corbeaux Huginn et Muninn",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Frappe prophétique du Ragnarök",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1088,6 +1813,35 @@
         "Frappe de Mjölnir chargée",
         "Rappel du marteau par l'éclair",
         "Onde de tonnerre du protecteur d'Asgard"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Frappe de Mjölnir chargée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rappel du marteau par l'éclair",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de tonnerre du protecteur d'Asgard",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1126,6 +1880,35 @@
         "Mirage de métamorphose",
         "Entraves d'illusions trompeuses",
         "Rupture chaotique des formes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Mirage de métamorphose",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Entraves d'illusions trompeuses",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rupture chaotique des formes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1164,6 +1947,35 @@
         "Lancer des lames de Brísingamen",
         "Invocation des faucons de Fólkvangr",
         "Transe guerrière des Valkyries"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lancer des lames de Brísingamen",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Invocation des faucons de Fólkvangr",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Transe guerrière des Valkyries",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1202,6 +2014,35 @@
         "Charge du sanglier Gullinbursti",
         "Croissance fulgurante des récoltes",
         "Rayon solaire de prospérité"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Charge du sanglier Gullinbursti",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Croissance fulgurante des récoltes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayon solaire de prospérité",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1240,6 +2081,35 @@
         "Serment du bouclier inviolable",
         "Estoc judiciaire de l'épée",
         "Sentence du dieu de la guerre"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Serment du bouclier inviolable",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Estoc judiciaire de l'épée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Sentence du dieu de la guerre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1278,6 +2148,35 @@
         "Perception totale du pont Bifröst",
         "Balayage de l'épée Hofund",
         "Onde prismatique gardienne"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Perception totale du pont Bifröst",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Balayage de l'épée Hofund",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde prismatique gardienne",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1316,6 +2215,35 @@
         "Voile protecteur de Frigg",
         "Filage des destins protecteurs",
         "Présage maternel qui détourne le coup"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile protecteur de Frigg",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Filage des destins protecteurs",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Présage maternel qui détourne le coup",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1354,6 +2282,35 @@
         "Éclat lumineux aveuglant",
         "Régénération de la lumière pure",
         "Explosion radieuse de retour"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Éclat lumineux aveuglant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Régénération de la lumière pure",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Explosion radieuse de retour",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1392,6 +2349,35 @@
         "Manteau de brume glaciale",
         "Invocation des morts de Helheim",
         "Froid funéraire paralysant"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Manteau de brume glaciale",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Invocation des morts de Helheim",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Froid funéraire paralysant",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1430,6 +2416,35 @@
         "Déferlante du vent marin",
         "Appel des richesses des profondeurs",
         "Vague protectrice des navigateurs"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Déferlante du vent marin",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Appel des richesses des profondeurs",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague protectrice des navigateurs",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1468,6 +2483,35 @@
         "Épée ardente de Muspell",
         "Pluie de braises volcaniques",
         "Balayage apocalyptique de feu"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Épée ardente de Muspell",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie de braises volcaniques",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Balayage apocalyptique de feu",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1506,6 +2550,35 @@
         "Miroir solaire réfléchissant",
         "Rayon de lumière d'Ama-no-Iwato",
         "Couronne de l'aube céleste"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Miroir solaire réfléchissant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayon de lumière d'Ama-no-Iwato",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Couronne de l'aube céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1544,6 +2617,35 @@
         "Voile lunaire silencieux",
         "Lame de clair de lune",
         "Éclipse nocturne enveloppante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile lunaire silencieux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lame de clair de lune",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclipse nocturne enveloppante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1582,6 +2684,35 @@
         "Tornade de la lame de tempête",
         "Souffle marin déchaîné",
         "Dragon des vagues écumantes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Tornade de la lame de tempête",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle marin déchaîné",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Dragon des vagues écumantes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1620,6 +2751,35 @@
         "Création des îles primordiales",
         "Lance céleste Ame-no-Nuhoko",
         "Purification des souillures"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Création des îles primordiales",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lance céleste Ame-no-Nuhoko",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Purification des souillures",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1658,6 +2818,35 @@
         "Voile funéraire du Yomi",
         "Mains spectrales des défunts",
         "Fléau de la déesse des morts"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile funéraire du Yomi",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Mains spectrales des défunts",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Fléau de la déesse des morts",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1696,6 +2885,35 @@
         "Mirage des chemins du renard",
         "Flammes kitsune trompeuses",
         "Multiplication des esprits-renards"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Mirage des chemins du renard",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Flammes kitsune trompeuses",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Multiplication des esprits-renards",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1734,6 +2952,35 @@
         "Tambours du tonnerre",
         "Salve d'éclairs en chaîne",
         "Détonation céleste de Raijin"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Tambours du tonnerre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Salve d'éclairs en chaîne",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Détonation céleste de Raijin",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1772,6 +3019,35 @@
         "Rafale du sac de vents",
         "Colonnes d'air tranchantes",
         "Typhon tourbillonnant de Fūjin"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rafale du sac de vents",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Colonnes d'air tranchantes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Typhon tourbillonnant de Fūjin",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1810,6 +3086,35 @@
         "Estoc du gardien Hachiman",
         "Rempart des huit bannières",
         "Pluie de flèches sacrées"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Estoc du gardien Hachiman",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rempart des huit bannières",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie de flèches sacrées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1848,6 +3153,35 @@
         "Mélodie ensorcelante du biwa",
         "Ruban d'eau ondoyant",
         "Vague harmonique submergeante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Mélodie ensorcelante du biwa",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Ruban d'eau ondoyant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague harmonique submergeante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1886,6 +3220,35 @@
         "Invocation du grand cerf blanc",
         "Contrôle des racines sacrées",
         "Élan protecteur des terres"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Invocation du grand cerf blanc",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Contrôle des racines sacrées",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Élan protecteur des terres",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1924,6 +3287,35 @@
         "Trident des abysses marins",
         "Invocation du dragon des marées",
         "Anneau de courants tourbillonnants"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Trident des abysses marins",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Invocation du dragon des marées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Anneau de courants tourbillonnants",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -1962,6 +3354,35 @@
         "Décret impérial des nuées",
         "Sceau céleste de commandement",
         "Rayonnement des dix mille palais"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Décret impérial des nuées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau céleste de commandement",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayonnement des dix mille palais",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2000,6 +3421,35 @@
         "Façonnage de la terre vivante",
         "Réparation du firmament aux pierres colorées",
         "Voile protecteur de Nüwa"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Façonnage de la terre vivante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Réparation du firmament aux pierres colorées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Voile protecteur de Nüwa",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2038,6 +3488,35 @@
         "Diagrammes des huit trigrammes",
         "Souffle du dragon et du phénix",
         "Équilibre du yin et du yang"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Diagrammes des huit trigrammes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle du dragon et du phénix",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Équilibre du yin et du yang",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2076,6 +3555,35 @@
         "Bâton de l'agriculture divine",
         "Nuage des cent herbes",
         "Souffle guérisseur des cinq céréales"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Bâton de l'agriculture divine",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Nuage des cent herbes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle guérisseur des cinq céréales",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2114,6 +3622,35 @@
         "Pêche d'immortalité régénérante",
         "Brume céleste des Kunlun",
         "Éclat du jardin des immortels"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Pêche d'immortalité régénérante",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Brume céleste des Kunlun",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclat du jardin des immortels",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2152,6 +3689,35 @@
         "Vase de compassion salvatrice",
         "Rayon purificateur du lotus",
         "Manifestation aux mille bras"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Vase de compassion salvatrice",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayon purificateur du lotus",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Manifestation aux mille bras",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2190,6 +3756,35 @@
         "Lance enflammée de Nezha",
         "Anneaux célestes entravants",
         "Roue de feu fulgurante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lance enflammée de Nezha",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Anneaux célestes entravants",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Roue de feu fulgurante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2228,6 +3823,35 @@
         "Troisième œil révélateur",
         "Frappe du sceptre à trois pointes",
         "Invocation du chien céleste"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Troisième œil révélateur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Frappe du sceptre à trois pointes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Invocation du chien céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2266,6 +3890,35 @@
         "Marteau du tonnerre céleste",
         "Tambour de foudre fracassant",
         "Orage des neuf cieux"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Marteau du tonnerre céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Tambour de foudre fracassant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Orage des neuf cieux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2304,6 +3957,35 @@
         "Ruban lunaire de Chang'e",
         "Poussière d'étoiles argentée",
         "Éclipse de la lune froide"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ruban lunaire de Chang'e",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Poussière d'étoiles argentée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclipse de la lune froide",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2342,6 +4024,35 @@
         "Raz-de-marée du dieu des eaux",
         "Fissure des piliers célestes",
         "Déluge primordial"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Raz-de-marée du dieu des eaux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Fissure des piliers célestes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Déluge primordial",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2380,6 +4091,35 @@
         "Trident du roi-dragon",
         "Armure d'écailles abyssales",
         "Vague des palais sous-marins"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Trident du roi-dragon",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Armure d'écailles abyssales",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague des palais sous-marins",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2418,6 +4158,35 @@
         "Coup de massue des huit hommes",
         "Chaudron d'abondance régénérant",
         "Onde tellurique du Dagda"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Coup de massue des huit hommes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Chaudron d'abondance régénérant",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde tellurique du Dagda",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2456,6 +4225,35 @@
         "Volée de corbeaux prophétiques",
         "Lance spectrale de la Morrigan",
         "Présage de bataille dévastateur"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Volée de corbeaux prophétiques",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lance spectrale de la Morrigan",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Présage de bataille dévastateur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2494,6 +4292,35 @@
         "Lance solaire de Lug",
         "Jet de fronde infaillible",
         "Éclat des mille arts"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lance solaire de Lug",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Jet de fronde infaillible",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclat des mille arts",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2532,6 +4359,35 @@
         "Flamme sacrée de Brigid",
         "Voile de guérison et d'inspiration",
         "Croix ardente protectrice"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Flamme sacrée de Brigid",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Voile de guérison et d'inspiration",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Croix ardente protectrice",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2570,6 +4426,35 @@
         "Ramure du cerf primordial",
         "Enracinement des bois anciens",
         "Charge du gardien sauvage"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ramure du cerf primordial",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Enracinement des bois anciens",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge du gardien sauvage",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2608,6 +4493,35 @@
         "Lame Nuada d'argent",
         "Parade du bras souverain",
         "Arc de lumière tranchant"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lame Nuada d'argent",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Parade du bras souverain",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Arc de lumière tranchant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2646,6 +4560,35 @@
         "Brume mouvante de Manannán",
         "Vague du manteau d'écume",
         "Passage spectral entre les mondes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Brume mouvante de Manannán",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague du manteau d'écume",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Passage spectral entre les mondes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2684,6 +4627,35 @@
         "Flèche d'amour d'Aengus",
         "Rêve ensorcelant des cygnes",
         "Tourbillon de pétales rosés"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Flèche d'amour d'Aengus",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rêve ensorcelant des cygnes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Tourbillon de pétales rosés",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2722,6 +4694,35 @@
         "Souffle nourricier de Danu",
         "Vague des eaux originelles",
         "Matrice de vie protectrice"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Souffle nourricier de Danu",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague des eaux originelles",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Matrice de vie protectrice",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2760,6 +4761,35 @@
         "Charge du cheval sacré",
         "Galop spectral des plaines",
         "Onde de vigueur équestre"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Charge du cheval sacré",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Galop spectral des plaines",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de vigueur équestre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2798,6 +4828,35 @@
         "Rayon du soleil de Belenos",
         "Roue flamboyante solaire",
         "Cercle de chaleur purificatrice"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rayon du soleil de Belenos",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Roue flamboyante solaire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Cercle de chaleur purificatrice",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2836,6 +4895,35 @@
         "Regard pétrifiant de Balor",
         "Rayon destructeur de l'œil",
         "Onde de ruine fomorienne"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Regard pétrifiant de Balor",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayon destructeur de l'œil",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de ruine fomorienne",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2874,6 +4962,35 @@
         "Hache de foudre de Perun",
         "Chêne d'orage protecteur",
         "Éclair du jugement céleste"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Hache de foudre de Perun",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Chêne d'orage protecteur",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclair du jugement céleste",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2912,6 +5029,35 @@
         "Serpent des eaux souterraines",
         "Brume métamorphe des marais",
         "Entraves des racines profondes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Serpent des eaux souterraines",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Brume métamorphe des marais",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Entraves des racines profondes",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2950,6 +5096,35 @@
         "Fil protecteur de Mokosh",
         "Toile du destin entravante",
         "Vague de terre fertile"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Fil protecteur de Mokosh",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Toile du destin entravante",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague de terre fertile",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -2988,6 +5163,35 @@
         "Marteau incandescent de Svarog",
         "Forge des chaînes ardentes",
         "Soleil de métal en fusion"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Marteau incandescent de Svarog",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Forge des chaînes ardentes",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Soleil de métal en fusion",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3026,6 +5230,35 @@
         "Disque solaire de Dazhbog",
         "Rayon d'abondance dorée",
         "Aube régénératrice"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Disque solaire de Dazhbog",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayon d'abondance dorée",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Aube régénératrice",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3064,6 +5297,35 @@
         "Rafale des quatre vents",
         "Lames d'air tourbillonnantes",
         "Tempête des steppes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rafale des quatre vents",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lames d'air tourbillonnantes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Tempête des steppes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3102,6 +5364,35 @@
         "Voile de givre funéraire",
         "Ronces glacées de l'hiver",
         "Nuit blanche paralysante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile de givre funéraire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Ronces glacées de l'hiver",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Nuit blanche paralysante",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3140,6 +5431,35 @@
         "Charme de beauté printanière",
         "Couronne de fleurs protectrice",
         "Vague d'harmonie vivifiante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Charme de beauté printanière",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Couronne de fleurs protectrice",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague d'harmonie vivifiante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3178,6 +5498,35 @@
         "Charge du cavalier printanier",
         "Germination explosive du sol",
         "Lance de renouveau saisonnier"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Charge du cavalier printanier",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Germination explosive du sol",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Lance de renouveau saisonnier",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3216,6 +5565,35 @@
         "Souffle créateur des ancêtres",
         "Sceau d'unité primordiale",
         "Onde de force originelle"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Souffle créateur des ancêtres",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau d'unité primordiale",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de force originelle",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3254,6 +5632,35 @@
         "Flamme du chien ailé",
         "Plongeon du gardien solaire",
         "Brasier purificateur"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Flamme du chien ailé",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Plongeon du gardien solaire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Brasier purificateur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3292,6 +5699,35 @@
         "Ombre dévorante de Chernobog",
         "Corbeaux de la nuit noire",
         "Éclipse de malchance"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ombre dévorante de Chernobog",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Corbeaux de la nuit noire",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclipse de malchance",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3330,6 +5766,35 @@
         "Manifestation des quatre visages",
         "Création des mondes par le lotus",
         "Souffle des Védas primordiaux"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Manifestation des quatre visages",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Création des mondes par le lotus",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle des Védas primordiaux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3368,6 +5833,35 @@
         "Disque Sudarshana tournoyant",
         "Préservation par l'avatar protecteur",
         "Océan de lait régénérant"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Disque Sudarshana tournoyant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Préservation par l'avatar protecteur",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Océan de lait régénérant",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3406,6 +5900,35 @@
         "Trident du destructeur",
         "Danse cosmique Tandava",
         "Troisième œil de feu purificateur"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Trident du destructeur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Danse cosmique Tandava",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Troisième œil de feu purificateur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3444,6 +5967,35 @@
         "Pluie de lotus et de joyaux",
         "Bénédiction de prospérité",
         "Vague dorée d'abondance"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Pluie de lotus et de joyaux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Bénédiction de prospérité",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague dorée d'abondance",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3482,6 +6034,35 @@
         "Mantra de la connaissance",
         "Onde harmonique de la vina",
         "Pluie de lettres lumineuses"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Mantra de la connaissance",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde harmonique de la vina",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie de lettres lumineuses",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3520,6 +6101,35 @@
         "Montagne protectrice de Parvati",
         "Lasso d'énergie maternelle",
         "Rayonnement de Shakti"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Montagne protectrice de Parvati",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lasso d'énergie maternelle",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayonnement de Shakti",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3558,6 +6168,35 @@
         "Charge de la défense brisée par la trompe",
         "Modaka de sagesse régénérante",
         "Rempart de l'obstacle levé"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Charge de la défense brisée par la trompe",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Modaka de sagesse régénérante",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rempart de l'obstacle levé",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3596,6 +6235,35 @@
         "Lance Vel perçant",
         "Charge du paon divin",
         "Pluie de six rayons guerriers"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lance Vel perçant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge du paon divin",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie de six rayons guerriers",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3634,6 +6302,35 @@
         "Bond colossal de Hanuman",
         "Souffle ardent de Lanka",
         "Force invincible du dévot"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Bond colossal de Hanuman",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle ardent de Lanka",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Force invincible du dévot",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3672,6 +6369,35 @@
         "Foudre Vajra fracassante",
         "Montée d'orage sur Airavata",
         "Pluie de traits célestes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Foudre Vajra fracassante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Montée d'orage sur Airavata",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie de traits célestes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3710,6 +6436,35 @@
         "Lames de la déesse aux multiples bras",
         "Guirlande d'énergie terrifiante",
         "Danse destructrice de Kali"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lames de la déesse aux multiples bras",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Guirlande d'énergie terrifiante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Danse destructrice de Kali",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3748,6 +6503,35 @@
         "Nœud du temps de Yama",
         "Lasso du jugement des âmes",
         "Sentence du royaume des morts"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Nœud du temps de Yama",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lasso du jugement des âmes",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Sentence du royaume des morts",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3786,6 +6570,35 @@
         "Décret du ciel étoilé",
         "Sceau de souveraineté céleste",
         "Pluie de météores d'Anu"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Décret du ciel étoilé",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau de souveraineté céleste",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie de météores d'Anu",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3824,6 +6637,35 @@
         "Rugissement des vents d'Enlil",
         "Tempête des tablettes du destin",
         "Colonne d'air écrasante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rugissement des vents d'Enlil",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Tempête des tablettes du destin",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Colonne d'air écrasante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3862,6 +6704,35 @@
         "Eaux de sagesse de l'Abzu",
         "Incantation des apkallu",
         "Vague purificatrice d'Enki"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Eaux de sagesse de l'Abzu",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Incantation des apkallu",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague purificatrice d'Enki",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3900,6 +6771,35 @@
         "Étoile guerrière d'Inanna",
         "Descente armée des sept portes",
         "Rayonnement de Vénus déchaîné"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Étoile guerrière d'Inanna",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Descente armée des sept portes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rayonnement de Vénus déchaîné",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3938,6 +6838,35 @@
         "Verrou des sept portes d'Irkalla",
         "Main froide du monde inférieur",
         "Voile d'ombre d'Ereshkigal"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Verrou des sept portes d'Irkalla",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Main froide du monde inférieur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Voile d'ombre d'Ereshkigal",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -3976,6 +6905,35 @@
         "Disque lunaire de Nanna",
         "Croissant de lumière argentée",
         "Marée nocturne apaisante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Disque lunaire de Nanna",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Croissant de lumière argentée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Marée nocturne apaisante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4014,6 +6972,35 @@
         "Rayon solaire du Shamash",
         "Balance de justice flamboyante",
         "Lance de l'aube implacable"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rayon solaire du Shamash",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Balance de justice flamboyante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Lance de l'aube implacable",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4052,6 +7039,35 @@
         "Étreinte de la montagne-mère",
         "Façonnage de la terre fertile",
         "Rempart de pierre vivante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Étreinte de la montagne-mère",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Façonnage de la terre fertile",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rempart de pierre vivante",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4090,6 +7106,35 @@
         "Flammes de la peste guerrière",
         "Épée brûlante de Nergal",
         "Onde de chaleur du monde inférieur"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Flammes de la peste guerrière",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Épée brûlante de Nergal",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de chaleur du monde inférieur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4128,6 +7173,35 @@
         "Dragon mušḫuššu invoqué",
         "Tablette du destin réécrite",
         "Tempête victorieuse de Marduk"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Dragon mušḫuššu invoqué",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Tablette du destin réécrite",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Tempête victorieuse de Marduk",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4166,6 +7240,35 @@
         "Mâchoires du chaos primordial",
         "Raz-de-marée des eaux salées",
         "Dragon-serpent des origines"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Mâchoires du chaos primordial",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Raz-de-marée des eaux salées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Dragon-serpent des origines",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4204,6 +7307,35 @@
         "Arc royal d'Ashur",
         "Ailes du dieu guerrier",
         "Salve des flèches souveraines"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Arc royal d'Ashur",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Ailes du dieu guerrier",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Salve des flèches souveraines",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4242,6 +7374,35 @@
         "Sagesse des treize cieux",
         "Souffle créateur des ancêtres",
         "Voûte céleste protectrice"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Sagesse des treize cieux",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle créateur des ancêtres",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Voûte céleste protectrice",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4280,6 +7441,35 @@
         "Plongeon du serpent à plumes",
         "Souffle de vent de Kukulkan",
         "Anneau de plumes tourbillonnantes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Plongeon du serpent à plumes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle de vent de Kukulkan",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Anneau de plumes tourbillonnantes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4318,6 +7508,35 @@
         "Hache de pluie de Chaac",
         "Éclair des nuages tropicaux",
         "Déluge des quatre directions"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Hache de pluie de Chaac",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclair des nuages tropicaux",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Déluge des quatre directions",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4356,6 +7575,35 @@
         "Navette lunaire de Ix Chel",
         "Tissage des eaux guérisseuses",
         "Voile de lune et de naissance"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Navette lunaire de Ix Chel",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Tissage des eaux guérisseuses",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Voile de lune et de naissance",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4394,6 +7642,35 @@
         "Mâchoire du seigneur de Xibalba",
         "Brume des ossements",
         "Porte des ombres souterraines"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Mâchoire du seigneur de Xibalba",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Brume des ossements",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Porte des ombres souterraines",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4432,6 +7709,35 @@
         "Rayon du soleil jaguar",
         "Disque solaire incandescent",
         "Aube du feu céleste"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rayon du soleil jaguar",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Disque solaire incandescent",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Aube du feu céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4470,6 +7776,35 @@
         "Cœur de maïs régénérant",
         "Écho du tambour primordial",
         "Racines nourricières du monde"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Cœur de maïs régénérant",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Écho du tambour primordial",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Racines nourricières du monde",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4508,6 +7843,35 @@
         "Balle rebondissante des jumeaux",
         "Feinte du jaguar nocturne",
         "Bond victorieux de Xibalba"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Balle rebondissante des jumeaux",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Feinte du jaguar nocturne",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Bond victorieux de Xibalba",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4546,6 +7910,35 @@
         "Anneau de jeu céleste",
         "Lancer de balle fulgurant",
         "Onde sonore du terrain sacré"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Anneau de jeu céleste",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lancer de balle fulgurant",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde sonore du terrain sacré",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4584,6 +7977,35 @@
         "Liane de la forêt nourricière",
         "Ronces protectrices du maïs",
         "Essaim des gardiens sylvestres"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Liane de la forêt nourricière",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Ronces protectrices du maïs",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Essaim des gardiens sylvestres",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4622,6 +8044,35 @@
         "Marché des ombres et du cacao",
         "Nuage de fèves tourbillonnantes",
         "Sceau du commerce sacré"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Marché des ombres et du cacao",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Nuage de fèves tourbillonnantes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau du commerce sacré",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4660,6 +8111,35 @@
         "Souffle des quatre vents",
         "Foudre du ciel primordial",
         "Ouragan des directions cardinales"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Souffle des quatre vents",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Foudre du ciel primordial",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Ouragan des directions cardinales",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4698,6 +8178,35 @@
         "Éclat de l'ase primordial",
         "Sceau de création du monde",
         "Souffle de puissance suprême"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Éclat de l'ase primordial",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau de création du monde",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle de puissance suprême",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4736,6 +8245,35 @@
         "Modelage de l'argile sacrée",
         "Calebasse de paix protectrice",
         "Voile blanc de pureté"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Modelage de l'argile sacrée",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Calebasse de paix protectrice",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Voile blanc de pureté",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4774,6 +8312,35 @@
         "Machette de fer d'Ogun",
         "Forge des chaînes brûlantes",
         "Charge du guerrier de métal"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Machette de fer d'Ogun",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Forge des chaînes brûlantes",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge du guerrier de métal",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4812,6 +8379,35 @@
         "Double hache de Shango",
         "Foudre des pierres de tonnerre",
         "Tambours de l'orage royal"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Double hache de Shango",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Foudre des pierres de tonnerre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Tambours de l'orage royal",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4850,6 +8446,35 @@
         "Vague maternelle de Yemoja",
         "Miroir des eaux protectrices",
         "Raz-de-marée des profondeurs"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Vague maternelle de Yemoja",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Miroir des eaux protectrices",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Raz-de-marée des profondeurs",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4888,6 +8513,35 @@
         "Rivière dorée d'Oshun",
         "Charme du miroir sacré",
         "Cascade de douceur irrésistible"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Rivière dorée d'Oshun",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Charme du miroir sacré",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Cascade de douceur irrésistible",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4926,6 +8580,35 @@
         "Tourbillon des vents d'Oya",
         "Éclairs de la porte des ancêtres",
         "Tempête du buffle"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Tourbillon des vents d'Oya",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclairs de la porte des ancêtres",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Tempête du buffle",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -4964,6 +8647,35 @@
         "Carrefour des chemins d'Eshu",
         "Ruse des messages inversés",
         "Tourbillon des routes multiples"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Carrefour des chemins d'Eshu",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Ruse des messages inversés",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Tourbillon des routes multiples",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5002,6 +8714,35 @@
         "Tablette de divination Ifá",
         "Chaîne des signes du destin",
         "Révélation des chemins futurs"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Tablette de divination Ifá",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Chaîne des signes du destin",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Révélation des chemins futurs",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5040,6 +8781,35 @@
         "Bâton des feuilles médicinales",
         "Nuage d'herbes protectrices",
         "Essence curative de la forêt"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Bâton des feuilles médicinales",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Nuage d'herbes protectrices",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Essence curative de la forêt",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5078,6 +8848,35 @@
         "Voile des fièvres et guérisons",
         "Terre de rémission",
         "Onde de transformation des maladies"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Voile des fièvres et guérisons",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Terre de rémission",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de transformation des maladies",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5116,6 +8915,35 @@
         "Trident des eaux abyssales",
         "Pression des profondeurs océaniques",
         "Dôme silencieux des fonds marins"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Trident des eaux abyssales",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Pression des profondeurs océaniques",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Dôme silencieux des fonds marins",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5154,6 +8982,35 @@
         "Vague primordiale de Tangaroa",
         "Lance des courants océaniques",
         "Manteau du grand océan"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Vague primordiale de Tangaroa",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lance des courants océaniques",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Manteau du grand océan",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5192,6 +9049,35 @@
         "Croissance du monde végétal",
         "Racines qui soulèvent le ciel",
         "Forêt protectrice de Tāne"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Croissance du monde végétal",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Racines qui soulèvent le ciel",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Forêt protectrice de Tāne",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5230,6 +9116,35 @@
         "Coup de massue de Tū",
         "Charge du guerrier ancestral",
         "Rempart des lignées combattantes"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Coup de massue de Tū",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Charge du guerrier ancestral",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Rempart des lignées combattantes",
+          "role": "DÉFENSE",
+          "effect": "Réduit la pression subie et protège pendant l'engagement.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5268,6 +9183,35 @@
         "Panier des récoltes de Rongo",
         "Souffle de paix des jardins",
         "Vague nourricière des cultures"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Panier des récoltes de Rongo",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Souffle de paix des jardins",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Vague nourricière des cultures",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5306,6 +9250,35 @@
         "Ronces des plantes sauvages",
         "Étreinte des racines nourricières",
         "Éveil des pousses souterraines"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Ronces des plantes sauvages",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Étreinte des racines nourricières",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éveil des pousses souterraines",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5344,6 +9317,35 @@
         "Souffle des vents des montagnes",
         "Lames de cyclone",
         "Orage des hauteurs nuageuses"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Souffle des vents des montagnes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Lames de cyclone",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Orage des hauteurs nuageuses",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5382,6 +9384,35 @@
         "Secousse volcanique de Ruaumoko",
         "Fissure brûlante de la terre",
         "Éruption des profondeurs"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Secousse volcanique de Ruaumoko",
+          "role": "MOBILITÉ",
+          "effect": "Modifie rapidement la distance ou l'angle d'engagement.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Fissure brûlante de la terre",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éruption des profondeurs",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5420,6 +9451,35 @@
         "Pirogue lunaire de Hina",
         "Voile argenté des marées",
         "Éclat de la lune montante"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Pirogue lunaire de Hina",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Voile argenté des marées",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éclat de la lune montante",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5458,6 +9518,35 @@
         "Fouet de lave de Pele",
         "Rivière de magma en fusion",
         "Éruption du cratère sacré"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Fouet de lave de Pele",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Rivière de magma en fusion",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Éruption du cratère sacré",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5496,6 +9585,35 @@
         "Tentacules des abysses de Kanaloa",
         "Tourbillon des eaux profondes",
         "Sceau du royaume sous-marin"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Tentacules des abysses de Kanaloa",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Tourbillon des eaux profondes",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Sceau du royaume sous-marin",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5534,6 +9652,35 @@
         "Lumière du soleil de Lono",
         "Pluie fertile des saisons",
         "Onde de paix et de récolte"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Lumière du soleil de Lono",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Pluie fertile des saisons",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Onde de paix et de récolte",
+          "role": "SOUTIEN",
+          "effect": "Restaure ou renforce les ressources et la capacité de survie.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     },
     {
@@ -5572,6 +9719,35 @@
         "Hameçon magique de Māui",
         "Capture du soleil ralentie",
         "Soulèvement des îles océaniques"
+      ],
+      "abilityProfiles": [
+        {
+          "name": "Hameçon magique de Māui",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 1,
+          "cooldownSeconds": 8,
+          "energyCost": 12,
+          "activation": "manual"
+        },
+        {
+          "name": "Capture du soleil ralentie",
+          "role": "CONTRÔLE",
+          "effect": "Perturbe les déplacements ou les actions de la cible.",
+          "phase": 2,
+          "cooldownSeconds": 14,
+          "energyCost": 22,
+          "activation": "manual"
+        },
+        {
+          "name": "Soulèvement des îles océaniques",
+          "role": "ASSAUT",
+          "effect": "Inflige une pression offensive par une attaque ou une manifestation mythique.",
+          "phase": 3,
+          "cooldownSeconds": 24,
+          "energyCost": 38,
+          "activation": "manual"
+        }
       ]
     }
   ],
