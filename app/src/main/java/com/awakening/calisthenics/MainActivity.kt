@@ -884,6 +884,7 @@ private fun AwakeningScreen(
         onBackground = Color.White, onSurface = Color.White
     )) {
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
+        var showBestiaryDialog by rememberSaveable { mutableStateOf(false) }
         val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
         var showPerformanceHistory by rememberSaveable { mutableStateOf(false) }
         var selectedTab by rememberSaveable { mutableStateOf(0) }
@@ -899,28 +900,31 @@ private fun AwakeningScreen(
                     1 -> "LA VOIE DE L'EFFORT"
                     2 -> "L'ARSENAL DES ÉVEILLÉS"
                     3 -> "LES TOURS MYTHIQUES"
-                    else -> "L'HÉRITAGE"
-                }
+                    4 -> "L'HÉRITAGE"
+                    else -> "LE BESTIAIRE"
                 val pageSubtitle = when (selectedTab) {
                     0 -> "Ton aventure prend forme ici."
                     1 -> "Chaque répétition forge ta progression."
                     2 -> "Affûte ton corps et équipe tes reliques."
                     3 -> "Affronte les épreuves et grave ta légende."
-                    else -> "Tes exploits deviennent ton histoire."
+                    4 -> "Tes exploits deviennent ton histoire."
+                    else -> "Observe les 144 divinités dans leur forme 3D réelle."
                 }
                 val pageGlyph = when (selectedTab) {
                     0 -> "⌂"
                     1 -> "⚒"
                     2 -> "✦"
                     3 -> "♜"
-                    else -> "♛"
+                    4 -> "♛"
+                    else -> "☼"
                 }
                 val pageTint = when (selectedTab) {
                     0 -> Color(0xFF8FD6E8)
                     1 -> Color(0xFFFFB45C)
                     2 -> Color(0xFFB88CFF)
                     3 -> Color(0xFF68D6C7)
-                    else -> Color(0xFFD8BC86)
+                    4 -> Color(0xFFD8BC86)
+                    else -> Color(0xFFE2C18A)
                 }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -1333,6 +1337,20 @@ item {
                     }
                 }}
             }
+            if (selectedTab == 5) {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("BESTIAIRE MYTHOLOGIQUE", color = Color(0xFFE2C18A), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                            Text("144 divinités sculptées individuellement • 12 panthéons • aperçu 3D à la demande.", color = Muted, fontSize = 11.sp)
+                            Text("Chaque fiche charge un seul modèle à la fois pour préserver les ressources du téléphone.", color = Color(0xFFD0D8E5), fontSize = 11.sp)
+                            FilledTonalButton(onClick = { showBestiaryDialog = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF3B3025), contentColor = Color(0xFFFFDDA8))) {
+                                Text("OUVRIR LE BESTIAIRE 3D", fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
+                }
+            }
             if (selectedTab == 4) {
 item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
@@ -1449,7 +1467,8 @@ item {
                     Triple("Entraîner", "⚒", 1),
                     Triple("Arsenal", "✦", 2),
                     Triple("Tours", "♜", 3),
-                    Triple("Héritage", "♛", 4)
+                    Triple("Héritage", "♛", 4),
+                    Triple("Bestiaire", "☼", 5)
                 )
                 destinations.forEach { destination ->
                     NavigationBarItem(
@@ -1468,6 +1487,7 @@ item {
                 }
             }
         }
+        if (showBestiaryDialog) MythicBestiaryDialog(onDismiss = { showBestiaryDialog = false })
         if (showPerformanceHistory) PerformanceHistoryDialog(
             history = performanceHistory,
             onDismiss = { showPerformanceHistory = false }
