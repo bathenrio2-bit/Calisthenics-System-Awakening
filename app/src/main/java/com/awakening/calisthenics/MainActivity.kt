@@ -2089,7 +2089,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val bossWeaknessMultiplier = if (isBoss && playerClass == bossWeaknessClass) 1.20f else 1f
     val bossWeaknessActive = isBoss && playerClass == bossWeaknessClass
     val bossWeaknessHint = if (bossWeaknessActive) " • FAIBLESSE EXPLOITÉE : +20 % de dégâts !" else ""
-    val bossAttackRange = if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f
+    // Signature tactique déterministe par divinité : chaque nom produit son propre
+    // tempo, sa portée et sa puissance, sans ajouter de coût aléatoire ni toucher aux commandes.
+    val deityCombatSeed = kotlin.math.abs(monsterName.hashCode())
+    val deityAttackTempo = if (selectedTower != null) 0.88f + (deityCombatSeed % 25) / 100f else 1f
+    val deityAttackForce = if (selectedTower != null) 0.92f + ((deityCombatSeed / 7) % 21) / 100f else 1f
+    val deityAttackReach = if (selectedTower != null) 0.92f + ((deityCombatSeed / 13) % 17) / 100f else 1f
+    val deityCombatSignature = when ((deityCombatSeed / 19) % 6) {
+        0 -> "PRESSION"
+        1 -> "POINTE"
+        2 -> "ONDE"
+        3 -> "FEINTE"
+        4 -> "RUPTURE"
+        else -> "POURSUITE"
+    }
+    val bossAttackRange = (if (isBoss && bossAttackStyle in listOf("Souffle", "Marée", "Malédiction", "Plongeon")) 4.1f else 2.15f) * deityAttackReach
     val bossLabel = if (isBoss) " • BOSS" else ""
     var showBossIntro by rememberSaveable(day, selectedTowerId, selectedTowerFloor) { mutableStateOf(isBoss) }
     LaunchedEffect(day, selectedTowerId, selectedTowerFloor, isBoss) {
@@ -2345,7 +2359,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
 
     LaunchedEffect(day) {
         while (monsterHp > 0 && heroHp > 0) {
-            delay(((if (isBoss) when (bossPhase) { 1 -> 1900L; 2 -> 1550L; else -> 1250L } else 2400L) * towerAttackIntervalMultiplier).toLong().coerceAtLeast(700L))
+            delay(((if (isBoss) when (bossPhase) { 1 -> 1900L; 2 -> 1550L; else -> 1250L } else 2400L) * towerAttackIntervalMultiplier * deityAttackTempo).toLong().coerceAtLeast(700L))
             if (monsterHp > 0 && heroHp > 0) {
                 val dx = worldPosition[0] - enemyPosition[0]
                 val dz = worldPosition[1] - enemyPosition[1]
@@ -2420,7 +2434,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val deityDrainDamage = if (deitySignatureTrigger && deityPowerIndex == 1) if (bossPhase >= 3) 18 else 12 else 0
                         val deityRageDamage = if (deitySignatureTrigger && deityPowerIndex == 3) 5 else 0
                         val relicGuard = 0
-                        val baseIncomingDamage = ((if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage + deityBonusDamage + deityDrainDamage + deityRageDamage)) - classMitigation - relicMitigation).coerceAtLeast(1)
+                        val rawIncomingDamage = (if (!isBoss) 9 else (when (bossPhase) { 1 -> 13; 2 -> 16; else -> 20 } + styleDamage + adaptationDamage + ultimateDamage + deityBonusDamage + deityDrainDamage + deityRageDamage))
+                        val baseIncomingDamage = ((rawIncomingDamage * deityAttackForce).toInt() - classMitigation - relicMitigation).coerceAtLeast(1)
                         val incomingDamage = (baseIncomingDamage * towerDamageMultiplier * divineGuardMultiplier * incomingSpecializationMultiplier).toInt().coerceAtLeast(1)
                         heroHp = (heroHp - incomingDamage).coerceAtLeast(0)
                         if (deitySignatureTrigger) {
