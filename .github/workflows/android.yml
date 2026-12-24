@@ -84,6 +84,13 @@ jobs:
           for model in odin thor loki freyja freyr tyr heimdall frigg baldr hel njord surtr; do
             test -s "app/src/main/assets/models/deities/norse/$model.glb"
           done
+      - name: Replace Japanese placeholders with twelve bespoke kami and legendary deity sculpts
+        run: |
+          python3 tools/generate_japanese_deities.py
+          test "$(find app/src/main/assets/models/deities/japan -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in amaterasu tsukuyomi susanoo inari hachiman raijin fujin benzaiten izanagi izanami kagutsuchi ryujin; do
+            test -s "app/src/main/assets/models/deities/japan/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
