@@ -5,7 +5,7 @@ import math
 import numpy as np
 import trimesh
 
-OUT=Path("app/src/main/assets/models/deities/chinese")
+OUT=Path("app/src/main/assets/models/deities/china")
 OUT.mkdir(parents=True,exist_ok=True)
 for old in OUT.glob("*.glb"): old.unlink()
 C={
@@ -200,7 +200,76 @@ def zhong_kui():
  cone(s,"sword_point",(.92,2.5,0),(.92,3.1,0),.13,"silver")
  ring(s,"exorcist_seal",(0,2.8,-.4),.65,.045,"gold")
  base(s,"blue");save(s,"zhong_kui")
-RECIPES=[pangu,nuwa,fuxi,jade_emperor,guanyin,nezha,erlang_shen,sun_wukong,guan_yu,mazu,lei_gong,zhong_kui]
+def shennong():
+ s=trimesh.Scene()
+ ball(s,"herbalist_torso",(0,1.62,0),(.46,.66,.29),"green")
+ head(s,"skin",2.45)
+ for x in (-1,1):
+  cone(s,"ox_horn",(x*.16,2.58,0),(x*.42,3.02,0),.09,"bone")
+  rod(s,"arm",(x*.35,2.0,0),(x*.78,1.2,.04),.13,"skin")
+  rod(s,"leg",(x*.22,1.0,0),(x*.28,.12,.02),.14,"brown")
+ ball(s,"leaf_crown",(0,2.82,-.05),(.42,.12,.27),"green")
+ rod(s,"herbal_staff",(.9,.2,0),(.9,2.55,0),.05,"wood")
+ for j in range(5):ball(s,"medicinal_leaf",(.9+.16*math.sin(j),1.9+j*.12,.02),(.12,.06,.035),"jade")
+ base(s,"green");save(s,"shennong")
+def xiwangmu():
+ s=trimesh.Scene()
+ ball(s,"queen_robe",(0,1.35,-.06),(.56,.9,.3),"purple")
+ ball(s,"celestial_bodice",(0,1.9,.05),(.38,.43,.24),"gold");head(s,"skin",2.48)
+ for x in (-.32,.32):
+  rod(s,"silk_sleeve",(x,2.0,0),(x*1.8,1.25,.04),.14,"purple")
+  rod(s,"leg",(x*.5,.92,0),(x*.6,.12,.03),.12,"white")
+ ball(s,"peach_of_immortality",(0,2.8,.12),(.18,.18,.14),"pink")
+ ring(s,"queen_crown",(0,2.78,-.2),.55,.06,"gold")
+ for i in range(8):
+  a=math.tau*i/8
+  cone(s,"jade_hairpin",(.42*math.cos(a),2.75+.42*math.sin(a),-.2),(.62*math.cos(a),3.0+.5*math.sin(a),-.2),.04,"jade")
+ base(s,"purple");save(s,"xiwangmu")
+def change_e():
+ s=trimesh.Scene()
+ ball(s,"moon_silk_gown",(0,1.35,-.05),(.43,.88,.25),"white")
+ ball(s,"lunar_bodice",(0,1.88,.04),(.32,.4,.22),"silver");head(s,"skin",2.46)
+ for x in (-.28,.28):
+  rod(s,"flowing_sleeve",(x,2.0,0),(x*1.8,1.3,.03),.12,"white")
+  rod(s,"slender_leg",(x*.45,.92,0),(x*.55,.12,.02),.10,"silver")
+ ring(s,"full_moon",(0,2.78,-.32),.58,.055,"silver")
+ ball(s,"moon_disc",(0,2.78,-.30),(.36,.36,.06),"white")
+ ball(s,"jade_rabbit_body",(.62,.62,.08),(.20,.15,.13),"white")
+ ball(s,"jade_rabbit_head",(.72,.78,.1),(.12,.12,.1),"white")
+ for x in (.67,.78):cone(s,"rabbit_ear",(x,.85,.08),(x-.02,1.14,.08),.035,"white")
+ rod(s,"moon_staff",(-.78,.2,0),(-.78,2.55,0),.035,"silver")
+ base(s,"silver");save(s,"chang_e")
+def gonggong():
+ s=trimesh.Scene()
+ # Aquatic serpent-bodied water god with a broken horn and wave fins.
+ for j in range(6):
+  ball(s,"serpent_coil",(0,1.15-j*.12,-.15-j*.12),(.42-j*.035,.2,.24),"blue")
+ ball(s,"water_torso",(0,1.8,.02),(.34,.48,.25),"teal")
+ ball(s,"water_dragon_head",(0,2.35,.08),(.32,.27,.25),"blue")
+ cone(s,"serpent_muzzle",(0,2.28,.25),(0,2.18,.55),.13,"teal")
+ cone(s,"broken_horn",(-.16,2.52,0),(-.42,2.95,0),.075,"silver")
+ for side in (-1,1):
+  cone(s,"wave_fin",(side*.25,1.6,-.1),(side*.7,2.15,-.4),.12,"blue")
+  ball(s,"water_eye",(side*.18,2.4,.28),(.04,.04,.025),"gold")
+ ring(s,"flood_halo",(0,2.45,-.45),.78,.05,"teal")
+ base(s,"blue");save(s,"gonggong")
+def ao_guang():
+ s=trimesh.Scene()
+ # Dragon king of the eastern sea: scaled quadruped, antlers and pearl.
+ ball(s,"dragon_barrel",(0,1.0,-.08),(.58,.36,.42),"teal")
+ ball(s,"dragon_neck",(0,1.65,.12),(.24,.5,.24),"teal")
+ ball(s,"dragon_head",(0,2.2,.18),(.32,.27,.26),"jade")
+ cone(s,"dragon_muzzle",(0,2.1,.38),(0,2.02,.65),.13,"teal")
+ for side in (-1,1):
+  cone(s,"antler",(side*.16,2.4,.05),(side*.42,2.85,0),.075,"gold")
+  ball(s,"golden_eye",(side*.18,2.23,.38),(.045,.04,.025),"gold")
+  for z in (-.25,.05):rod(s,"dragon_leg",(side*.35,1.0,z),(side*.48,.18,z),.11,"teal")
+ for j in range(6):
+  cone(s,"back_scale",(0,1.5-j*.15,-.28),(0,1.78-j*.15,-.48),.08,"gold")
+ ball(s,"dragon_pearl",(0,2.72,.05),(.18,.18,.16),"white")
+ ring(s,"sea_crown",(0,2.72,-.2),.46,.045,"gold")
+ base(s,"teal");save(s,"ao_guang")
+RECIPES=[shennong,nuwa,fuxi,jade_emperor,guanyin,nezha,erlang_shen,xiwangmu,lei_gong,change_e,gonggong,ao_guang]
 if len(RECIPES)!=12:raise RuntimeError("Expected 12 Chinese deity recipes")
 for recipe in RECIPES:recipe()
 if len(list(OUT.glob("*.glb")))!=12:raise RuntimeError("Expected exactly 12 Chinese deity models")
