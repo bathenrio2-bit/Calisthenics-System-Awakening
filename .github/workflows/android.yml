@@ -126,6 +126,13 @@ jobs:
           for model in anu enlil enki inanna ereshkigal nanna utu ninhursag nergal marduk tiamat ashur; do
             test -s "app/src/main/assets/models/deities/mesopotamia/$model.glb"
           done
+      - name: Replace Maya placeholders with twelve bespoke mythology-specific sculpts
+        run: |
+          python3 tools/generate_maya_deities.py
+          test "$(find app/src/main/assets/models/deities/maya -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in itzamna kukulkan chaac ix_chel ah_puch kinich_ahau hun_hunahpu ixbalanque hunahpu yum_kaax ek_chuah huracan; do
+            test -s "app/src/main/assets/models/deities/maya/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
