@@ -86,7 +86,7 @@ def jade_emperor():
  for x in (-.2,-.1,0,.1,.2):rod(s,"crown_bead",(x,2.82,.18),(x,2.48,.18),.018,"ivory")
  ring(s,"mandate_halo",(0,2.55,-.4),.75,.05,"gold")
  rod(s,"jade_scepter",(.85,.3,0),(.85,2.5,0),.055,"jade")
- base(s,"red");save(s,"jade_emperor")
+ base(s,"red");save(s,"empereur_de_jade")
 def guanyin():
  s=trimesh.Scene()
  ball(s,"flowing_white_mantle",(0,1.35,-.1),(.52,.92,.28),"white")
