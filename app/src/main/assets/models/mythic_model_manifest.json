@@ -1045,7 +1045,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Odin: raven mantle; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and raven mantle."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and raven mantle.",
+      "signatureAbilities": [
+        "Lancer de Gungnir guidé par les runes",
+        "Invocation des corbeaux Huginn et Muninn",
+        "Frappe prophétique du Ragnarök"
+      ]
     },
     {
       "id": "norse_02",
@@ -1078,7 +1083,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Thor: storm hammer; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and storm hammer."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and storm hammer.",
+      "signatureAbilities": [
+        "Frappe de Mjölnir chargée",
+        "Rappel du marteau par l'éclair",
+        "Onde de tonnerre du protecteur d'Asgard"
+      ]
     },
     {
       "id": "norse_03",
@@ -1111,7 +1121,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Loki: serpent staff; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and serpent staff."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and serpent staff.",
+      "signatureAbilities": [
+        "Mirage de métamorphose",
+        "Entraves d'illusions trompeuses",
+        "Rupture chaotique des formes"
+      ]
     },
     {
       "id": "norse_04",
@@ -1144,7 +1159,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Freyja: falcon cloak; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and falcon cloak."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and falcon cloak.",
+      "signatureAbilities": [
+        "Lancer des lames de Brísingamen",
+        "Invocation des faucons de Fólkvangr",
+        "Transe guerrière des Valkyries"
+      ]
     },
     {
       "id": "norse_05",
@@ -1177,7 +1197,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Freyr: boar standard; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and boar standard."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and boar standard.",
+      "signatureAbilities": [
+        "Charge du sanglier Gullinbursti",
+        "Croissance fulgurante des récoltes",
+        "Rayon solaire de prospérité"
+      ]
     },
     {
       "id": "norse_06",
@@ -1210,7 +1235,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Týr: oath sword; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and oath sword."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and oath sword.",
+      "signatureAbilities": [
+        "Serment du bouclier inviolable",
+        "Estoc judiciaire de l'épée",
+        "Sentence du dieu de la guerre"
+      ]
     },
     {
       "id": "norse_07",
@@ -1243,7 +1273,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Heimdall: rainbow horn; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and rainbow horn."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and rainbow horn.",
+      "signatureAbilities": [
+        "Perception totale du pont Bifröst",
+        "Balayage de l'épée Hofund",
+        "Onde prismatique gardienne"
+      ]
     },
     {
       "id": "norse_08",
@@ -1276,7 +1311,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Frigg: queenly spindle; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and queenly spindle."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and queenly spindle.",
+      "signatureAbilities": [
+        "Voile protecteur de Frigg",
+        "Filage des destins protecteurs",
+        "Présage maternel qui détourne le coup"
+      ]
     },
     {
       "id": "norse_09",
@@ -1309,7 +1349,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Baldr: sun-blade; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and sun-blade."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and sun-blade.",
+      "signatureAbilities": [
+        "Éclat lumineux aveuglant",
+        "Régénération de la lumière pure",
+        "Explosion radieuse de retour"
+      ]
     },
     {
       "id": "norse_10",
@@ -1342,7 +1387,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Hel: underworld veil; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and underworld veil."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and underworld veil.",
+      "signatureAbilities": [
+        "Manteau de brume glaciale",
+        "Invocation des morts de Helheim",
+        "Froid funéraire paralysant"
+      ]
     },
     {
       "id": "norse_11",
@@ -1375,7 +1425,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Njörd: sea-anchor; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and sea-anchor."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and sea-anchor.",
+      "signatureAbilities": [
+        "Déferlante du vent marin",
+        "Appel des richesses des profondeurs",
+        "Vague protectrice des navigateurs"
+      ]
     },
     {
       "id": "norse_12",
@@ -1408,7 +1463,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Surtr: flame greatsword; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and flame greatsword."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and flame greatsword.",
+      "signatureAbilities": [
+        "Épée ardente de Muspell",
+        "Pluie de braises volcaniques",
+        "Balayage apocalyptique de feu"
+      ]
     },
     {
       "id": "japan_01",
@@ -1441,7 +1501,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Amaterasu: mirror halo; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and mirror halo."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and mirror halo.",
+      "signatureAbilities": [
+        "Miroir solaire réfléchissant",
+        "Rayon de lumière d'Ama-no-Iwato",
+        "Couronne de l'aube céleste"
+      ]
     },
     {
       "id": "japan_02",
@@ -1474,7 +1539,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Tsukuyomi: crescent blade; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and crescent blade."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and crescent blade.",
+      "signatureAbilities": [
+        "Voile lunaire silencieux",
+        "Lame de clair de lune",
+        "Éclipse nocturne enveloppante"
+      ]
     },
     {
       "id": "japan_03",
@@ -1507,7 +1577,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Susanoo: storm katana; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and storm katana."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and storm katana.",
+      "signatureAbilities": [
+        "Tornade de la lame de tempête",
+        "Souffle marin déchaîné",
+        "Dragon des vagues écumantes"
+      ]
     },
     {
       "id": "japan_04",
@@ -1540,7 +1615,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Izanagi: creation spear; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and creation spear."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and creation spear.",
+      "signatureAbilities": [
+        "Création des îles primordiales",
+        "Lance céleste Ame-no-Nuhoko",
+        "Purification des souillures"
+      ]
     },
     {
       "id": "japan_05",
@@ -1573,7 +1653,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Izanami: underworld veil; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and underworld veil."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and underworld veil.",
+      "signatureAbilities": [
+        "Voile funéraire du Yomi",
+        "Mains spectrales des défunts",
+        "Fléau de la déesse des morts"
+      ]
     },
     {
       "id": "japan_06",
@@ -1606,7 +1691,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Inari: fox-fire orb; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and fox-fire orb."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and fox-fire orb.",
+      "signatureAbilities": [
+        "Mirage des chemins du renard",
+        "Flammes kitsune trompeuses",
+        "Multiplication des esprits-renards"
+      ]
     },
     {
       "id": "japan_07",
@@ -1639,7 +1729,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Raijin: thunder drums; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and thunder drums."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and thunder drums.",
+      "signatureAbilities": [
+        "Tambours du tonnerre",
+        "Salve d'éclairs en chaîne",
+        "Détonation céleste de Raijin"
+      ]
     },
     {
       "id": "japan_08",
@@ -1672,7 +1767,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Fūjin: wind-bag; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and wind-bag."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and wind-bag.",
+      "signatureAbilities": [
+        "Rafale du sac de vents",
+        "Colonnes d'air tranchantes",
+        "Typhon tourbillonnant de Fūjin"
+      ]
     },
     {
       "id": "japan_09",
@@ -1705,7 +1805,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Hachiman: war bow; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and war bow."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and war bow.",
+      "signatureAbilities": [
+        "Estoc du gardien Hachiman",
+        "Rempart des huit bannières",
+        "Pluie de flèches sacrées"
+      ]
     },
     {
       "id": "japan_10",
@@ -1738,7 +1843,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Benzaiten: biwa lyre; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and biwa lyre."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and biwa lyre.",
+      "signatureAbilities": [
+        "Mélodie ensorcelante du biwa",
+        "Ruban d'eau ondoyant",
+        "Vague harmonique submergeante"
+      ]
     },
     {
       "id": "japan_11",
@@ -1771,7 +1881,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Ōkuninushi: sacred branch; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and sacred branch."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and sacred branch.",
+      "signatureAbilities": [
+        "Invocation du grand cerf blanc",
+        "Contrôle des racines sacrées",
+        "Élan protecteur des terres"
+      ]
     },
     {
       "id": "japan_12",
@@ -1804,7 +1919,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Ryūjin: dragon whiskers; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and dragon whiskers."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and dragon whiskers.",
+      "signatureAbilities": [
+        "Trident des abysses marins",
+        "Invocation du dragon des marées",
+        "Anneau de courants tourbillonnants"
+      ]
     },
     {
       "id": "china_01",
@@ -1837,7 +1957,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Empereur de Jade: jade imperial seal; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and jade imperial seal."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and jade imperial seal.",
+      "signatureAbilities": [
+        "Décret impérial des nuées",
+        "Sceau céleste de commandement",
+        "Rayonnement des dix mille palais"
+      ]
     },
     {
       "id": "china_02",
@@ -1870,7 +1995,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Nuwa: serpent tail; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and serpent tail."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and serpent tail.",
+      "signatureAbilities": [
+        "Façonnage de la terre vivante",
+        "Réparation du firmament aux pierres colorées",
+        "Voile protecteur de Nüwa"
+      ]
     },
     {
       "id": "china_03",
@@ -1903,7 +2033,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Fuxi: yin-yang disc; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and yin-yang disc."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and yin-yang disc.",
+      "signatureAbilities": [
+        "Diagrammes des huit trigrammes",
+        "Souffle du dragon et du phénix",
+        "Équilibre du yin et du yang"
+      ]
     },
     {
       "id": "china_04",
@@ -1936,7 +2071,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Shennong: herbal staff; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and herbal staff."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and herbal staff.",
+      "signatureAbilities": [
+        "Bâton de l'agriculture divine",
+        "Nuage des cent herbes",
+        "Souffle guérisseur des cinq céréales"
+      ]
     },
     {
       "id": "china_05",
@@ -1969,7 +2109,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Xiwangmu: peach branch; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and peach branch."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and peach branch.",
+      "signatureAbilities": [
+        "Pêche d'immortalité régénérante",
+        "Brume céleste des Kunlun",
+        "Éclat du jardin des immortels"
+      ]
     },
     {
       "id": "china_06",
@@ -2002,7 +2147,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Guanyin: lotus vessel; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and lotus vessel."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and lotus vessel.",
+      "signatureAbilities": [
+        "Vase de compassion salvatrice",
+        "Rayon purificateur du lotus",
+        "Manifestation aux mille bras"
+      ]
     },
     {
       "id": "china_07",
@@ -2035,7 +2185,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Nezha: fire wheels; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and fire wheels."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and fire wheels.",
+      "signatureAbilities": [
+        "Lance enflammée de Nezha",
+        "Anneaux célestes entravants",
+        "Roue de feu fulgurante"
+      ]
     },
     {
       "id": "china_08",
@@ -2068,7 +2223,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Erlang Shen: third-eye spear; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and third-eye spear."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and third-eye spear.",
+      "signatureAbilities": [
+        "Troisième œil révélateur",
+        "Frappe du sceptre à trois pointes",
+        "Invocation du chien céleste"
+      ]
     },
     {
       "id": "china_09",
@@ -2101,7 +2261,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Lei Gong: thunder mallet; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and thunder mallet."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and thunder mallet.",
+      "signatureAbilities": [
+        "Marteau du tonnerre céleste",
+        "Tambour de foudre fracassant",
+        "Orage des neuf cieux"
+      ]
     },
     {
       "id": "china_10",
@@ -2134,7 +2299,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Chang'e: moon ribbon; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and moon ribbon."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and moon ribbon.",
+      "signatureAbilities": [
+        "Ruban lunaire de Chang'e",
+        "Poussière d'étoiles argentée",
+        "Éclipse de la lune froide"
+      ]
     },
     {
       "id": "china_11",
@@ -2167,7 +2337,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Gonggong: flood axe; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and flood axe."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and flood axe.",
+      "signatureAbilities": [
+        "Raz-de-marée du dieu des eaux",
+        "Fissure des piliers célestes",
+        "Déluge primordial"
+      ]
     },
     {
       "id": "china_12",
@@ -2200,7 +2375,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Ao Guang: dragon pearl; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and dragon pearl."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and dragon pearl.",
+      "signatureAbilities": [
+        "Trident du roi-dragon",
+        "Armure d'écailles abyssales",
+        "Vague des palais sous-marins"
+      ]
     },
     {
       "id": "celtic_01",
@@ -2233,7 +2413,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Dagda: oak club; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and oak club."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and oak club.",
+      "signatureAbilities": [
+        "Coup de massue des huit hommes",
+        "Chaudron d'abondance régénérant",
+        "Onde tellurique du Dagda"
+      ]
     },
     {
       "id": "celtic_02",
@@ -2266,7 +2451,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Morrigan: raven wings; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and raven wings."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and raven wings.",
+      "signatureAbilities": [
+        "Volée de corbeaux prophétiques",
+        "Lance spectrale de la Morrigan",
+        "Présage de bataille dévastateur"
+      ]
     },
     {
       "id": "celtic_03",
@@ -2299,7 +2489,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Lugh: spear of light; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and spear of light."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and spear of light.",
+      "signatureAbilities": [
+        "Lance solaire de Lug",
+        "Jet de fronde infaillible",
+        "Éclat des mille arts"
+      ]
     },
     {
       "id": "celtic_04",
@@ -2332,7 +2527,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Brigid: flame mantle; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and flame mantle."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and flame mantle.",
+      "signatureAbilities": [
+        "Flamme sacrée de Brigid",
+        "Voile de guérison et d'inspiration",
+        "Croix ardente protectrice"
+      ]
     },
     {
       "id": "celtic_05",
@@ -2365,7 +2565,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Cernunnos: antler crown; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and antler crown."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and antler crown.",
+      "signatureAbilities": [
+        "Ramure du cerf primordial",
+        "Enracinement des bois anciens",
+        "Charge du gardien sauvage"
+      ]
     },
     {
       "id": "celtic_06",
@@ -2398,7 +2603,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Nuada: silver hand; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and silver hand."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and silver hand.",
+      "signatureAbilities": [
+        "Lame Nuada d'argent",
+        "Parade du bras souverain",
+        "Arc de lumière tranchant"
+      ]
     },
     {
       "id": "celtic_07",
@@ -2431,7 +2641,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Manannán: sea cloak; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and sea cloak."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and sea cloak.",
+      "signatureAbilities": [
+        "Brume mouvante de Manannán",
+        "Vague du manteau d'écume",
+        "Passage spectral entre les mondes"
+      ]
     },
     {
       "id": "celtic_08",
@@ -2464,7 +2679,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Aengus: love harp; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and love harp."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and love harp.",
+      "signatureAbilities": [
+        "Flèche d'amour d'Aengus",
+        "Rêve ensorcelant des cygnes",
+        "Tourbillon de pétales rosés"
+      ]
     },
     {
       "id": "celtic_09",
@@ -2497,7 +2717,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Danu: earth crown; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and earth crown."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and earth crown.",
+      "signatureAbilities": [
+        "Souffle nourricier de Danu",
+        "Vague des eaux originelles",
+        "Matrice de vie protectrice"
+      ]
     },
     {
       "id": "celtic_10",
@@ -2530,7 +2755,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Epona: horse barding; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and horse barding."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and horse barding.",
+      "signatureAbilities": [
+        "Charge du cheval sacré",
+        "Galop spectral des plaines",
+        "Onde de vigueur équestre"
+      ]
     },
     {
       "id": "celtic_11",
@@ -2563,7 +2793,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Belenos: sun wheel; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and sun wheel."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and sun wheel.",
+      "signatureAbilities": [
+        "Rayon du soleil de Belenos",
+        "Roue flamboyante solaire",
+        "Cercle de chaleur purificatrice"
+      ]
     },
     {
       "id": "celtic_12",
@@ -2596,7 +2831,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Balor: evil eye; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and evil eye."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and evil eye.",
+      "signatureAbilities": [
+        "Regard pétrifiant de Balor",
+        "Rayon destructeur de l'œil",
+        "Onde de ruine fomorienne"
+      ]
     },
     {
       "id": "slavic_01",
@@ -2629,7 +2869,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Perun: thunder axe; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and thunder axe."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and thunder axe.",
+      "signatureAbilities": [
+        "Hache de foudre de Perun",
+        "Chêne d'orage protecteur",
+        "Éclair du jugement céleste"
+      ]
     },
     {
       "id": "slavic_02",
@@ -2662,7 +2907,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Veles: serpent horns; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and serpent horns."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and serpent horns.",
+      "signatureAbilities": [
+        "Serpent des eaux souterraines",
+        "Brume métamorphe des marais",
+        "Entraves des racines profondes"
+      ]
     },
     {
       "id": "slavic_03",
@@ -2695,7 +2945,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Mokosh: woven spindle; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and woven spindle."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and woven spindle.",
+      "signatureAbilities": [
+        "Fil protecteur de Mokosh",
+        "Toile du destin entravante",
+        "Vague de terre fertile"
+      ]
     },
     {
       "id": "slavic_04",
@@ -2728,7 +2983,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Svarog: forge hammer; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and forge hammer."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and forge hammer.",
+      "signatureAbilities": [
+        "Marteau incandescent de Svarog",
+        "Forge des chaînes ardentes",
+        "Soleil de métal en fusion"
+      ]
     },
     {
       "id": "slavic_05",
@@ -2761,7 +3021,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Dazhbog: sun disc; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and sun disc."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and sun disc.",
+      "signatureAbilities": [
+        "Disque solaire de Dazhbog",
+        "Rayon d'abondance dorée",
+        "Aube régénératrice"
+      ]
     },
     {
       "id": "slavic_06",
@@ -2794,7 +3059,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Stribog: storm cloak; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and storm cloak."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and storm cloak.",
+      "signatureAbilities": [
+        "Rafale des quatre vents",
+        "Lames d'air tourbillonnantes",
+        "Tempête des steppes"
+      ]
     },
     {
       "id": "slavic_07",
@@ -2827,7 +3097,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Morana: ice sickle; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and ice sickle."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and ice sickle.",
+      "signatureAbilities": [
+        "Voile de givre funéraire",
+        "Ronces glacées de l'hiver",
+        "Nuit blanche paralysante"
+      ]
     },
     {
       "id": "slavic_08",
@@ -2860,7 +3135,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Lada: flower crown; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and flower crown."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and flower crown.",
+      "signatureAbilities": [
+        "Charme de beauté printanière",
+        "Couronne de fleurs protectrice",
+        "Vague d'harmonie vivifiante"
+      ]
     },
     {
       "id": "slavic_09",
@@ -2893,7 +3173,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Jarilo: spring spear; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and spring spear."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and spring spear.",
+      "signatureAbilities": [
+        "Charge du cavalier printanier",
+        "Germination explosive du sol",
+        "Lance de renouveau saisonnier"
+      ]
     },
     {
       "id": "slavic_10",
@@ -2926,7 +3211,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Rod: ancestral halo; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and ancestral halo."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and ancestral halo.",
+      "signatureAbilities": [
+        "Souffle créateur des ancêtres",
+        "Sceau d'unité primordiale",
+        "Onde de force originelle"
+      ]
     },
     {
       "id": "slavic_11",
@@ -2959,7 +3249,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Simargl: firebird wings; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and firebird wings."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and firebird wings.",
+      "signatureAbilities": [
+        "Flamme du chien ailé",
+        "Plongeon du gardien solaire",
+        "Brasier purificateur"
+      ]
     },
     {
       "id": "slavic_12",
@@ -2992,7 +3287,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Chernobog: black sun; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and black sun."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and black sun.",
+      "signatureAbilities": [
+        "Ombre dévorante de Chernobog",
+        "Corbeaux de la nuit noire",
+        "Éclipse de malchance"
+      ]
     },
     {
       "id": "hindu_01",
@@ -3025,7 +3325,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Brahma: four-faced crown; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and four-faced crown."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and four-faced crown.",
+      "signatureAbilities": [
+        "Manifestation des quatre visages",
+        "Création des mondes par le lotus",
+        "Souffle des Védas primordiaux"
+      ]
     },
     {
       "id": "hindu_02",
@@ -3058,7 +3363,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Vishnu: conch and discus; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and conch and discus."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and conch and discus.",
+      "signatureAbilities": [
+        "Disque Sudarshana tournoyant",
+        "Préservation par l'avatar protecteur",
+        "Océan de lait régénérant"
+      ]
     },
     {
       "id": "hindu_03",
@@ -3091,7 +3401,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Shiva: trident; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and trident."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and trident.",
+      "signatureAbilities": [
+        "Trident du destructeur",
+        "Danse cosmique Tandava",
+        "Troisième œil de feu purificateur"
+      ]
     },
     {
       "id": "hindu_04",
@@ -3124,7 +3439,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Lakshmi: lotus throne; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and lotus throne."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and lotus throne.",
+      "signatureAbilities": [
+        "Pluie de lotus et de joyaux",
+        "Bénédiction de prospérité",
+        "Vague dorée d'abondance"
+      ]
     },
     {
       "id": "hindu_05",
@@ -3157,7 +3477,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Saraswati: veena; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and veena."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and veena.",
+      "signatureAbilities": [
+        "Mantra de la connaissance",
+        "Onde harmonique de la vina",
+        "Pluie de lettres lumineuses"
+      ]
     },
     {
       "id": "hindu_06",
@@ -3190,7 +3515,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Parvati: mountain diadem; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and mountain diadem."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and mountain diadem.",
+      "signatureAbilities": [
+        "Montagne protectrice de Parvati",
+        "Lasso d'énergie maternelle",
+        "Rayonnement de Shakti"
+      ]
     },
     {
       "id": "hindu_07",
@@ -3223,7 +3553,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Ganesha: elephant head; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and elephant head."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and elephant head.",
+      "signatureAbilities": [
+        "Charge de la défense brisée par la trompe",
+        "Modaka de sagesse régénérante",
+        "Rempart de l'obstacle levé"
+      ]
     },
     {
       "id": "hindu_08",
@@ -3256,7 +3591,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Kartikeya: peacock lance; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and peacock lance."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and peacock lance.",
+      "signatureAbilities": [
+        "Lance Vel perçant",
+        "Charge du paon divin",
+        "Pluie de six rayons guerriers"
+      ]
     },
     {
       "id": "hindu_09",
@@ -3289,7 +3629,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Hanuman: monkey tail; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and monkey tail."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and monkey tail.",
+      "signatureAbilities": [
+        "Bond colossal de Hanuman",
+        "Souffle ardent de Lanka",
+        "Force invincible du dévot"
+      ]
     },
     {
       "id": "hindu_10",
@@ -3322,7 +3667,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Indra: vajra; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and vajra."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and vajra.",
+      "signatureAbilities": [
+        "Foudre Vajra fracassante",
+        "Montée d'orage sur Airavata",
+        "Pluie de traits célestes"
+      ]
     },
     {
       "id": "hindu_11",
@@ -3355,7 +3705,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Kali: skull garland; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and skull garland."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and skull garland.",
+      "signatureAbilities": [
+        "Lames de la déesse aux multiples bras",
+        "Guirlande d'énergie terrifiante",
+        "Danse destructrice de Kali"
+      ]
     },
     {
       "id": "hindu_12",
@@ -3388,7 +3743,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Yama: buffalo staff; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and buffalo staff."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and buffalo staff.",
+      "signatureAbilities": [
+        "Nœud du temps de Yama",
+        "Lasso du jugement des âmes",
+        "Sentence du royaume des morts"
+      ]
     },
     {
       "id": "mesopotamia_01",
@@ -3421,7 +3781,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Anu: star crown; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and star crown."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and star crown.",
+      "signatureAbilities": [
+        "Décret du ciel étoilé",
+        "Sceau de souveraineté céleste",
+        "Pluie de météores d'Anu"
+      ]
     },
     {
       "id": "mesopotamia_02",
@@ -3454,7 +3819,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Enlil: storm wings; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and storm wings."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and storm wings.",
+      "signatureAbilities": [
+        "Rugissement des vents d'Enlil",
+        "Tempête des tablettes du destin",
+        "Colonne d'air écrasante"
+      ]
     },
     {
       "id": "mesopotamia_03",
@@ -3487,7 +3857,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Enki: water vessel; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and water vessel."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and water vessel.",
+      "signatureAbilities": [
+        "Eaux de sagesse de l'Abzu",
+        "Incantation des apkallu",
+        "Vague purificatrice d'Enki"
+      ]
     },
     {
       "id": "mesopotamia_04",
@@ -3520,7 +3895,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Inanna: eight-point star; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and eight-point star."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and eight-point star.",
+      "signatureAbilities": [
+        "Étoile guerrière d'Inanna",
+        "Descente armée des sept portes",
+        "Rayonnement de Vénus déchaîné"
+      ]
     },
     {
       "id": "mesopotamia_05",
@@ -3553,7 +3933,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Ereshkigal: underworld crown; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and underworld crown."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and underworld crown.",
+      "signatureAbilities": [
+        "Verrou des sept portes d'Irkalla",
+        "Main froide du monde inférieur",
+        "Voile d'ombre d'Ereshkigal"
+      ]
     },
     {
       "id": "mesopotamia_06",
@@ -3586,7 +3971,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Nanna: crescent crown; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and crescent crown."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and crescent crown.",
+      "signatureAbilities": [
+        "Disque lunaire de Nanna",
+        "Croissant de lumière argentée",
+        "Marée nocturne apaisante"
+      ]
     },
     {
       "id": "mesopotamia_07",
@@ -3619,7 +4009,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Utu: sun rays; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and sun rays."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and sun rays.",
+      "signatureAbilities": [
+        "Rayon solaire du Shamash",
+        "Balance de justice flamboyante",
+        "Lance de l'aube implacable"
+      ]
     },
     {
       "id": "mesopotamia_08",
@@ -3652,7 +4047,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Ninhursag: mountain mantle; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and mountain mantle."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and mountain mantle.",
+      "signatureAbilities": [
+        "Étreinte de la montagne-mère",
+        "Façonnage de la terre fertile",
+        "Rempart de pierre vivante"
+      ]
     },
     {
       "id": "mesopotamia_09",
@@ -3685,7 +4085,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Nergal: lion mace; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and lion mace."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and lion mace.",
+      "signatureAbilities": [
+        "Flammes de la peste guerrière",
+        "Épée brûlante de Nergal",
+        "Onde de chaleur du monde inférieur"
+      ]
     },
     {
       "id": "mesopotamia_10",
@@ -3718,7 +4123,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Marduk: dragon bow; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and dragon bow."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and dragon bow.",
+      "signatureAbilities": [
+        "Dragon mušḫuššu invoqué",
+        "Tablette du destin réécrite",
+        "Tempête victorieuse de Marduk"
+      ]
     },
     {
       "id": "mesopotamia_11",
@@ -3751,7 +4161,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Tiamat: sea serpent fins; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and sea serpent fins."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and sea serpent fins.",
+      "signatureAbilities": [
+        "Mâchoires du chaos primordial",
+        "Raz-de-marée des eaux salées",
+        "Dragon-serpent des origines"
+      ]
     },
     {
       "id": "mesopotamia_12",
@@ -3784,7 +4199,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Ashur: eagle wings; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and eagle wings."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and eagle wings.",
+      "signatureAbilities": [
+        "Arc royal d'Ashur",
+        "Ailes du dieu guerrier",
+        "Salve des flèches souveraines"
+      ]
     },
     {
       "id": "maya_01",
@@ -3817,7 +4237,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Itzamna: serpent headdress; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and serpent headdress."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and serpent headdress.",
+      "signatureAbilities": [
+        "Sagesse des treize cieux",
+        "Souffle créateur des ancêtres",
+        "Voûte céleste protectrice"
+      ]
     },
     {
       "id": "maya_02",
@@ -3850,7 +4275,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Kukulkan: feathered serpent crest; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and feathered serpent crest."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and feathered serpent crest.",
+      "signatureAbilities": [
+        "Plongeon du serpent à plumes",
+        "Souffle de vent de Kukulkan",
+        "Anneau de plumes tourbillonnantes"
+      ]
     },
     {
       "id": "maya_03",
@@ -3883,7 +4313,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Chaac: rain mask; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and rain mask."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and rain mask.",
+      "signatureAbilities": [
+        "Hache de pluie de Chaac",
+        "Éclair des nuages tropicaux",
+        "Déluge des quatre directions"
+      ]
     },
     {
       "id": "maya_04",
@@ -3916,7 +4351,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Ix Chel: moon jade mirror; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and moon jade mirror."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and moon jade mirror.",
+      "signatureAbilities": [
+        "Navette lunaire de Ix Chel",
+        "Tissage des eaux guérisseuses",
+        "Voile de lune et de naissance"
+      ]
     },
     {
       "id": "maya_05",
@@ -3949,7 +4389,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Ah Puch: death mask; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and death mask."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and death mask.",
+      "signatureAbilities": [
+        "Mâchoire du seigneur de Xibalba",
+        "Brume des ossements",
+        "Porte des ombres souterraines"
+      ]
     },
     {
       "id": "maya_06",
@@ -3982,7 +4427,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Kinich Ahau: sun disk; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and sun disk."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and sun disk.",
+      "signatureAbilities": [
+        "Rayon du soleil jaguar",
+        "Disque solaire incandescent",
+        "Aube du feu céleste"
+      ]
     },
     {
       "id": "maya_07",
@@ -4015,7 +4465,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Hun Hunahpu: maize crown; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and maize crown."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and maize crown.",
+      "signatureAbilities": [
+        "Cœur de maïs régénérant",
+        "Écho du tambour primordial",
+        "Racines nourricières du monde"
+      ]
     },
     {
       "id": "maya_08",
@@ -4048,7 +4503,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Ixbalanque: jaguar mantle; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and jaguar mantle."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and jaguar mantle.",
+      "signatureAbilities": [
+        "Balle rebondissante des jumeaux",
+        "Feinte du jaguar nocturne",
+        "Bond victorieux de Xibalba"
+      ]
     },
     {
       "id": "maya_09",
@@ -4081,7 +4541,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Hunahpu: blowgun; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and blowgun."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and blowgun.",
+      "signatureAbilities": [
+        "Anneau de jeu céleste",
+        "Lancer de balle fulgurant",
+        "Onde sonore du terrain sacré"
+      ]
     },
     {
       "id": "maya_10",
@@ -4114,7 +4579,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Yum Kaax: maize staff; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and maize staff."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and maize staff.",
+      "signatureAbilities": [
+        "Liane de la forêt nourricière",
+        "Ronces protectrices du maïs",
+        "Essaim des gardiens sylvestres"
+      ]
     },
     {
       "id": "maya_11",
@@ -4147,7 +4617,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Ek Chuah: scorpion claws; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and scorpion claws."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and scorpion claws.",
+      "signatureAbilities": [
+        "Marché des ombres et du cacao",
+        "Nuage de fèves tourbillonnantes",
+        "Sceau du commerce sacré"
+      ]
     },
     {
       "id": "maya_12",
@@ -4180,7 +4655,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Huracan: storm spiral; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and storm spiral."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and storm spiral.",
+      "signatureAbilities": [
+        "Souffle des quatre vents",
+        "Foudre du ciel primordial",
+        "Ouragan des directions cardinales"
+      ]
     },
     {
       "id": "yoruba_01",
@@ -4213,7 +4693,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Olodumare: creation halo; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and creation halo."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and creation halo.",
+      "signatureAbilities": [
+        "Éclat de l'ase primordial",
+        "Sceau de création du monde",
+        "Souffle de puissance suprême"
+      ]
     },
     {
       "id": "yoruba_02",
@@ -4246,7 +4731,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Obatala: white crown; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and white crown."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and white crown.",
+      "signatureAbilities": [
+        "Modelage de l'argile sacrée",
+        "Calebasse de paix protectrice",
+        "Voile blanc de pureté"
+      ]
     },
     {
       "id": "yoruba_03",
@@ -4279,7 +4769,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Ogun: iron machetes; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and iron machetes."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and iron machetes.",
+      "signatureAbilities": [
+        "Machette de fer d'Ogun",
+        "Forge des chaînes brûlantes",
+        "Charge du guerrier de métal"
+      ]
     },
     {
       "id": "yoruba_04",
@@ -4312,7 +4807,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Shango: double axe; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and double axe."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and double axe.",
+      "signatureAbilities": [
+        "Double hache de Shango",
+        "Foudre des pierres de tonnerre",
+        "Tambours de l'orage royal"
+      ]
     },
     {
       "id": "yoruba_05",
@@ -4345,7 +4845,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Yemoja: ocean crown; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and ocean crown."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and ocean crown.",
+      "signatureAbilities": [
+        "Vague maternelle de Yemoja",
+        "Miroir des eaux protectrices",
+        "Raz-de-marée des profondeurs"
+      ]
     },
     {
       "id": "yoruba_06",
@@ -4378,7 +4883,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Oshun: brass mirror; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and brass mirror."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and brass mirror.",
+      "signatureAbilities": [
+        "Rivière dorée d'Oshun",
+        "Charme du miroir sacré",
+        "Cascade de douceur irrésistible"
+      ]
     },
     {
       "id": "yoruba_07",
@@ -4411,7 +4921,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Oya: storm veil; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and storm veil."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and storm veil.",
+      "signatureAbilities": [
+        "Tourbillon des vents d'Oya",
+        "Éclairs de la porte des ancêtres",
+        "Tempête du buffle"
+      ]
     },
     {
       "id": "yoruba_08",
@@ -4444,7 +4959,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Eshu: crossroads staff; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and crossroads staff."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and crossroads staff.",
+      "signatureAbilities": [
+        "Carrefour des chemins d'Eshu",
+        "Ruse des messages inversés",
+        "Tourbillon des routes multiples"
+      ]
     },
     {
       "id": "yoruba_09",
@@ -4477,7 +4997,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Orunmila: divination tray; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and divination tray."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and divination tray.",
+      "signatureAbilities": [
+        "Tablette de divination Ifá",
+        "Chaîne des signes du destin",
+        "Révélation des chemins futurs"
+      ]
     },
     {
       "id": "yoruba_10",
@@ -4510,7 +5035,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Osanyin: healing leaves; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and healing leaves."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and healing leaves.",
+      "signatureAbilities": [
+        "Bâton des feuilles médicinales",
+        "Nuage d'herbes protectrices",
+        "Essence curative de la forêt"
+      ]
     },
     {
       "id": "yoruba_11",
@@ -4543,7 +5073,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Babalu-Aye: beaded mantle; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and beaded mantle."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and beaded mantle.",
+      "signatureAbilities": [
+        "Voile des fièvres et guérisons",
+        "Terre de rémission",
+        "Onde de transformation des maladies"
+      ]
     },
     {
       "id": "yoruba_12",
@@ -4576,7 +5111,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Olokun: deep-sea crown; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and deep-sea crown."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and deep-sea crown.",
+      "signatureAbilities": [
+        "Trident des eaux abyssales",
+        "Pression des profondeurs océaniques",
+        "Dôme silencieux des fonds marins"
+      ]
     },
     {
       "id": "polynesia_01",
@@ -4609,7 +5149,12 @@
       "signaturePose": "raised heraldic stance",
       "animationProfile": "ceremonial idle / sweeping strike / awakened burst",
       "combatIdentity": "Tangaroa: ocean trident; ceremonial idle / sweeping strike / awakened burst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and ocean trident."
+      "visualIdentity": "Dedicated insectoid low-poly PBR sculpt; custom proportions, palette, silhouette and ocean trident.",
+      "signatureAbilities": [
+        "Vague primordiale de Tangaroa",
+        "Lance des courants océaniques",
+        "Manteau du grand océan"
+      ]
     },
     {
       "id": "polynesia_02",
@@ -4642,7 +5187,12 @@
       "signaturePose": "forward hunting crouch",
       "animationProfile": "coiled idle / constricting lunge / storm release",
       "combatIdentity": "Tane: forest mantle; coiled idle / constricting lunge / storm release; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and forest mantle."
+      "visualIdentity": "Dedicated elemental low-poly PBR sculpt; custom proportions, palette, silhouette and forest mantle.",
+      "signatureAbilities": [
+        "Croissance du monde végétal",
+        "Racines qui soulèvent le ciel",
+        "Forêt protectrice de Tāne"
+      ]
     },
     {
       "id": "polynesia_03",
@@ -4675,7 +5225,12 @@
       "signaturePose": "wide ritual stance",
       "animationProfile": "wingbeat hover / talon dive / skyburst",
       "combatIdentity": "Tu: war club; wingbeat hover / talon dive / skyburst; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and war club."
+      "visualIdentity": "Dedicated draconic low-poly PBR sculpt; custom proportions, palette, silhouette and war club.",
+      "signatureAbilities": [
+        "Coup de massue de Tū",
+        "Charge du guerrier ancestral",
+        "Rempart des lignées combattantes"
+      ]
     },
     {
       "id": "polynesia_04",
@@ -4708,7 +5263,12 @@
       "signaturePose": "floating vertical pose",
       "animationProfile": "predator stalk / pounce / frenzy",
       "combatIdentity": "Rongo: harvest paddle; predator stalk / pounce / frenzy; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and harvest paddle."
+      "visualIdentity": "Dedicated regal_humanoid low-poly PBR sculpt; custom proportions, palette, silhouette and harvest paddle.",
+      "signatureAbilities": [
+        "Panier des récoltes de Rongo",
+        "Souffle de paix des jardins",
+        "Vague nourricière des cultures"
+      ]
     },
     {
       "id": "polynesia_05",
@@ -4741,7 +5301,12 @@
       "signaturePose": "coiled defensive stance",
       "animationProfile": "slow titan rise / ground rupture / cataclysm",
       "combatIdentity": "Haumia: fern crown; slow titan rise / ground rupture / cataclysm; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and fern crown."
+      "visualIdentity": "Dedicated serpentine low-poly PBR sculpt; custom proportions, palette, silhouette and fern crown.",
+      "signatureAbilities": [
+        "Ronces des plantes sauvages",
+        "Étreinte des racines nourricières",
+        "Éveil des pousses souterraines"
+      ]
     },
     {
       "id": "polynesia_06",
@@ -4774,7 +5339,12 @@
       "signaturePose": "weapon-led attack stance",
       "animationProfile": "multi-limb guard / rotating assault / divine barrage",
       "combatIdentity": "Tawhirimatea: wind cloak; multi-limb guard / rotating assault / divine barrage; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and wind cloak."
+      "visualIdentity": "Dedicated avian low-poly PBR sculpt; custom proportions, palette, silhouette and wind cloak.",
+      "signatureAbilities": [
+        "Souffle des vents des montagnes",
+        "Lames de cyclone",
+        "Orage des hauteurs nuageuses"
+      ]
     },
     {
       "id": "polynesia_07",
@@ -4807,7 +5377,12 @@
       "signaturePose": "wing-spread silhouette",
       "animationProfile": "tidal sway / undertow sweep / abyssal surge",
       "combatIdentity": "Ruaumoko: lava armor; tidal sway / undertow sweep / abyssal surge; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and lava armor."
+      "visualIdentity": "Dedicated quadruped low-poly PBR sculpt; custom proportions, palette, silhouette and lava armor.",
+      "signatureAbilities": [
+        "Secousse volcanique de Ruaumoko",
+        "Fissure brûlante de la terre",
+        "Éruption des profondeurs"
+      ]
     },
     {
       "id": "polynesia_08",
@@ -4840,7 +5415,12 @@
       "signaturePose": "low predatory stance",
       "animationProfile": "haunting drift / spectral reach / soul flare",
       "combatIdentity": "Hina: moon shell; haunting drift / spectral reach / soul flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and moon shell."
+      "visualIdentity": "Dedicated colossus low-poly PBR sculpt; custom proportions, palette, silhouette and moon shell.",
+      "signatureAbilities": [
+        "Pirogue lunaire de Hina",
+        "Voile argenté des marées",
+        "Éclat de la lune montante"
+      ]
     },
     {
       "id": "polynesia_09",
@@ -4873,7 +5453,12 @@
       "signaturePose": "commanding throne stance",
       "animationProfile": "gallop / lance rush / earthshock",
       "combatIdentity": "Pele: volcanic crown; gallop / lance rush / earthshock; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and volcanic crown."
+      "visualIdentity": "Dedicated multi_armed low-poly PBR sculpt; custom proportions, palette, silhouette and volcanic crown.",
+      "signatureAbilities": [
+        "Fouet de lave de Pele",
+        "Rivière de magma en fusion",
+        "Éruption du cratère sacré"
+      ]
     },
     {
       "id": "polynesia_10",
@@ -4906,7 +5491,12 @@
       "signaturePose": "twisting elemental stance",
       "animationProfile": "chittering guard / scything rush / swarm flare",
       "combatIdentity": "Kanaloa: octopus limbs; chittering guard / scything rush / swarm flare; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and octopus limbs."
+      "visualIdentity": "Dedicated aquatic low-poly PBR sculpt; custom proportions, palette, silhouette and octopus limbs.",
+      "signatureAbilities": [
+        "Tentacules des abysses de Kanaloa",
+        "Tourbillon des eaux profondes",
+        "Sceau du royaume sous-marin"
+      ]
     },
     {
       "id": "polynesia_11",
@@ -4939,7 +5529,12 @@
       "signaturePose": "shield-forward guard",
       "animationProfile": "pulsing hover / elemental wave / nova",
       "combatIdentity": "Lono: rain staff; pulsing hover / elemental wave / nova; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and rain staff."
+      "visualIdentity": "Dedicated skeletal low-poly PBR sculpt; custom proportions, palette, silhouette and rain staff.",
+      "signatureAbilities": [
+        "Lumière du soleil de Lono",
+        "Pluie fertile des saisons",
+        "Onde de paix et de récolte"
+      ]
     },
     {
       "id": "polynesia_12",
@@ -4972,7 +5567,12 @@
       "signaturePose": "leaping assault",
       "animationProfile": "serpentine coil / breath attack / draconic awakening",
       "combatIdentity": "Maui: fishhook; serpentine coil / breath attack / draconic awakening; phases: guardian stance, mythic escalation, awakened signature.",
-      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and fishhook."
+      "visualIdentity": "Dedicated centaur low-poly PBR sculpt; custom proportions, palette, silhouette and fishhook.",
+      "signatureAbilities": [
+        "Hameçon magique de Māui",
+        "Capture du soleil ralentie",
+        "Soulèvement des îles océaniques"
+      ]
     }
   ],
   "greekBatch": {
