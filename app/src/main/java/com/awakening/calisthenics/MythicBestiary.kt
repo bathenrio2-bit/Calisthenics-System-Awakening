@@ -53,8 +53,10 @@ private data class BestiaryDeity(
     val animationProfile: String,
     val visualIdentity: String,
     val combatIdentity: String,
-    val signatureAbilities: List<String>
+    val signatureAbilities: List<AbilityProfile>
 )
+
+private data class AbilityProfile(val name: String, val role: String, val effect: String, val phase: Int, val cooldownSeconds: Int, val energyCost: Int)
 
 private data class BestiaryTower(val id: String, val name: String, val culture: String)
 
@@ -76,7 +78,10 @@ private suspend fun readBestiaryManifest(context: android.content.Context): Pair
                 item.optJSONArray("materialPalette")?.let { palette -> (0 until palette.length()).joinToString(" • ") { palette.optString(it) } }.orEmpty(),
                 item.optString("signatureProp"), item.optString("signaturePose"),
                 item.optString("animationProfile"), item.optString("visualIdentity"), item.optString("combatIdentity"),
-                item.optJSONArray("signatureAbilities")?.let { abilities -> (0 until abilities.length()).map { abilities.optString(it) } }.orEmpty()
+                item.optJSONArray("abilityProfiles")?.let { profiles -> (0 until profiles.length()).map { index ->
+                    val profile = profiles.getJSONObject(index)
+                    AbilityProfile(profile.optString("name"), profile.optString("role", "ASSAUT"), profile.optString("effect"), profile.optInt("phase", index + 1), profile.optInt("cooldownSeconds"), profile.optInt("energyCost"))
+                } }.orEmpty()
             )
         }
         towers to deities
@@ -258,15 +263,19 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                 if (deity.signatureAbilities.isNotEmpty()) {
                                     Text("CAPACITÉS SIGNATURE", color = Color(0xFFE2C18A), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        deity.signatureAbilities.forEachIndexed { index, ability ->
-                                            Row(
+                                        deity.signatureAbilities.forEach { ability ->
+                                            Column(
                                                 Modifier.fillMaxWidth().background(Color(0xFF202B3B), RoundedCornerShape(8.dp))
-                                                    .padding(horizontal = 9.dp, vertical = 6.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                                    .padding(horizontal = 9.dp, vertical = 7.dp),
+                                                verticalArrangement = Arrangement.spacedBy(3.dp)
                                             ) {
-                                                Text((index + 1).toString().padStart(2, '0'), color = Color(0xFFE2C18A), fontSize = 9.sp, fontWeight = FontWeight.Black)
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(ability, color = Color(0xFFD0D7E2), fontSize = 9.sp)
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text("${ability.phase.toString().padStart(2, '0')}  •  ${ability.name}", color = Color(0xFFFFDDA8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                    Spacer(Modifier.weight(1f))
+                                                    Text(ability.role, color = Color(0xFFE2C18A), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                                }
+                                                Text(ability.effect, color = Color(0xFFD0D7E2), fontSize = 8.sp, lineHeight = 11.sp)
+                                                Text("Recharge ${ability.cooldownSeconds}s  •  Énergie ${ability.energyCost}", color = Color(0xFF9BAAC0), fontSize = 8.sp)
                                             }
                                         }
                                     }
