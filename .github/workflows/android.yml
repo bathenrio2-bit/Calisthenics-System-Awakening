@@ -98,6 +98,13 @@ jobs:
           for model in pangu nuwa fuxi jade_emperor guanyin nezha erlang_shen sun_wukong guan_yu mazu lei_gong zhong_kui; do
             test -s "app/src/main/assets/models/deities/chinese/$model.glb"
           done
+      - name: Replace Celtic placeholders with twelve bespoke mythological sculpts
+        run: |
+          python3 tools/generate_celtic_deities.py
+          test "$(find app/src/main/assets/models/deities/celtic -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in dagda morrigan lugh brigid cernunnos nuada manannan aengus danu epona belenos balor; do
+            test -s "app/src/main/assets/models/deities/celtic/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
