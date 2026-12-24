@@ -3119,7 +3119,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 "Charge" -> "models/mythic_minotaur.glb"
                 else -> "models/mythic_titan.glb"
             }
+            val selectedModelAssetExists = remember(context, bossModelPath) {
+                runCatching { context.assets.open(bossModelPath).use { true } }.getOrDefault(false)
+            }
+            var modelLoadTimedOut by remember(bossModelPath) { mutableStateOf(false) }
             val enemyModel = rememberModelInstance(modelLoader, bossModelPath)
+            LaunchedEffect(bossModelPath, enemyModel, selectedModelAssetExists) {
+                modelLoadTimedOut = false
+                if (enemyModel == null && selectedModelAssetExists) {
+                    delay(10000)
+                    if (enemyModel == null) modelLoadTimedOut = true
+                }
+            }
             val cameraNode = rememberCameraNode(engine)
             val floorMaterial = remember(materialLoader) {
                 materialLoader.createColorInstance(Color(0xFF090B10), metallic = 0.12f, roughness = 0.92f)
@@ -4328,6 +4339,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("PALIER $gearTier / 5  •  $gearLabel", color = Color(0xFFD5B47D), fontSize = 9.sp)
                     TextButton(onClick = { showSkillTree = false }, modifier = Modifier.align(Alignment.End)) { Text("REPRENDRE LE COMBAT") }
                 }
+            }
+
+            if (!selectedModelAssetExists || modelLoadTimedOut) {
+                Text(
+                    if (!selectedModelAssetExists) "MODÈLE INTROUVABLE : $bossModelPath"
+                    else "ÉCHEC DU CHARGEMENT 3D : $monsterName",
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 54.dp, start = 16.dp, end = 16.dp)
+                        .background(Color(0xDD481F25), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 9.dp),
+                    color = Color(0xFFFFD8D8), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            } else if (enemyModel == null) {
+                Text(
+                    "CHARGEMENT DU MODÈLE : $monsterName",
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 54.dp)
+                        .background(Color(0xAA111923), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                    color = Color(0xFFE5DED2), fontSize = 10.sp, fontWeight = FontWeight.SemiBold
+                )
             }
 
             if (combatLog.isNotBlank()) {
