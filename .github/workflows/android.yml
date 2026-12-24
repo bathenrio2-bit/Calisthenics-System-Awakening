@@ -140,6 +140,13 @@ jobs:
           for model in olodumare obatala ogun shango yemoja oshun oya eshu orunmila osanyin babalu_aye olokun; do
             test -s "app/src/main/assets/models/deities/yoruba/$model.glb"
           done
+      - name: Replace Polynesian placeholders with twelve bespoke ocean, forest and volcanic deity sculpts
+        run: |
+          python3 tools/generate_polynesian_deities.py
+          test "$(find app/src/main/assets/models/deities/polynesia -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in tangaroa tane tu rongo haumia tawhirimatea ruaumoko hina pele kanaloa lono maui; do
+            test -s "app/src/main/assets/models/deities/polynesia/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
