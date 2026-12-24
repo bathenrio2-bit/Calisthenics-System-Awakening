@@ -2669,10 +2669,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         if (actionAtStart != "Exploration") {
             val clip = when (actionAtStart) {
                 "Attaque" -> "Sword Slash"
-                "Attaque lourde" -> "Sword Slash"
-                "Parade" -> "Sword Block"
-                "Pouvoir" -> "Sword Slash"
-                "Esquive" -> "Run"
+                action == "Attaque lourde" -> "Sword Slash"
+                action == "Parade" -> "Sword Block"
+                action == "Pouvoir" -> "Sword Slash"
+                action == "Esquive" -> "Run"
                 else -> "Sword Idle"
             }
             heroModelNode?.let { node ->
@@ -2740,7 +2740,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             "Parade" -> 14
             "Esquive" -> 22
             "Pouvoir" -> 30
-            "Ultime divin" -> 45
+            action == "Ultime divin" -> 45
             else -> 0
         }
         if (heroStamina < staminaCost) {
