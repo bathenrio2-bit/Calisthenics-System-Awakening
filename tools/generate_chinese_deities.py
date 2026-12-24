@@ -14,7 +14,8 @@ C={
 "white":[.9,.91,.88,1],"brown":[.28,.12,.055,1],"orange":[.92,.25,.025,1],
 "silver":[.62,.7,.78,1],"purple":[.3,.09,.4,1],"skin":[.72,.46,.31,1],
 "teal":[.02,.4,.4,1],"green":[.12,.34,.12,1],"stone":[.28,.3,.32,1],
-"pink":[.78,.32,.46,1],"fire":[.95,.28,.025,1],"bone":[.78,.73,.61,1]
+"pink":[.78,.32,.46,1],"fire":[.95,.28,.025,1],"bone":[.78,.73,.61,1],
+"wood":[.24,.105,.035,1]
 }
 def add(s,n,m,c,metal=.45):
  m.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(baseColorFactor=C[c],metallicFactor=metal,roughnessFactor=.42))
