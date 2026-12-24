@@ -3,7 +3,7 @@ from pathlib import Path
 import math, numpy as np, trimesh
 O=Path("app/src/main/assets/models/deities/hindu"); O.mkdir(parents=True,exist_ok=True)
 for p in O.glob("*.glb"): p.unlink()
-C={"gold":[.85,.55,.12,1],"blue":[.04,.18,.48,1],"ivory":[.9,.84,.7,1],"red":[.55,.03,.04,1],"green":[.08,.34,.16,1],"silver":[.7,.76,.8,1],"black":[.025,.018,.03,1],"pink":[.85,.25,.48,1],"orange":[.95,.25,.025,1],"white":[.93,.92,.82,1],"stone":[.28,.25,.22,1],"jade":[.04,.4,.29,1],"bronze":[.4,.2,.08,1]}
+C={"gold":[.85,.55,.12,1],"blue":[.04,.18,.48,1],"ivory":[.9,.84,.7,1],"red":[.55,.03,.04,1],"green":[.08,.34,.16,1],"silver":[.7,.76,.8,1],"black":[.025,.018,.03,1],"pink":[.85,.25,.48,1],"orange":[.95,.25,.025,1],"white":[.93,.92,.82,1],"stone":[.28,.25,.22,1],"jade":[.04,.4,.29,1],"bronze":[.4,.2,.08,1],"cyan":[.02,.62,.78,1]}
 def add(s,n,m,c):
  m.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(baseColorFactor=C[c],metallicFactor=.4,roughnessFactor=.42));s.add_geometry(m,geom_name=n,node_name=n)
 def b(s,n,p,sc,c):
