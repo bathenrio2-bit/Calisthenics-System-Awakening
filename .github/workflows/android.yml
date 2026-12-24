@@ -109,7 +109,7 @@ jobs:
         run: |
           python3 tools/generate_slavic_deities.py
           test "$(find app/src/main/assets/models/deities/slavic -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
-          for model in perun veles mokosh svarog dazhbog stribog morana lada jarilo triglav chernobog zorya; do
+          for model in perun veles mokosh svarog dazhbog stribog morana lada jarilo rod simargl chernobog; do
             test -s "app/src/main/assets/models/deities/slavic/$model.glb"
           done
       - name: Replace Hindu placeholders with twelve bespoke mythological sculpts (cyan palette fix)
