@@ -2,6 +2,7 @@ package com.awakening.calisthenics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -74,6 +76,7 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
     var selectedTower by rememberSaveable { mutableStateOf("greek") }
     var selectedAsset by rememberSaveable { mutableStateOf("models/deities/greek/zeus.glb") }
     var manifestError by remember { mutableStateOf(false) }
+    var previewYaw by rememberSaveable { mutableFloatStateOf(0f) }
 
     LaunchedEffect(context) {
         runCatching { readBestiaryManifest(context) }
@@ -132,7 +135,15 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
                 ) {
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF080D17))) {
+                        Box(
+                            Modifier.fillMaxWidth().weight(1f).background(Color(0xFF080D17))
+                                .pointerInput(selectedAsset) {
+                                    detectDragGestures { change, dragAmount ->
+                                        change.consume()
+                                        previewYaw = (previewYaw + dragAmount.x * 0.7f) % 360f
+                                    }
+                                }
+                        ) {
                             val engine = rememberEngine()
                             val modelLoader = rememberModelLoader(engine)
                             val materialLoader = rememberMaterialLoader(engine)
@@ -159,10 +170,13 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                         modelInstance = it,
                                         scaleToUnits = 2.65f,
                                         position = Position(0f, 0f, 0f),
-                                        autoAnimate = true
+                                        autoAnimate = true,
+                                        apply = { rotation = io.github.sceneview.math.Rotation(y = previewYaw) }
                                     )
                                 }
                             }
+                            Text("GLISSE POUR TOURNER LE MODÈLE", color = Color(0xFF9BAAC0), fontSize = 9.sp,
+                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp))
                             if (model == null) {
                                 Text("CHARGEMENT DU MODÈLE…", color = Color(0xFFE2C18A), fontSize = 11.sp,
                                     modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp))
