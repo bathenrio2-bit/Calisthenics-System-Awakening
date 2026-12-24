@@ -44,7 +44,15 @@ private data class BestiaryDeity(
     val towerId: String,
     val towerName: String,
     val emblem: String,
-    val asset: String
+    val asset: String,
+    val bodyPlan: String,
+    val silhouette: String,
+    val materials: String,
+    val signatureProp: String,
+    val signaturePose: String,
+    val animationProfile: String,
+    val visualIdentity: String,
+    val combatIdentity: String
 )
 
 private data class BestiaryTower(val id: String, val name: String, val culture: String)
@@ -62,7 +70,11 @@ private suspend fun readBestiaryManifest(context: android.content.Context): Pair
             val item = deitiesJson.getJSONObject(i)
             BestiaryDeity(
                 item.getString("deity"), item.getString("mythology"), item.getString("towerId"),
-                item.getString("towerName"), item.optString("emblem", "✦"), item.getString("asset")
+                item.getString("towerName"), item.optString("emblem", "✦"), item.getString("asset"),
+                item.optString("bodyPlan"), item.optString("silhouetteBrief"),
+                item.optJSONArray("materialPalette")?.let { palette -> (0 until palette.length()).joinToString(" • ") { palette.optString(it) } }.orEmpty(),
+                item.optString("signatureProp"), item.optString("signaturePose"),
+                item.optString("animationProfile"), item.optString("visualIdentity"), item.optString("combatIdentity")
             )
         }
         towers to deities
@@ -194,9 +206,24 @@ fun MythicBestiaryDialog(onDismiss: () -> Unit) {
                                     modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp))
                             }
                         }
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             Text(selectedDeity?.emblem.orEmpty() + "  " + (selectedDeity?.name ?: "Sélectionne une divinité"), color = Color(0xFFFFDDA8), fontSize = 18.sp, fontWeight = FontWeight.Black)
                             Text(selectedDeity?.mythology.orEmpty(), color = Color(0xFF9BAAC0), fontSize = 10.sp)
+                            selectedDeity?.let { deity ->
+                                if (deity.bodyPlan.isNotBlank()) {
+                                    Text("FORME : ${deity.bodyPlan.replace('_', ' ').uppercase()}", color = Color(0xFFE2C18A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                }
+                                if (deity.silhouette.isNotBlank()) Text(deity.silhouette, color = Color(0xFFD0D7E2), fontSize = 9.sp)
+                                if (deity.signatureProp.isNotBlank()) Text("ATTRIBUT : ${deity.signatureProp}", color = Color(0xFFE8D3AF), fontSize = 9.sp)
+                                if (deity.signaturePose.isNotBlank()) Text("POSE : ${deity.signaturePose}", color = Color(0xFFB7C0D0), fontSize = 9.sp)
+                                if (deity.materials.isNotBlank()) Text("MATÉRIAUX : ${deity.materials}", color = Color(0xFFB7C0D0), fontSize = 9.sp)
+                                if (deity.animationProfile.isNotBlank()) Text("ANIMATION : ${deity.animationProfile}", color = Color(0xFFB7C0D0), fontSize = 9.sp)
+                                if (deity.combatIdentity.isNotBlank()) Text(deity.combatIdentity, color = Color(0xFFFFDDA8), fontSize = 9.sp)
+                                else if (deity.visualIdentity.isNotBlank()) Text(deity.visualIdentity, color = Color(0xFFB7C0D0), fontSize = 9.sp)
+                            }
                             Text(selectedDeity?.asset.orEmpty(), color = Color(0xFF6F829F), fontSize = 8.sp)
                         }
                     }
