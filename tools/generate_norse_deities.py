@@ -13,7 +13,8 @@ COL={
  "blue":[.06,.20,.42,1],"green":[.08,.32,.20,1],"purple":[.25,.12,.32,1],
  "bone":[.78,.72,.58,1],"fire":[.92,.20,.035,1],"red":[.55,.035,.045,1],
  "white":[.9,.88,.78,1],"black":[.025,.03,.05,1],"sea":[.025,.36,.48,1],
- "amber":[.95,.48,.04,1]
+ "amber":[.95,.48,.04,1],
+ "ivory":[.92,.88,.72,1]
 }
 def add(s,n,m,c,metal=.5):
  m.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(baseColorFactor=COL[c],metallicFactor=metal,roughnessFactor=.4))
