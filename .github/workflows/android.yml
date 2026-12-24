@@ -77,6 +77,13 @@ jobs:
         run: |
           python3 tools/generate_egyptian_deities.py
           test "$(find app/src/main/assets/models/deities/egypt -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+      - name: Replace Norse placeholders with twelve bespoke mythology-specific sculpts
+        run: |
+          python3 tools/generate_norse_deities.py
+          test "$(find app/src/main/assets/models/deities/norse -maxdepth 1 -name '*.glb' | wc -l)" -eq 12
+          for model in odin thor loki freyja freyr tyr heimdall frigg baldr hel njord surtr; do
+            test -s "app/src/main/assets/models/deities/norse/$model.glb"
+          done
       - name: Compile custom Filament PBR shader
         run: |
           mkdir -p /tmp/filament app/src/main/assets/materials
