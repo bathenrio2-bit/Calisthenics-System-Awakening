@@ -191,8 +191,44 @@ def zorya():
     ball(s,"morning_star",(0,2.95,.1),(.14,.14,.12),"flame")
     base(s,"gold");save(s,"zorya")
 
-RECIPES=[perun,veles,mokosh,svarog,dazhbog,stribog,morana,lada,jarilo,triglav,chernobog,zorya]
-NAMES=["perun","veles","mokosh","svarog","dazhbog","stribog","morana","lada","jarilo","triglav","chernobog","zorya"]
+def rod_deity():
+    s=trimesh.Scene()
+    # Primordial ancestor: a rooted, many-branched world-tree body.
+    ball(s,"ancestral_trunk",(0,1.35,-.05),(.38,.82,.3),"bark")
+    ball(s,"elder_face",(0,2.35,.04),(.25,.3,.22),"bone")
+    for side in (-1,1):
+        rod(s,"rooted_leg",(side*.2,.85,0),(side*.28,.12,.02),.17,"earth")
+        rod(s,"branch_arm",(side*.32,1.95,0),(side*.88,2.35,-.05),.13,"bark")
+        for j in range(3):
+            cone(s,"ancestral_branch",(side*.72,2.2+j*.08,-.05),(side*(.95+j*.12),2.65+j*.12,-.05),.07,"green")
+    for j in range(7):
+        a=math.tau*j/7
+        cone(s,"world_root",(0,.72,-.1),(.85*math.cos(a),.12,.85*math.sin(a)),.09,"earth")
+    ring(s,"ancestral_halo",(0,2.55,-.35),.72,.05,"gold")
+    rod(s,"lineage_staff",(.92,.2,0),(.92,2.65,0),.05,"wood")
+    base(s,"bark");save(s,"rod")
+def simargl():
+    s=trimesh.Scene()
+    # Winged fire-dog guardian: canine quadruped, feathered wings and ember mane.
+    ball(s,"canine_barrel",(0,1.05,0),(.62,.34,.3),"flame")
+    ball(s,"canine_neck",(0,1.42,.16),(.25,.38,.22),"red")
+    ball(s,"wolf_head",(0,1.82,.22),(.27,.24,.22),"red")
+    cone(s,"wolf_muzzle",(0,1.76,.38),(0,1.68,.65),.11,"bone")
+    for side in (-1,1):
+        cone(s,"wolf_ear",(side*.16,1.95,.05),(side*.28,2.28,.02),.07,"red")
+        ball(s,"ember_eye",(side*.17,1.86,.39),(.04,.035,.025),"gold")
+        for z in (-.18,.18):
+            rod(s,"canine_leg",(side*.38,.98,z),(side*.48,.18,z),.09,"red")
+        for j in range(6):
+            cone(s,"fire_wing_feather",(side*.18,1.55-j*.08,-.05),(side*(.72+j*.09),2.35-j*.12,-.12),.10,"flame")
+    for j in range(8):
+        x=(j-3.5)*.11
+        cone(s,"ember_mane",(x,1.9,.05),(x*1.25,2.48,.05),.065,"gold")
+    cone(s,"flaming_tail",(0,.95,-.28),(.35,1.45,-.72),.11,"flame")
+    ring(s,"guardian_halo",(0,2.2,-.4),.76,.045,"gold")
+    base(s,"flame");save(s,"simargl")
+RECIPES=[perun,veles,mokosh,svarog,dazhbog,stribog,morana,lada,jarilo,rod_deity,simargl,chernobog]
+NAMES=["perun","veles","mokosh","svarog","dazhbog","stribog","morana","lada","jarilo","rod","simargl","chernobog"]
 assert len(RECIPES)==12
 for recipe in RECIPES: recipe()
 files=list(OUT.glob("*.glb"))
