@@ -3225,6 +3225,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     "Guerrier" -> enemyStagger[0] = maxOf(enemyStagger[0], if (avatarAwakened) 1.25f else 0.82f)
                     "Voleur" -> if (rogueExecuteMultiplier > 1f) cameraShake[0] = 0.34f
                 }
+                val hpBeforeSkillEffect = heroHp
                 when (selectedSkillName) {
                     "Voile prismatique" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], 6.2f)
                     "Colère du titan" -> enemyStagger[0] = maxOf(enemyStagger[0], 1.65f)
@@ -3233,6 +3234,20 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     "Sang maudit" -> heroHp = (heroHp + (powerDamage * 0.10f).toInt()).coerceAtMost(heroMaxHp)
                     "Marée des âmes" -> heroHp = (heroHp + (powerDamage * 0.12f).toInt()).coerceAtMost(heroMaxHp)
                     else -> Unit
+                }
+                val skillHealing = (heroHp - hpBeforeSkillEffect).coerceAtLeast(0)
+                lastSkillActivation = when (selectedSkillName) {
+                    "Voile prismatique" -> "VOILE PRISMATIQUE • cible marquée pendant 6,2 s"
+                    "Colère du titan" -> "COLÈRE DU TITAN • cible étourdie jusqu'à 1,65 s"
+                    "Pas de l'ombre" -> "PAS DE L'OMBRE • interruption de la cible"
+                    "Garde du rempart" -> "GARDE DU REMPART • +$skillHealing PV récupérés"
+                    "Sang maudit" -> "SANG MAUDIT • +$skillHealing PV drainés"
+                    "Marée des âmes" -> "MARÉE DES ÂMES • +$skillHealing PV absorbés"
+                    else -> {
+                        val skillBonusPercent = ((equippedSkillMultiplier * skillPathSynergyMultiplier - 1f) * 100f).toInt().coerceAtLeast(0)
+                        if (skillBonusPercent > 0) "$selectedSkillName • +$skillBonusPercent % de puissance appliquée"
+                        else "$selectedSkillName • effet de classe appliqué"
+                    }
                 }
                 if (playerClass == "Chevalier de la mort") {
                     val lowHealthDrain = if (heroHp <= (heroMaxHp * 0.35f).toInt()) 0.12f else 0f
