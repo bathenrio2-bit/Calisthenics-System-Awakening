@@ -2262,6 +2262,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
     // Court temps de déséquilibre après un impact : le gardien marque le coup avant de repartir.
     val enemyStagger = remember(day) { floatArrayOf(0f) }
+    // Décalage angulaire bref : chaque boss pivote différemment sous l’impact.
+    val enemyReactionYaw = remember(day) { floatArrayOf(0f) }
+    val bossImpactProfile = remember(monsterName, monsterCulture, arenaTheme) {
+        MythicBossImpactProfiles.resolve(monsterName, monsterCulture, arenaTheme)
+    }
     val enemyMarkedTimer = remember(day) { floatArrayOf(0f) }
     // Réaction physique du chevalier lorsqu'une frappe ennemie atteint sa cible.
     val heroKnockback = remember(day) { floatArrayOf(0f, 0f) }
@@ -2740,6 +2745,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             }
         }
         val mythicMarkMultiplier = if (enemyMarkedTimer[0] > 0f) 1.22f else 1f
+        fun applyBossImpact(dx: Float, dz: Float, distance: Float, baseForce: Float, baseStagger: Float, kind: String, breach: Boolean = false) {
+            val profile = if (isBoss) bossImpactProfile else null
+            val directionX = dx / distance
+            val directionZ = dz / distance
+            val force = baseForce * (profile?.knockbackFor(kind) ?: 1f) *
+                (if (breach) (profile?.breachImpulse ?: 1.42f) else 1f)
+            val lateral = (profile?.lateralBias ?: 0f) * baseForce * 0.16f
+            enemyKnockback[0] = directionX * force - directionZ * lateral
+            enemyKnockback[1] = directionZ * force + directionX * lateral
+            val staggerScale = (profile?.staggerFor(kind) ?: 1f) *
+                (if (breach) (profile?.breachStagger ?: 1.42f) else 1f)
+            enemyStagger[0] = maxOf(enemyStagger[0], baseStagger * staggerScale)
+            if (profile != null) {
+                val turnScale = if (kind == "HEAVY" || kind == "DIVINE") 1.35f else 1f
+                enemyReactionYaw[0] = (enemyReactionYaw[0] + profile.turnImpulse * turnScale)
+                    .coerceIn(-0.78f, 0.78f)
+            }
+        }
         val staminaCost = if (selectedMythicAbility != null) selectedMythicAbility.energyCost else when (action) {
             "Attaque" -> 8
             "Attaque lourde" -> 26
@@ -2840,9 +2863,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 } else {
                     val strikeDuringBreach = enemyMarkedTimer[0] > 0f
                     val breachImpactMultiplier = if (strikeDuringBreach) 1.42f else 1f
-                    enemyKnockback[0] = dx / distance * 3.2f * breachImpactMultiplier
-                    enemyKnockback[1] = dz / distance * 3.2f * breachImpactMultiplier
-                    enemyStagger[0] = if (strikeDuringBreach) maxOf(enemyStagger[0], if (isBoss) 0.46f else 0.62f) else 0.24f
+                    applyBossImpact(dx, dz, distance, 3.2f, if (strikeDuringBreach) {
+                        if (isBoss) 0.46f else 0.62f
+                    } else 0.24f, "LIGHT", strikeDuringBreach)
                     cameraShake[0] = 0.12f
                     cameraShake[1] = 1f
                     val baseDamage = if (playerXp >= 3000) 28 else 21
@@ -2923,9 +2946,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
                     val heavyDamage = (42 * heavyClassMultiplier * comboMultiplier * exposureMultiplier * mythicMarkMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier).toInt().coerceAtLeast(1)
                     monsterHp = (monsterHp - heavyDamage).coerceAtLeast(0)
-                    enemyKnockback[0] = dx / distance * 4.8f
-                    enemyKnockback[1] = dz / distance * 4.8f
-                    enemyStagger[0] = if (isBoss) 0.62f else 0.48f
+                    applyBossImpact(dx, dz, distance, 4.8f, if (isBoss) 0.62f else 0.48f, "HEAVY", enemyMarkedTimer[0] > 0f)
                     cameraShake[0] = 0.22f
                     cameraShake[1] = 1f
                     comboCount = 0
@@ -2945,9 +2966,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
                 if (enemyAttackActive && distance < 2.8f) {
                     enemyAttackParried = true
-                    enemyKnockback[0] = dx / distance * 2.8f
-                    enemyKnockback[1] = dz / distance * 2.8f
-                    enemyStagger[0] = 0.38f
+                    applyBossImpact(dx, dz, distance, 2.8f, 0.38f, "COUNTER", enemyMarkedTimer[0] > 0f)
                     cameraShake[0] = 0.18f
                     cameraShake[1] = 1f
                     val classParryMultiplier = when (playerClass) {
@@ -3026,9 +3045,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val necroticRebirth = (ultimateDamage * if (divineSealCount >= 9) 0.30f else 0.20f).toInt()
                         heroHp = (heroHp + necroticRebirth).coerceAtMost(heroMaxHp)
                     }
-                    enemyKnockback[0] = dx / distance * if (playerClass == "Guerrier") 10.0f else if (divineSealCount >= 9) 8.0f else 6.0f
-                    enemyKnockback[1] = dz / distance * if (playerClass == "Guerrier") 10.0f else if (divineSealCount >= 9) 8.0f else 6.0f
-                    enemyStagger[0] = if (playerClass == "Guerrier") 1.65f else if (divineSealCount >= 12) 1.35f else 0.85f
+                    val ultimateForce = if (playerClass == "Guerrier") 10.0f else if (divineSealCount >= 9) 8.0f else 6.0f
+                    val ultimateStagger = if (playerClass == "Guerrier") 1.65f else if (divineSealCount >= 12) 1.35f else 0.85f
+                    applyBossImpact(dx, dz, distance, ultimateForce, ultimateStagger, "DIVINE", enemyMarkedTimer[0] > 0f)
                     cameraShake[0] = if (playerClass == "Guerrier") 0.58f else if (divineSealCount >= 12) 0.48f else 0.34f
                     cameraShake[1] = 1f
                     divineUltimateUsed = true
@@ -3068,9 +3087,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val avatarAwakened = ultimateUnlocked
                 val powerForce = if (avatarAwakened) 6.5f else 5.0f
                 val knockbackForce = if (avatarAwakened && playerClass == "Guerrier") 8.5f else powerForce
-                enemyKnockback[0] = dx / distance * knockbackForce
-                enemyKnockback[1] = dz / distance * knockbackForce
-                enemyStagger[0] = if (avatarAwakened && playerClass == "Guerrier") 1.05f else 0.48f
+                applyBossImpact(dx, dz, distance, knockbackForce,
+                    if (avatarAwakened && playerClass == "Guerrier") 1.05f else 0.48f,
+                    "DIVINE", enemyMarkedTimer[0] > 0f)
                 cameraShake[0] = if (avatarAwakened) 0.32f else 0.24f
                 cameraShake[1] = 1f
                 val basePowerDamage = when { avatarAwakened -> 65; playerXp >= 3000 -> 52; else -> 32 }
@@ -3428,9 +3447,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         // Recul amorti : l'ennemi encaisse physiquement les coups puis reprend sa poursuite.
                         enemyPosition[0] += enemyKnockback[0] * dt
                         enemyPosition[1] += enemyKnockback[1] * dt
-                        val knockbackDamping = kotlin.math.exp(-7.5f * dt)
+                        val knockbackDamping = kotlin.math.exp(-7.5f * bossImpactProfile.recovery * dt)
                         enemyKnockback[0] *= knockbackDamping
                         enemyKnockback[1] *= knockbackDamping
+                        enemyReactionYaw[0] *= kotlin.math.exp(-5.8f * dt)
+                        if (kotlin.math.abs(enemyReactionYaw[0]) < 0.008f) enemyReactionYaw[0] = 0f
                         if (kotlin.math.abs(enemyKnockback[0]) < 0.035f) enemyKnockback[0] = 0f
                         if (kotlin.math.abs(enemyKnockback[1]) < 0.035f) enemyKnockback[1] = 0f
                         val nextEnemyLocomotion = if (enemyDistance > 1.8f) "Run" else "Idle"
@@ -3440,7 +3461,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             if (enemyDistance > 0.1f) {
                                 enemy.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
                                     enemyDx.toDouble(), enemyDz.toDouble()
-                                )).toFloat())
+                                )).toFloat() + Math.toDegrees(enemyReactionYaw[0].toDouble()).toFloat())
                             }
                         }
 
