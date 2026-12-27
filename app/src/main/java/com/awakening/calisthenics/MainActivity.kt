@@ -3147,9 +3147,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val dz = enemyPosition[1] - worldPosition[1]
                 val distance = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
                 val ultimateUnlocked = playerXp >= 6000
-                val powerRange = if (playerClass == "Mage") {
+                val mobilityRangeBonus = if (selectedSpecializationAttribute == "MOBILITÉ") physicalTier * 0.25f else 0f
+                val powerRange = (if (playerClass == "Mage") {
                     if (ultimateUnlocked) 6.2f else 5.2f
-                } else 3.2f
+                } else 3.2f) + mobilityRangeBonus
                 if (distance > powerRange) {
                     combatLog = if (playerClass == "Mage") "Ta magie ne trouve pas sa cible à cette distance." else "Le pouvoir se dissipe : rapproche-toi de ta cible."
                 } else {
@@ -3180,8 +3181,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     else -> 1f
                 }
                 val rogueExecuteMultiplier = if (playerClass == "Voleur" && monsterHp <= (monsterMaxHp * 0.35f).toInt()) 1.35f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier).toInt()
+                val specializationPowerMultiplier = if (selectedSpecializationAttribute == "FORCE") 1f + physicalTier * 0.06f else 1f
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier * specializationPowerMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
+                // Chaque voie transforme aussi le pouvoir actif : dégâts, survie ou contrôle.
+                when (selectedSpecializationAttribute) {
+                    "ENDURANCE" -> {
+                        val specializationHeal = (heroMaxHp * (0.025f * physicalTier)).toInt()
+                        heroHp = (heroHp + specializationHeal).coerceAtMost(heroMaxHp)
+                    }
+                    "MOBILITÉ" -> enemyStagger[0] = maxOf(enemyStagger[0], 0.18f * physicalTier)
+                }
                 when (playerClass) {
                     "Mage" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], if (avatarAwakened) 5.5f else 4.2f)
                     "Guerrier" -> enemyStagger[0] = maxOf(enemyStagger[0], if (avatarAwakened) 1.25f else 0.82f)
@@ -3207,6 +3217,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     playerClass == "Chevalier de la mort" -> "DRAIN MORTEL : l'énergie vitale du gardien te régénère."
                     playerClass == "Voleur" -> "LAME FANTÔME : une attaque fulgurante traverse la cible."
                     else -> "Une onde runique déchire la brume."
+                } + when (selectedSpecializationAttribute) {
+                    "FORCE" -> if (physicalTier > 0) " • VOIE DE FORCE : +${physicalTier * 6}% de puissance." else ""
+                    "ENDURANCE" -> if (physicalTier > 0) " • VOIE D'ENDURANCE : récupération de ${(heroMaxHp * 0.025f * physicalTier).toInt()} PV." else ""
+                    else -> if (physicalTier > 0) " • VOIE DE MOBILITÉ : portée accrue et cible ralentie." else ""
                 } + bossWeaknessHint + if (comboCount >= 3) when (playerClass) {
                     "Mage" -> " • SURCHARGE ARCANIQUE : +${(comboCount - 1) * 6}% de puissance."
                     "Guerrier" -> " • BRISER LIGNE : impact renforcé."
@@ -4595,6 +4609,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("Progression liée à ton expérience • ${playerXp} XP", color = Color(0xFFB7B0A5), fontSize = 10.sp)
                     Text("SPÉCIALISATION ACTIVE : $activeSpecializationTitle", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     Text("Choisis une voie. Son bonus agit réellement pendant le combat ; chaque classe conserve son propre choix.", color = Color(0xFFB7B0A5), fontSize = 9.sp)
+                    Text(
+                        when (selectedSpecializationAttribute) {
+                            "FORCE" -> "CAPACITÉ AVANCÉE : le pouvoir actif gagne +6 % de dégâts par rang de voie."
+                            "ENDURANCE" -> "CAPACITÉ AVANCÉE : le pouvoir actif restaure 2,5 % des PV max par rang."
+                            else -> "CAPACITÉ AVANCÉE : le pouvoir gagne 0,25 m de portée et ralentit la cible par rang."
+                        },
+                        color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold
+                    )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         listOf("FORCE", "ENDURANCE", "MOBILITÉ").forEach { path ->
                             val pathScore = when (path) { "FORCE" -> physicalStrength; "ENDURANCE" -> physicalEndurance; else -> physicalMobility }
