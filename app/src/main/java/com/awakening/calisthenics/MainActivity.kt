@@ -3198,7 +3198,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     else -> 1f
                 }
                 val specializationPowerMultiplier = if (selectedSpecializationAttribute == "FORCE") 1f + physicalTier * 0.06f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier * specializationPowerMultiplier * equippedSkillMultiplier).toInt()
+                // Synergies propres à chaque compétence : la voie choisie renforce son rôle sans remplacer son effet de classe.
+                val skillPathSynergyMultiplier = when {
+                    selectedSpecializationAttribute == "FORCE" && selectedSkillName in setOf("Projectile astral", "Brise-armure", "Moisson funeste", "Exécution") -> 1f + physicalTier * 0.035f
+                    selectedSpecializationAttribute == "ENDURANCE" && selectedSkillName in setOf("Voile prismatique", "Garde du rempart", "Sang maudit", "Marée des âmes") -> 1f + physicalTier * 0.025f
+                    selectedSpecializationAttribute == "MOBILITÉ" && selectedSkillName in setOf("Nova stellaire", "Colère du titan", "Pas de l'ombre", "Spectre légendaire") -> 1f + physicalTier * 0.03f
+                    else -> 1f
+                }
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier * specializationPowerMultiplier * equippedSkillMultiplier * skillPathSynergyMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 // Chaque voie transforme aussi le pouvoir actif : dégâts, survie ou contrôle.
                 when (selectedSpecializationAttribute) {
