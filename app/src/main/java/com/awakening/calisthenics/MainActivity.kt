@@ -4525,6 +4525,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("${activeSpecializationTitle} • ${when (selectedSpecializationAttribute) { "FORCE" -> "+${physicalTier * 2}% dégâts"; "ENDURANCE" -> "+$physicalVitalityBonus PV max"; else -> "+${String.format(java.util.Locale.US, "%.2f", physicalDodgeBonus)} m esquive" }}", color = Color(0xFFD8C5A3), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
+                val arenaEquippedSkill = skills.firstOrNull { it.first == selectedSkillName }
+                val arenaSkillSynergy = when {
+                    selectedSpecializationAttribute == "FORCE" && selectedSkillName in setOf("Projectile astral", "Brise-armure", "Moisson funeste", "Exécution") -> "+${(physicalTier * 3.5f).toInt()} % FORCE"
+                    selectedSpecializationAttribute == "ENDURANCE" && selectedSkillName in setOf("Voile prismatique", "Garde du rempart", "Sang maudit", "Marée des âmes") -> "+${(physicalTier * 2.5f).toInt()} % ENDURANCE"
+                    selectedSpecializationAttribute == "MOBILITÉ" && selectedSkillName in setOf("Nova stellaire", "Colère du titan", "Pas de l'ombre", "Spectre légendaire") -> "+${(physicalTier * 3f).toInt()} % MOBILITÉ"
+                    else -> ""
+                }
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(classAccent.copy(alpha = 0.09f), RoundedCornerShape(7.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("✦ ${arenaEquippedSkill?.first ?: "AUCUNE COMPÉTENCE"}", color = classAccent, fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    Text(if (arenaSkillSynergy.isNotBlank()) "SYNERGIE $arenaSkillSynergy" else "COMPÉTENCE ÉQUIPÉE", color = Color(0xFFD8C5A3), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                }
                 LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("VIGUEUR • ACTIONS DE COMBAT", color = Color(0xFF9BD8C2), fontSize = 8.sp, fontWeight = FontWeight.Black)
