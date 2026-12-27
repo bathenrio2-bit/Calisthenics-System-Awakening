@@ -2172,7 +2172,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
         "Mage" -> listOf(
             Triple("Étincelle arcanique", 0, "Décharge magique à distance ; les frappes physiques sont moins puissantes."),
             Triple("Projectile astral", 500, "Débloque le MÉTÉORE ARCANIQUE et sa portée magique étendue."),
-            Triple("Voile prismatique", 1500, "Le mage gagne en mobilité et peut se repositionner plus loin."),
+            Triple("Voile prismatique", 1500, "Le pouvoir marque la cible : la prochaine frappe profite de la Faille arcanique."),
             Triple("Nova stellaire", 3000, "Le pouvoir arcanique atteint son deuxième niveau de puissance."),
             Triple("Archimage primordial", 6000, "Libère la puissance maximale du météore arcanique.")
         )
@@ -2180,21 +2180,21 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             Triple("Frappe brutale", 0, "Coups physiques renforcés et meilleure résistance naturelle."),
             Triple("Garde du rempart", 500, "Une parade réussie soigne et déclenche une riposte."),
             Triple("Brise-armure", 1500, "Les contres infligent davantage de dégâts."),
-            Triple("Colère du titan", 3000, "Les attaques et pouvoirs gagnent en puissance."),
+            Triple("Colère du titan", 3000, "Le pouvoir étourdit plus longtemps les gardiens et interrompt leur rythme."),
             Triple("Avatar de guerre", 6000, "Déchaîne la frappe titanesque à son plein potentiel.")
         )
         "Chevalier de la mort" -> listOf(
             Triple("Lame nécrotique", 0, "Chaque attaque absorbe une petite quantité de vie."),
             Triple("Sang maudit", 500, "Débloque le DRAIN MORTEL et sa régénération."),
             Triple("Moisson funeste", 1500, "Le chevalier profite de sa robustesse et de son vol de vie."),
-            Triple("Marée des âmes", 3000, "Le drain devient plus puissant et restaure davantage de vie."),
+            Triple("Marée des âmes", 3000, "Le drain devient plus puissant ; il s’intensifie lorsque tes PV sont bas."),
             Triple("Roi des damnés", 6000, "Le pouvoir nécrotique atteint sa forme ultime.")
         )
         else -> listOf(
             Triple("Lame furtive", 0, "Attaques rapides et chances de coup critique."),
             Triple("Entaille fantôme", 500, "Débloque la LAME FANTÔME, rapide et précise."),
             Triple("Pas de l'ombre", 1500, "Esquive améliorée et déplacement éclair."),
-            Triple("Exécution", 3000, "Les coups critiques deviennent plus dévastateurs."),
+            Triple("Exécution", 3000, "Le pouvoir inflige des dégâts supplémentaires aux cibles affaiblies."),
             Triple("Spectre légendaire", 6000, "La lame fantôme libère toute sa puissance.")
         )
     }
@@ -3165,10 +3165,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     "Voleur" -> if (comboCount >= 3) 1.15f else 1f
                     else -> 1f
                 }
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier).toInt()
+                val rogueExecuteMultiplier = if (playerClass == "Voleur" && monsterHp <= (monsterMaxHp * 0.35f).toInt()) 1.35f else 1f
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
+                when (playerClass) {
+                    "Mage" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], if (avatarAwakened) 5.5f else 4.2f)
+                    "Guerrier" -> enemyStagger[0] = maxOf(enemyStagger[0], if (avatarAwakened) 1.25f else 0.82f)
+                    "Voleur" -> if (rogueExecuteMultiplier > 1f) cameraShake[0] = 0.34f
+                }
                 if (playerClass == "Chevalier de la mort") {
-                    val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + if (comboCount >= 3) 0.04f else 0f
+                    val lowHealthDrain = if (heroHp <= (heroMaxHp * 0.35f).toInt()) 0.12f else 0f
+                    val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + if (comboCount >= 3) 0.04f else 0f + lowHealthDrain
                     heroHp = (heroHp + (powerDamage * drainRatio).toInt()).coerceAtMost(heroMaxHp)
                 }
                 if (relicPower == "lotus") heroHp = (heroHp + (powerDamage * (0.22f + relicRank * 0.03f)).toInt()).coerceAtMost(heroMaxHp)
