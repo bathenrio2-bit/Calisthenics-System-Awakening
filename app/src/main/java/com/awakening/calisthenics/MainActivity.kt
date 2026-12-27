@@ -2262,6 +2262,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
     // Court temps de déséquilibre après un impact : le gardien marque le coup avant de repartir.
     val enemyStagger = remember(day) { floatArrayOf(0f) }
+    val enemyMarkedTimer = remember(day) { floatArrayOf(0f) }
     // Réaction physique du chevalier lorsqu'une frappe ennemie atteint sa cible.
     val heroKnockback = remember(day) { floatArrayOf(0f, 0f) }
     val heroStagger = remember(day) { floatArrayOf(0f) }
@@ -2738,6 +2739,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 return
             }
         }
+        val mythicMarkMultiplier = if (enemyMarkedTimer[0] > 0f) 1.22f else 1f
         val staminaCost = if (selectedMythicAbility != null) selectedMythicAbility.energyCost else when (action) {
             "Attaque" -> 8
             "Attaque lourde" -> 26
