@@ -3175,7 +3175,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 if (playerClass == "Chevalier de la mort") {
                     val lowHealthDrain = if (heroHp <= (heroMaxHp * 0.35f).toInt()) 0.12f else 0f
-                    val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + if (comboCount >= 3) 0.04f else 0f + lowHealthDrain
+                    val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + (if (comboCount >= 3) 0.04f else 0f) + lowHealthDrain
                     heroHp = (heroHp + (powerDamage * drainRatio).toInt()).coerceAtMost(heroMaxHp)
                 }
                 if (relicPower == "lotus") heroHp = (heroHp + (powerDamage * (0.22f + relicRank * 0.03f)).toInt()).coerceAtMost(heroMaxHp)
