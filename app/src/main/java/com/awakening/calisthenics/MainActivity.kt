@@ -620,6 +620,9 @@ class MainActivity : ComponentActivity() {
             var equippedRelic by rememberSaveable { mutableStateOf(prefs.getString("equipped_mythic_relic", "") ?: "") }
             var relicMastery by rememberSaveable { mutableStateOf(prefs.getString("relic_mastery", "") ?: "") }
             var bossCodex by rememberSaveable { mutableStateOf(prefs.getString("boss_codex", "") ?: "") }
+            var attributeStrength by rememberSaveable { mutableIntStateOf(prefs.getInt("attribute_strength", 0)) }
+            var attributeEndurance by rememberSaveable { mutableIntStateOf(prefs.getInt("attribute_endurance", 0)) }
+            var attributeAgility by rememberSaveable { mutableIntStateOf(prefs.getInt("attribute_agility", 0)) }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
