@@ -2299,6 +2299,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var comboResetSerial by remember(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
     var lastSkillActivation by rememberSaveable(day, playerClass) { mutableStateOf("Aucune compétence déclenchée pour le moment.") }
+    var skillActivationHistory by rememberSaveable(day, playerClass) { mutableStateOf(listOf<String>()) }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
     var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
     var activeMythicEffectColor by remember(day) { mutableIntStateOf(android.graphics.Color.rgb(150, 115, 255)) }
@@ -3248,6 +3249,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         if (skillBonusPercent > 0) "$selectedSkillName • +$skillBonusPercent % de puissance appliquée"
                         else "$selectedSkillName • effet de classe appliqué"
                     }
+                }
+                if (selectedSkillName.isNotBlank()) {
+                    skillActivationHistory = (listOf(lastSkillActivation) + skillActivationHistory).distinct().take(3)
                 }
                 if (playerClass == "Chevalier de la mort") {
                     val lowHealthDrain = if (heroHp <= (heroMaxHp * 0.35f).toInt()) 0.12f else 0f
@@ -4574,6 +4578,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         fontWeight = FontWeight.Bold,
                         maxLines = 2
                     )
+                    if (skillActivationHistory.size > 1) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp, bottom = 3.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text("DERNIÈRES ACTIVATIONS", color = Color(0xFF9A9DA5), fontSize = 6.sp, fontWeight = FontWeight.Black)
+                            skillActivationHistory.drop(1).forEach { entry ->
+                                Text("• $entry", color = Color(0xFFB8BEC8), fontSize = 7.sp, maxLines = 1)
+                            }
+                        }
+                    }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("VIGUEUR • ACTIONS DE COMBAT", color = Color(0xFF9BD8C2), fontSize = 8.sp, fontWeight = FontWeight.Black)
