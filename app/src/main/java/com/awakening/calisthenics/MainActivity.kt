@@ -910,7 +910,8 @@ private fun AwakeningScreen(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
         onBackground = Color.White, onSurface = Color.White
     )) {
-        val skillPreferences = remember { LocalContext.current.getSharedPreferences("awakening_skills", Context.MODE_PRIVATE) }
+        val skillContext = LocalContext.current
+        val skillPreferences = remember(skillContext) { skillContext.getSharedPreferences("awakening_skills", Context.MODE_PRIVATE) }
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
         var showBestiaryDialog by rememberSaveable { mutableStateOf(false) }
         val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
