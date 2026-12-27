@@ -2298,6 +2298,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var comboCount by rememberSaveable(day) { mutableIntStateOf(0) }
     var comboResetSerial by remember(day) { mutableIntStateOf(0) }
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
+    var lastSkillActivation by rememberSaveable(day, playerClass) { mutableStateOf("Aucune compétence déclenchée pour le moment.") }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
     var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
     var activeMythicEffectColor by remember(day) { mutableIntStateOf(android.graphics.Color.rgb(150, 115, 255)) }
@@ -3206,6 +3207,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     else -> 1f
                 }
                 val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier * specializationPowerMultiplier * equippedSkillMultiplier * skillPathSynergyMultiplier).toInt()
+                if (selectedSkillName.isNotBlank()) {
+                    val skillBonusPercent = ((equippedSkillMultiplier * skillPathSynergyMultiplier - 1f) * 100f).toInt().coerceAtLeast(0)
+                    lastSkillActivation = if (skillBonusPercent > 0) "$selectedSkillName déclenchée • +$skillBonusPercent % de puissance" else "$selectedSkillName déclenchée • effet de classe appliqué"
+                }
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 // Chaque voie transforme aussi le pouvoir actif : dégâts, survie ou contrôle.
                 when (selectedSpecializationAttribute) {
@@ -4543,6 +4548,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text(if (arenaSkillSynergy.isNotBlank()) "SYNERGIE $arenaSkillSynergy" else "COMPÉTENCE ÉQUIPÉE", color = Color(0xFFD8C5A3), fontSize = 7.sp, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
+                if (selectedSkillName.isNotBlank()) {
+                    Text(
+                        lastSkillActivation,
+                        modifier = Modifier.fillMaxWidth()
+                            .background(classAccent.copy(alpha = 0.10f), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 7.dp, vertical = 4.dp),
+                        color = classAccent,
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2
+                    )
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("VIGUEUR • ACTIONS DE COMBAT", color = Color(0xFF9BD8C2), fontSize = 8.sp, fontWeight = FontWeight.Black)
                     Text("$heroStamina / $heroMaxStamina", color = Color(0xFFD4E8DE), fontSize = 8.sp, fontWeight = FontWeight.Bold)
