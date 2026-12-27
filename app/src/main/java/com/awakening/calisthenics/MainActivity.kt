@@ -4393,6 +4393,36 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         center = center,
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (isPower) 4f else 2.5f)
                     )
+                    if (isPhaseShift) {
+                        // Métamorphose du boss : trois ondes successives et des éclats radiaux.
+                        for (ring in 0..2) {
+                            val waveProgress = (p + ring * 0.19f).coerceIn(0f, 1f)
+                            val waveRadius = 24f + waveProgress * (size.minDimension * 0.62f)
+                            drawCircle(
+                                color = glow.copy(alpha = (1f - waveProgress) * 0.62f),
+                                radius = waveRadius,
+                                center = center,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f - ring * 1.1f)
+                            )
+                        }
+                        for (i in 0 until 18) {
+                            val angle = i * (Math.PI * 2.0 / 18.0) + p * 0.42
+                            val inner = 28f + p * 42f
+                            val outer = 54f + p * (size.minDimension * 0.48f) + (i % 3) * 12f
+                            drawLine(
+                                glow.copy(alpha = (1f - p) * 0.88f),
+                                Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner),
+                                Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
+                                if (i % 3 == 0) 4f else 2f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                        drawCircle(
+                            color = Color.White.copy(alpha = (1f - p) * 0.34f),
+                            radius = 18f + p * 34f,
+                            center = center
+                        )
+                    }
                     if (isClassAttack) {
                         // Effets de frappe propres à chaque classe, dessinés sans géométrie 3D supplémentaire.
                         if (isClassPower) {
