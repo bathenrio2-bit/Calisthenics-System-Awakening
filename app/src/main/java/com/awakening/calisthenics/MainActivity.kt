@@ -910,8 +910,6 @@ private fun AwakeningScreen(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
         onBackground = Color.White, onSurface = Color.White
     )) {
-        val skillContext = LocalContext.current
-        val skillPreferences = remember(skillContext) { skillContext.getSharedPreferences("awakening_skills", Context.MODE_PRIVATE) }
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
         var showBestiaryDialog by rememberSaveable { mutableStateOf(false) }
         val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
@@ -1929,6 +1927,8 @@ private fun MythicTowerDialog(
 @Composable
 private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, attributeStrength: Int, attributeEndurance: Int, attributeAgility: Int, onVictory: (Int, String, String) -> Unit) {
     val hostActivity = LocalContext.current as? ComponentActivity
+    val skillContext = LocalContext.current
+    val skillPreferences = remember(skillContext) { skillContext.getSharedPreferences("awakening_skills", Context.MODE_PRIVATE) }
     val mythicContext = LocalContext.current
     DisposableEffect(hostActivity) {
         val previousOrientation = hostActivity?.requestedOrientation
