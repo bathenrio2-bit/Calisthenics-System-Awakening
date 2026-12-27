@@ -2295,6 +2295,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     // Le boss observe les habitudes du joueur et adapte brièvement ses ripostes.
     var bossLastPlayerAction by remember(day) { mutableStateOf("") }
     var bossRepeatedActionCount by remember(day) { mutableIntStateOf(0) }
+    var bossAdaptiveGuardMultiplier by remember(day) { mutableFloatStateOf(1f) }
     val bossHazardPosition = remember(day) { floatArrayOf(-2.8f, -2.2f) }
     val haptic = LocalHapticFeedback.current
     // La vigueur revient progressivement hors des actions engagées et des impacts ennemis.
@@ -2391,6 +2392,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val bossUltimateStrike = isBoss && bossPhase >= 2 && (enemyAttackImpact + 1) % (if (bossPhase >= 3) 3 else 4) == 0
                     val deitySignatureTrigger = selectedTower != null && (enemyAttackImpact + 1) % 4 == 0
                     // Chaque divinité annonce périodiquement son pouvoir signature.
+                    if (isBoss && bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold &&
+                        bossImpactProfile.adaptationStyle == "EVADE") {
+                        val safeDistance = distance.coerceAtLeast(0.01f)
+                        val side = if (bossImpactProfile.turnImpulse >= 0f) 1f else -1f
+                        enemyPosition[0] += (-dz / safeDistance) * bossImpactProfile.sidestepDistance * side
+                        enemyPosition[1] += (dx / safeDistance) * bossImpactProfile.sidestepDistance * side
+                    }
                     enemyAttackActive = true
                     combatLog = if (deitySignatureTrigger) {
                         "$monsterName invoque son pouvoir divin : $deitySignatureName ! $deitySignatureDescription."
@@ -2398,8 +2406,13 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         "$monsterName prépare $bossSignatureName ! $bossSignatureTactic."
                     } else if (!isBoss) {
                         "$monsterName pousse un rugissement et prépare une frappe ! Esquive maintenant."
-                    } else if (bossRepeatedActionCount >= 3) {
-                        "$monsterName a compris ton rythme et prépare une contre-attaque ! Varie tes actions."
+                    } else if (bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold) {
+                        when (bossImpactProfile.adaptationStyle) {
+                            "PUNISH" -> "$monsterName a anticipé ton enchaînement et prépare une riposte punitive !"
+                            "EVADE" -> "$monsterName lit ton rythme et se prépare à esquiver ton prochain assaut !"
+                            "GUARD" -> "$monsterName renforce sa garde contre ton attaque répétée !"
+                            else -> "$monsterName attend ton prochain mouvement pour briser ton rythme !"
+                        }
                     } else when (bossAttackStyle) {
                         "Souffle" -> "$monsterName aspire l'air : souffle dévastateur imminent !"
                         "Plongeon" -> "$monsterName prend son envol : prépare-toi à esquiver son plongeon !"
@@ -2450,7 +2463,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         }
                         val classMitigation = when (playerClass) { "Guerrier" -> 2; "Chevalier de la mort" -> 4; "Voleur" -> 1; else -> 0 }
                         val relicMitigation = if (relicPower == "yggdrasil") 4 + relicRank else 0
-                        val adaptationDamage = if (isBoss && bossRepeatedActionCount >= 3) 4 else 0
+                        val adaptationDamage = if (isBoss &&
+                            bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold &&
+                            bossImpactProfile.adaptationStyle == "PUNISH") bossImpactProfile.adaptationDamage else 0
                         val ultimateDamage = if (bossUltimateStrike) 12 + bossSignatureBonusDamage else 0
                         val deityBonusDamage = if (deitySignatureTrigger && deityPowerIndex == 0) if (bossPhase >= 3) 12 else 8 else 0
                         val deityDrainDamage = if (deitySignatureTrigger && deityPowerIndex == 1) if (bossPhase >= 3) 18 else 12 else 0
@@ -2471,7 +2486,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val styleKnockback = if (bossAttackStyle == "Charge" || bossAttackStyle == "Plongeon") 2.0f else if (bossAttackStyle == "Souffle") 0.7f else 0f
                         heroKnockback[0] = impactDx / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
                         heroKnockback[1] = impactDz / recoilDistance * (if (isBoss) 3.8f + styleKnockback else 3.0f)
-                        heroStagger[0] = if (isBoss && bossAttackStyle == "Frappe lourde") 0.58f else if (isBoss) 0.42f else 0.32f
+                        heroStagger[0] = if (isBoss && bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold &&
+                            bossImpactProfile.adaptationStyle == "INTERRUPT") bossImpactProfile.interruptStagger
+                        else if (isBoss && bossAttackStyle == "Frappe lourde") 0.58f else if (isBoss) 0.42f else 0.32f
                         if (bossUltimateStrike && bossAttackStyle == "Malédiction") {
                             comboCount = 0
                             combatLog = "$bossSignatureName brise ton enchaînement ! Reprends l'initiative."
@@ -2784,6 +2801,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 bossLastPlayerAction = action
                 bossRepeatedActionCount = 1
             }
+            bossAdaptiveGuardMultiplier = if (
+                bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold &&
+                bossImpactProfile.adaptationStyle == "GUARD"
+            ) bossImpactProfile.adaptiveGuardMultiplier else 1f
         }
         when {
             mythicAbilityIndex >= 0 && selectedMythicAbility != null -> {
@@ -2808,7 +2829,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                     val abilityDamage = (22f * phaseMultiplier * roleDamageMultiplier * signature.damageMultiplier *
                         collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier *
-                        bossWeaknessMultiplier * if (isBoss && bossExposed) 1.5f else 1f).toInt().coerceAtLeast(1)
+                        bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * if (isBoss && bossExposed) 1.5f else 1f).toInt().coerceAtLeast(1)
                     when (ability.role) {
                         "ASSAUT" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], 2.8f + ability.phase * 0.45f)
                         "DÉFENSE" -> {
@@ -2891,7 +2912,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                     val deityWardMultiplier = if (deityWardActive) if (deityAscended) 0.60f else 0.72f else 1f
                     val finisherMultiplier = if (comboFinisher) 1.65f else 1f
-                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * mythicMarkMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * bossWeaknessMultiplier * finisherMultiplier * if (critical) 1.8f else 1f).toInt()
+                    val dealtDamage = (baseDamage * classDamage * comboMultiplier * classComboMultiplier * exposureMultiplier * mythicMarkMultiplier * relicDamageMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * deityWardMultiplier * (if (isBoss) bossFormDamageMultiplier else 1f) * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * finisherMultiplier * if (critical) 1.8f else 1f).toInt()
                     if (deityWardActive) {
                         deityWardActive = false
                         combatLog = "$monsterName dissipe une partie de ton impact avec son Égide astrale."
@@ -2944,7 +2965,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                     val comboMultiplier = 1f + (comboCount.coerceAtMost(4) * 0.045f)
                     val exposureMultiplier = if (isBoss && bossExposed) 1.5f else 1f
-                    val heavyDamage = (42 * heavyClassMultiplier * comboMultiplier * exposureMultiplier * mythicMarkMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier).toInt().coerceAtLeast(1)
+                    val heavyDamage = (42 * heavyClassMultiplier * comboMultiplier * exposureMultiplier * mythicMarkMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier).toInt().coerceAtLeast(1)
                     monsterHp = (monsterHp - heavyDamage).coerceAtLeast(0)
                     applyBossImpact(dx, dz, distance, 4.8f, if (isBoss) 0.62f else 0.48f, "HEAVY", enemyMarkedTimer[0] > 0f)
                     cameraShake[0] = 0.22f
@@ -3110,7 +3131,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     "Voleur" -> if (comboCount >= 3) 1.15f else 1f
                     else -> 1f
                 }
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier).toInt()
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 if (playerClass == "Chevalier de la mort") {
                     val drainRatio = (if (avatarAwakened) 0.45f else 0.28f) + if (comboCount >= 3) 0.04f else 0f
