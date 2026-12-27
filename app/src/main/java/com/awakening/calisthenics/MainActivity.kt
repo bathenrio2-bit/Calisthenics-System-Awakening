@@ -2224,14 +2224,28 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val divineDamageMultiplier = 1f + divineSealDamageBonus(divineSeals)
     val divineGuardMultiplier = 1f - divineSealGuardBonus(divineSeals)
     val physicalPath = physicalSpecialization(playerClass, physicalStrength, physicalEndurance, physicalMobility)
-    val physicalTier = when { physicalPath.score >= 50 -> 3; physicalPath.score >= 25 -> 2; physicalPath.score >= 10 -> 1; else -> 0 }
-    val specializationBonus = specializationCombatBonus(playerClass, physicalPath.attribute, physicalTier)
-    val relicSynergyBonus = relicSpecializationSynergy(relicPower, physicalPath.attribute, physicalTier)
+    // La voie choisie est propre à chaque classe et reste mémorisée entre les combats.
+    var selectedSpecializationAttribute by rememberSaveable(playerClass) { mutableStateOf(physicalPath.attribute) }
+    val selectedSpecializationScore = when (selectedSpecializationAttribute) {
+        "FORCE" -> physicalStrength
+        "ENDURANCE" -> physicalEndurance
+        else -> physicalMobility
+    }
+    val activeSpecializationTitle = when (playerClass) {
+        "Mage" -> when (selectedSpecializationAttribute) { "FORCE" -> "MAGE DE BATAILLE"; "ENDURANCE" -> "ARCHIMAGE DU TEMPS LONG"; else -> "TISSEUR DE FLUX" }
+        "Guerrier" -> when (selectedSpecializationAttribute) { "FORCE" -> "BRISEUR DE LIGNES"; "ENDURANCE" -> "REMpart INÉBRANLABLE"; else -> "DUELLISTE D'ACIER" }
+        "Chevalier de la mort" -> when (selectedSpecializationAttribute) { "FORCE" -> "EXÉCUTEUR NÉCROTIQUE"; "ENDURANCE" -> "GARDE DU TOMBEAU"; else -> "FANTÔME DES CRYPTES" }
+        "Voleur" -> when (selectedSpecializationAttribute) { "FORCE" -> "LAME ASSASSINE"; "ENDURANCE" -> "CHASSEUR INFATIGABLE"; else -> "OMBRE INSAISISSABLE" }
+        else -> physicalPath.title
+    }
+    val physicalTier = when { selectedSpecializationScore >= 50 -> 3; selectedSpecializationScore >= 25 -> 2; selectedSpecializationScore >= 10 -> 1; else -> 0 }
+    val specializationBonus = specializationCombatBonus(playerClass, selectedSpecializationAttribute, physicalTier)
+    val relicSynergyBonus = relicSpecializationSynergy(relicPower, selectedSpecializationAttribute, physicalTier)
     val characterProgression = playerProgression(playerXp)
     val allocatedAttributes = CharacterAttributes(attributeStrength, attributeEndurance, attributeAgility)
-    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier * characterProgression.combatDamageMultiplier * allocatedAttributes.damageMultiplier()
-    val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
-    val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus + allocatedAttributes.dodgeBonusMeters()
+    val physicalDamageMultiplier = (if (selectedSpecializationAttribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier * characterProgression.combatDamageMultiplier * allocatedAttributes.damageMultiplier()
+    val physicalVitalityBonus = if (selectedSpecializationAttribute == "ENDURANCE") physicalTier * 4 else 0
+    val physicalDodgeBonus = (if (selectedSpecializationAttribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus + allocatedAttributes.dodgeBonusMeters()
     val incomingSpecializationMultiplier = specializationBonus.incomingDamageMultiplier * relicSynergyBonus.incomingDamageMultiplier
     val heroMaxHp = baseHeroMaxHp + characterProgression.bonusMaxHealth + allocatedAttributes.bonusMaxHealth() + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
@@ -4462,7 +4476,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("$classSigil  ${playerClass.uppercase()}  •  NIVEAU ${playerXp / 500 + 1}", color = classAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text("${physicalPath.title} • ${when (physicalPath.attribute) { "FORCE" -> "+${physicalTier * 2}% dégâts"; "ENDURANCE" -> "+$physicalVitalityBonus PV max"; else -> "+${String.format(java.util.Locale.US, "%.2f", physicalDodgeBonus)} m esquive" }}", color = Color(0xFFD8C5A3), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text("${activeSpecializationTitle} • ${when (selectedSpecializationAttribute) { "FORCE" -> "+${physicalTier * 2}% dégâts"; "ENDURANCE" -> "+$physicalVitalityBonus PV max"; else -> "+${String.format(java.util.Locale.US, "%.2f", physicalDodgeBonus)} m esquive" }}", color = Color(0xFFD8C5A3), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                     Text("$heroHp / $heroMaxHp", color = Color(0xFFE0D6C7), fontSize = 9.sp)
                 }
                 LinearProgressIndicator(progress = { (heroHp.toFloat() / heroMaxHp).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = classAccent, trackColor = Color(0xFF303A32))
@@ -4579,6 +4593,24 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 ) {
                     Text("ARBRE DU ${playerClass.uppercase()}", color = Color(0xFFD5B47D), fontSize = 16.sp, fontWeight = FontWeight.Black)
                     Text("Progression liée à ton expérience • ${playerXp} XP", color = Color(0xFFB7B0A5), fontSize = 10.sp)
+                    Text("SPÉCIALISATION ACTIVE : $activeSpecializationTitle", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                    Text("Choisis une voie. Son bonus agit réellement pendant le combat ; chaque classe conserve son propre choix.", color = Color(0xFFB7B0A5), fontSize = 9.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("FORCE", "ENDURANCE", "MOBILITÉ").forEach { path ->
+                            val pathScore = when (path) { "FORCE" -> physicalStrength; "ENDURANCE" -> physicalEndurance; else -> physicalMobility }
+                            val pathSelected = selectedSpecializationAttribute == path
+                            TextButton(
+                                onClick = { selectedSpecializationAttribute = path },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 3.dp, vertical = 4.dp)
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(if (pathSelected) "◆ $path" else path, color = if (pathSelected) classAccent else Color(0xFFB7B0A5), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                    Text("$pathScore / 99", color = if (pathSelected) Color.White else Color(0xFF89909A), fontSize = 7.sp)
+                                }
+                            }
+                        }
+                    }
                     skills.forEachIndexed { index, skill ->
                         val unlocked = playerXp >= skill.second
                         Row(
