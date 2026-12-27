@@ -2318,6 +2318,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val enemyKnockback = remember(day) { floatArrayOf(0f, 0f) }
     // Court temps de déséquilibre après un impact : le gardien marque le coup avant de repartir.
     val enemyStagger = remember(day) { floatArrayOf(0f) }
+    // Phase de reprise après le déséquilibre : le gardien retrouve progressivement son aplomb.
+    val enemyRecoveryTimer = remember(day) { floatArrayOf(0f) }
     // Décalage angulaire bref : chaque boss pivote différemment sous l’impact.
     val enemyReactionYaw = remember(day) { floatArrayOf(0f) }
     val bossImpactProfile = remember(monsterName, monsterCulture, arenaTheme) {
@@ -2830,6 +2832,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
             val staggerScale = (profile?.staggerFor(kind) ?: 1f) *
                 (if (breach) (profile?.breachStagger ?: 1.42f) else 1f)
             enemyStagger[0] = maxOf(enemyStagger[0], baseStagger * staggerScale)
+            enemyRecoveryTimer[0] = maxOf(
+                enemyRecoveryTimer[0],
+                baseStagger * staggerScale + 0.72f * (profile?.recovery ?: 1f).coerceIn(0.65f, 1.45f)
+            )
             if (profile != null) {
                 val turnScale = if (kind == "HEAVY" || kind == "DIVINE") 1.35f else 1f
                 enemyReactionYaw[0] = (enemyReactionYaw[0] + profile.turnImpulse * turnScale)
@@ -3583,6 +3589,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val enemyDz = worldPosition[1] - enemyPosition[1]
                         val enemyDistance = kotlin.math.sqrt(enemyDx * enemyDx + enemyDz * enemyDz)
                         enemyStagger[0] = (enemyStagger[0] - dt).coerceAtLeast(0f)
+                        enemyRecoveryTimer[0] = (enemyRecoveryTimer[0] - dt).coerceAtLeast(0f)
                         enemyMarkedTimer[0] = (enemyMarkedTimer[0] - dt).coerceAtLeast(0f)
                         val knockbackMagnitude = kotlin.math.sqrt(enemyKnockback[0] * enemyKnockback[0] + enemyKnockback[1] * enemyKnockback[1])
                         if (enemyDistance > 1.65f && knockbackMagnitude < 0.35f && enemyStagger[0] <= 0f) {
@@ -3605,11 +3612,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         enemyModelNode?.let { enemy ->
                             // Le buste accuse le choc : inclinaison brève, amortie par le profil du boss.
                             val staggerWeight = (enemyStagger[0] / 0.72f).coerceIn(0f, 1f)
+                            val recoveryWeight = if (enemyStagger[0] <= 0f) {
+                                (enemyRecoveryTimer[0] / 0.72f).coerceIn(0f, 1f)
+                            } else 0f
                             val recoilWave = kotlin.math.sin(frameNanos / 1_000_000.0 * 24.0).toFloat()
                             val recoilLean = staggerWeight * bossImpactProfile.recovery.coerceIn(0.65f, 1.45f) * 0.16f
+                            val stanceReset = recoveryWeight * kotlin.math.sin(
+                                (1f - recoveryWeight) * Math.PI.toFloat()
+                            ) * 0.055f
                             enemy.position = Position(
                                 x = enemyPosition[0],
-                                y = staggerWeight * 0.035f * (1f + recoilWave * 0.35f),
+                                y = staggerWeight * 0.035f * (1f + recoilWave * 0.35f) + stanceReset,
                                 z = enemyPosition[1]
                             )
                             if (enemyDistance > 0.1f) {
@@ -3618,7 +3631,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                                     y = Math.toDegrees(kotlin.math.atan2(
                                         enemyDx.toDouble(), enemyDz.toDouble()
                                     )).toFloat() + Math.toDegrees(enemyReactionYaw[0].toDouble()).toFloat(),
-                                    z = bossImpactProfile.lateralBias.coerceIn(-1f, 1f) * recoilLean * 0.45f
+                                    z = bossImpactProfile.lateralBias.coerceIn(-1f, 1f) * recoilLean * 0.45f +
+                                        recoveryWeight * recoilWave * 0.018f
                                 )
                             }
                         }
