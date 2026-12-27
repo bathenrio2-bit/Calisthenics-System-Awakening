@@ -4394,6 +4394,42 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                                     }
                                 }
                             }
+                            // Particules de signature : chaque classe laisse une empreinte distincte après l'impact.
+                            when (playerClass) {
+                                "Mage" -> {
+                                    for (i in 0 until 6) {
+                                        val angle = i * (Math.PI / 3.0) + p * 2.8
+                                        val orbit = 26f + p * 92f
+                                        val point = Offset(center.x + kotlin.math.cos(angle).toFloat() * orbit, center.y + kotlin.math.sin(angle).toFloat() * orbit)
+                                        drawCircle(Color(0xFFD8C5FF).copy(alpha = (1f - p) * 0.88f), 2.2f + (1f - p) * 1.8f, point)
+                                        drawLine(glow.copy(alpha = (1f - p) * 0.28f), center, point, 1f)
+                                    }
+                                }
+                                "Guerrier" -> {
+                                    for (i in 0 until 12) {
+                                        val angle = i * (Math.PI / 6.0) + 0.35
+                                        val inner = 18f + p * 34f
+                                        val outer = 38f + p * (92f + (i % 3) * 18f)
+                                        drawLine(Color(0xFFFFD18A).copy(alpha = (1f - p) * 0.82f), Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner), Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer), if (i % 3 == 0) 2.8f else 1.5f, cap = StrokeCap.Round)
+                                    }
+                                }
+                                "Chevalier de la mort" -> {
+                                    for (i in 0 until 7) {
+                                        val drift = p * (48f + (i % 3) * 17f)
+                                        val x = center.x + (i - 3) * 15f + kotlin.math.sin(p * 5f + i) * 9f
+                                        val y = center.y - drift
+                                        drawCircle(Color(0xFF9AF5D7).copy(alpha = (1f - p) * 0.82f), 2.2f + (i % 2), Offset(x, y))
+                                        drawCircle(glow.copy(alpha = (1f - p) * 0.22f), 5f + (i % 2) * 2f, Offset(x, y))
+                                    }
+                                }
+                                else -> {
+                                    for (i in 0 until 3) {
+                                        val lane = (i - 1) * 19f
+                                        val sweep = p * 125f
+                                        drawLine(Color(0xFFE7F2FF).copy(alpha = (1f - p) * 0.9f), Offset(center.x - 72f + sweep, center.y + lane + 34f), Offset(center.x + 72f + sweep, center.y + lane - 34f), if (i == 1) 3.2f else 1.8f, cap = StrokeCap.Round)
+                                    }
+                                }
+                            }
                         }
                     } else if (isPhaseShift) {
                         // Déferlement runique lors du changement de phase du gardien.
