@@ -2226,6 +2226,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val physicalPath = physicalSpecialization(playerClass, physicalStrength, physicalEndurance, physicalMobility)
     // La voie choisie est propre à chaque classe et reste mémorisée entre les combats.
     var selectedSpecializationAttribute by rememberSaveable(playerClass) { mutableStateOf(physicalPath.attribute) }
+    // Une compétence peut être équipée par classe ; le choix reste distinct entre les quatre archétypes.
+    var selectedSkillName by rememberSaveable(playerClass) { mutableStateOf("") }
     val selectedSpecializationScore = when (selectedSpecializationAttribute) {
         "FORCE" -> physicalStrength
         "ENDURANCE" -> physicalEndurance
@@ -3181,8 +3183,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     else -> 1f
                 }
                 val rogueExecuteMultiplier = if (playerClass == "Voleur" && monsterHp <= (monsterMaxHp * 0.35f).toInt()) 1.35f else 1f
+                // La compétence équipée ajoute un effet mesurable au pouvoir actif de sa classe.
+                val equippedSkillMultiplier = when (selectedSkillName) {
+                    "Projectile astral", "Entaille fantôme" -> 1.12f
+                    "Nova stellaire", "Moisson funeste" -> 1.18f
+                    "Archimage primordial", "Avatar de guerre", "Spectre légendaire" -> 1.25f
+                    "Brise-armure", "Marée des âmes" -> 1.15f
+                    "Exécution" -> if (monsterHp <= (monsterMaxHp * 0.35f).toInt()) 1.22f else 1f
+                    else -> 1f
+                }
                 val specializationPowerMultiplier = if (selectedSpecializationAttribute == "FORCE") 1f + physicalTier * 0.06f else 1f
-                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier * specializationPowerMultiplier).toInt()
+                val powerDamage = (basePowerDamage * classPowerMultiplier * ultimateMultiplier * classComboPowerMultiplier * exposureMultiplier * mythicMarkMultiplier * relicPowerMultiplier * collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier * bossWeaknessMultiplier * bossAdaptiveGuardMultiplier * rogueExecuteMultiplier * specializationPowerMultiplier * equippedSkillMultiplier).toInt()
                 monsterHp = (monsterHp - powerDamage).coerceAtLeast(0)
                 // Chaque voie transforme aussi le pouvoir actif : dégâts, survie ou contrôle.
                 when (selectedSpecializationAttribute) {
@@ -3196,6 +3207,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     "Mage" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], if (avatarAwakened) 5.5f else 4.2f)
                     "Guerrier" -> enemyStagger[0] = maxOf(enemyStagger[0], if (avatarAwakened) 1.25f else 0.82f)
                     "Voleur" -> if (rogueExecuteMultiplier > 1f) cameraShake[0] = 0.34f
+                }
+                when (selectedSkillName) {
+                    "Voile prismatique" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], 6.2f)
+                    "Colère du titan" -> enemyStagger[0] = maxOf(enemyStagger[0], 1.65f)
+                    "Marée des âmes" -> heroHp = (heroHp + (powerDamage * 0.12f).toInt()).coerceAtMost(heroMaxHp)
+                    else -> Unit
                 }
                 if (playerClass == "Chevalier de la mort") {
                     val lowHealthDrain = if (heroHp <= (heroMaxHp * 0.35f).toInt()) 0.12f else 0f
@@ -4650,7 +4667,16 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                                 Text(skill.third, color = if (unlocked) Color(0xFFC9D2C9) else Color(0xFF777F89), fontSize = 8.sp)
                                 Text(if (unlocked) "DÉBLOQUÉ" else "PALIER : ${skill.second} XP", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             }
-                            Text(if (unlocked) "✓" else "🔒", color = if (unlocked) Color(0xFF9BC49A) else Color(0xFF89909A), fontSize = 13.sp)
+                            if (unlocked) {
+                                TextButton(
+                                    onClick = { selectedSkillName = skill.first },
+                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 2.dp)
+                                ) {
+                                    Text(if (selectedSkillName == skill.first) "ÉQUIPÉE" else "ÉQUIPER", color = if (selectedSkillName == skill.first) classAccent else Color(0xFFD5B47D), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                }
+                            } else {
+                                Text("🔒", color = Color(0xFF89909A), fontSize = 13.sp)
+                            }
                         }
                     }
                     Divider(color = Color(0x553F4651))
