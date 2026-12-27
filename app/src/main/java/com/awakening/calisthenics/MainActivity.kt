@@ -2838,9 +2838,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 if (distance > 2.35f) {
                     combatLog = "Ta lame fend l'air : rapproche-toi du gardien."
                 } else {
-                    enemyKnockback[0] = dx / distance * 3.2f
-                    enemyKnockback[1] = dz / distance * 3.2f
-                    enemyStagger[0] = 0.24f
+                    val strikeDuringBreach = enemyMarkedTimer[0] > 0f
+                    val breachImpactMultiplier = if (strikeDuringBreach) 1.42f else 1f
+                    enemyKnockback[0] = dx / distance * 3.2f * breachImpactMultiplier
+                    enemyKnockback[1] = dz / distance * 3.2f * breachImpactMultiplier
+                    enemyStagger[0] = if (strikeDuringBreach) maxOf(enemyStagger[0], if (isBoss) 0.46f else 0.62f) else 0.24f
                     cameraShake[0] = 0.12f
                     cameraShake[1] = 1f
                     val baseDamage = if (playerXp >= 3000) 28 else 21
@@ -2885,7 +2887,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         playerClass == "Mage" -> "Éclat arcanique ! Une décharge magique atteint le gardien."
                         playerClass == "Chevalier de la mort" -> "Frappe nécrotique : tu absorbes une partie de la force vitale."
                         else -> "Impact ! Le gardien encaisse le coup."
-                    } + bossWeaknessHint
+                    } + (if (strikeDuringBreach) " FAILLE EXPLOITÉE : impact renforcé, garde brisée !" else "") + bossWeaknessHint
                     if (comboFinisher) {
                         heroStamina = (heroStamina + 10).coerceAtMost(heroMaxStamina)
                         enemyStagger[0] = if (isBoss) 0.58f else 0.46f
