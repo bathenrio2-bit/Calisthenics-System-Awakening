@@ -2246,6 +2246,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var combatLog by rememberSaveable(day) { mutableStateOf("Le gardien approche dans les ruines.") }
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
     var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
+    var activeMythicEffectColor by remember(day) { mutableIntStateOf(android.graphics.Color.rgb(150, 115, 255)) }
+    var activeMythicEffectName by remember(day) { mutableStateOf("") }
     var combatEffectSerial by remember(day) { mutableIntStateOf(0) }
     var combatEffectProgress by remember(day) { mutableFloatStateOf(0f) }
     var joystickVector by remember { mutableStateOf(Offset.Zero) }
@@ -2768,6 +2770,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     heroStamina = (heroStamina + ability.energyCost).coerceAtMost(heroMaxStamina)
                 } else {
                     val phaseMultiplier = when (ability.phase) { 1 -> 1.0f; 2 -> 1.25f; else -> 1.6f }
+                    val signature = MythicAbilityDynamics.resolve(monsterName, ability)
                     val roleDamageMultiplier = when (ability.role) {
                         "ASSAUT" -> 1.0f
                         "CONTRÔLE" -> 0.72f
@@ -2776,33 +2779,33 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         "SOUTIEN" -> 0.25f
                         else -> 0.7f
                     }
-                    val abilityDamage = (22f * phaseMultiplier * roleDamageMultiplier *
+                    val abilityDamage = (22f * phaseMultiplier * roleDamageMultiplier * signature.damageMultiplier *
                         collectionDamageMultiplier * divineDamageMultiplier * physicalDamageMultiplier *
                         bossWeaknessMultiplier * if (isBoss && bossExposed) 1.5f else 1f).toInt().coerceAtLeast(1)
                     when (ability.role) {
                         "DÉFENSE" -> {
-                            heroHp = (heroHp + 8 + ability.phase * 4).coerceAtMost(heroMaxHp)
+                            heroHp = (heroHp + 8 + ability.phase * 4 + signature.healingBonus).coerceAtMost(heroMaxHp)
                             deityWardActive = true
                         }
                         "SOUTIEN" -> {
-                            heroHp = (heroHp + 10 + ability.phase * 5).coerceAtMost(heroMaxHp)
+                            heroHp = (heroHp + 10 + ability.phase * 5 + signature.healingBonus).coerceAtMost(heroMaxHp)
                             heroStamina = (heroStamina + 8).coerceAtMost(heroMaxStamina)
                         }
                         "MOBILITÉ" -> {
-                            worldPosition[0] = (worldPosition[0] + facingDirection[0] * 1.25f).coerceIn(-4.8f, 4.8f)
-                            worldPosition[1] = (worldPosition[1] + facingDirection[1] * 1.25f).coerceIn(-4.2f, 4.2f)
+                            worldPosition[0] = (worldPosition[0] + facingDirection[0] * signature.mobilityDistance).coerceIn(-4.8f, 4.8f)
+                            worldPosition[1] = (worldPosition[1] + facingDirection[1] * signature.mobilityDistance).coerceIn(-4.2f, 4.2f)
                             enemyStagger[0] = 0.24f + ability.phase * 0.08f
                         }
                         "CONTRÔLE" -> {
-                            enemyStagger[0] = 0.42f + ability.phase * 0.16f
+                            enemyStagger[0] = signature.controlDuration + ability.phase * 0.12f
                             bossExposed = isBoss
                             if (isBoss) bossExposureSerial += 1
                         }
                     }
                     if (ability.role == "ASSAUT" || ability.role == "CONTRÔLE" || ability.role == "MOBILITÉ") {
                         monsterHp = (monsterHp - abilityDamage).coerceAtLeast(0)
-                        enemyKnockback[0] = dx / distance * (2.4f + ability.phase * 0.65f)
-                        enemyKnockback[1] = dz / distance * (2.4f + ability.phase * 0.65f)
+                        enemyKnockback[0] = dx / distance * signature.knockback
+                        enemyKnockback[1] = dz / distance * signature.knockback
                     } else if (ability.role == "DÉFENSE" || ability.role == "SOUTIEN") {
                         monsterHp = (monsterHp - abilityDamage).coerceAtLeast(0)
                     }
@@ -2814,6 +2817,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     comboCount = (comboCount + 1).coerceAtMost(5)
                     updateBossPhase()
                     combatLog = "${monsterName.uppercase()} • ${ability.name} : ${ability.effect.take(145)}"
+                    activeMythicEffectColor = signature.color
+                    activeMythicEffectName = ability.name
                     combatEffectKind = "ClassPower"
                     combatEffectSerial += 1
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -4111,6 +4116,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     val glow = when {
                         isPhaseShift && bossPhase == 3 -> Color(0xFFFFD06B)
                         isPhaseShift -> Color(0xFFFF754D)
+                        isClassPower && activeMythicEffectName.isNotBlank() -> Color(activeMythicEffectColor)
                         isClassAttack -> classAccent
                         isAvatar -> Color(0xFFFFD27A)
                         isPower -> Color(0xFFB18AFF)
