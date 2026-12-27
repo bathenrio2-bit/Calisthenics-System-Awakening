@@ -4639,6 +4639,18 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 ) {
                     Text("ARBRE DU ${playerClass.uppercase()}", color = Color(0xFFD5B47D), fontSize = 16.sp, fontWeight = FontWeight.Black)
                     Text("Progression liée à ton expérience • ${playerXp} XP", color = Color(0xFFB7B0A5), fontSize = 10.sp)
+                    val nextSkillUnlock = skills.firstOrNull { playerXp < it.second }
+                    if (nextSkillUnlock != null) {
+                        val previousSkillThreshold = skills.lastOrNull { playerXp >= it.second }?.second ?: 0
+                        val unlockRange = (nextSkillUnlock.second - previousSkillThreshold).coerceAtLeast(1)
+                        val unlockProgress = ((playerXp - previousSkillThreshold).toFloat() / unlockRange).coerceIn(0f, 1f)
+                        Text("PROCHAIN DÉBLOCAGE : ${nextSkillUnlock.first} • encore ${nextSkillUnlock.second - playerXp} XP", color = Color(0xFFFFD18A), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                        Box(Modifier.fillMaxWidth().height(5.dp).background(Color(0xFF30343D), RoundedCornerShape(8.dp))) {
+                            Box(Modifier.fillMaxWidth(unlockProgress).fillMaxHeight().background(classAccent, RoundedCornerShape(8.dp)))
+                        }
+                    } else {
+                        Text("ARBRE MAÎTRISÉ • toutes les compétences de cette classe sont débloquées", color = Color(0xFF9BC49A), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    }
                     Text("SPÉCIALISATION ACTIVE : $activeSpecializationTitle", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     Text("COMPÉTENCE ÉQUIPÉE : ${selectedSkillName.ifBlank { "Aucune — choisis une compétence débloquée" }}", color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("Choisis une voie. Son bonus agit réellement pendant le combat ; chaque classe conserve son propre choix.", color = Color(0xFFB7B0A5), fontSize = 9.sp)
