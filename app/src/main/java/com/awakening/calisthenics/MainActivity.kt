@@ -4423,6 +4423,31 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 }
             }
 
+            // La faille mythique devient lisible : durée restante et bonus réellement actif.
+            if (enemyMarkedTimer[0] > 0f && monsterHp > 0 && heroHp > 0) {
+                val markRemaining = enemyMarkedTimer[0].coerceIn(0f, 5f)
+                Row(
+                    Modifier.align(Alignment.TopCenter).padding(top = 112.dp)
+                        .background(Color(0xE52B1730), RoundedCornerShape(12.dp))
+                        .border(1.dp, Color(0xFFE58BCE), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("✧", color = Color(0xFFFFA7E7), fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Column(Modifier.width(150.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("FAILLE MYTHIQUE • +22 %", color = Color(0xFFFFC4ED), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)
+                        LinearProgressIndicator(
+                            progress = { (markRemaining / 5f).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = Color(0xFFE58BCE),
+                            trackColor = Color(0xFF553044)
+                        )
+                        Text("FRAPPE MAINTENANT • ${"%.1f".format(java.util.Locale.US, markRemaining)} s", color = Color(0xFFF3D6E9), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
             // Avertissement distinct pour les zones dangereuses du sanctuaire.
             if (isBoss && (bossHazardWarning || bossHazardActive)) {
                 Row(
