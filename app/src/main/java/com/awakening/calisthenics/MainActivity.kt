@@ -4642,6 +4642,17 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("SPÉCIALISATION ACTIVE : $activeSpecializationTitle", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     Text("COMPÉTENCE ÉQUIPÉE : ${selectedSkillName.ifBlank { "Aucune — choisis une compétence débloquée" }}", color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("Choisis une voie. Son bonus agit réellement pendant le combat ; chaque classe conserve son propre choix.", color = Color(0xFFB7B0A5), fontSize = 9.sp)
+                    val equippedSkillSynergy = when {
+                        selectedSpecializationAttribute == "FORCE" && selectedSkillName in setOf("Projectile astral", "Brise-armure", "Moisson funeste", "Exécution") -> "FORCE • +${(physicalTier * 3.5f).toInt()} % de dégâts sur cette compétence"
+                        selectedSpecializationAttribute == "ENDURANCE" && selectedSkillName in setOf("Voile prismatique", "Garde du rempart", "Sang maudit", "Marée des âmes") -> "ENDURANCE • +${(physicalTier * 2.5f).toInt()} % de dégâts sur cette compétence"
+                        selectedSpecializationAttribute == "MOBILITÉ" && selectedSkillName in setOf("Nova stellaire", "Colère du titan", "Pas de l'ombre", "Spectre légendaire") -> "MOBILITÉ • +${(physicalTier * 3f).toInt()} % de dégâts sur cette compétence"
+                        else -> ""
+                    }
+                    if (equippedSkillSynergy.isNotBlank()) {
+                        Text("SYNERGIE ACTIVE : $equippedSkillSynergy", color = Color(0xFF9BC49A), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    } else {
+                        Text("Aucune synergie directe pour cette combinaison : équipe une compétence adaptée à ta voie.", color = Color(0xFF89909A), fontSize = 8.sp)
+                    }
                     Text(
                         when (selectedSpecializationAttribute) {
                             "FORCE" -> "CAPACITÉ AVANCÉE : le pouvoir actif gagne +6 % de dégâts par rang de voie."
