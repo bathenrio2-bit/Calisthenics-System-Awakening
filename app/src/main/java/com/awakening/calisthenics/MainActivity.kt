@@ -2248,6 +2248,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
     var activeMythicEffectColor by remember(day) { mutableIntStateOf(android.graphics.Color.rgb(150, 115, 255)) }
     var activeMythicEffectStyle by remember(day) { mutableIntStateOf(0) }
+    // Stable ability-name signature selects a distinct impact motif for each mythic skill.
     var activeMythicEffectName by remember(day) { mutableStateOf("") }
     var combatEffectSerial by remember(day) { mutableIntStateOf(0) }
     var combatEffectProgress by remember(day) { mutableFloatStateOf(0f) }
