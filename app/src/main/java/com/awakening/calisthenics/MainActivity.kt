@@ -910,6 +910,7 @@ private fun AwakeningScreen(
         background = Night, surface = Panel, primary = Blue, secondary = Purple,
         onBackground = Color.White, onSurface = Color.White
     )) {
+        val skillPreferences = remember { LocalContext.current.getSharedPreferences("awakening_skills", Context.MODE_PRIVATE) }
         var showPerformanceDialog by rememberSaveable { mutableStateOf(false) }
         var showBestiaryDialog by rememberSaveable { mutableStateOf(false) }
         val adaptiveTargets = remember(performanceHistory) { adaptiveWorkoutTargets(performanceHistory) }
@@ -2227,7 +2228,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     // La voie choisie est propre à chaque classe et reste mémorisée entre les combats.
     var selectedSpecializationAttribute by rememberSaveable(playerClass) { mutableStateOf(physicalPath.attribute) }
     // Une compétence peut être équipée par classe ; le choix reste distinct entre les quatre archétypes.
-    var selectedSkillName by rememberSaveable(playerClass) { mutableStateOf("") }
+    var selectedSkillName by rememberSaveable(playerClass) {
+        mutableStateOf(skillPreferences.getString("equipped_skill_$playerClass", "") ?: "")
+    }
     val selectedSpecializationScore = when (selectedSpecializationAttribute) {
         "FORCE" -> physicalStrength
         "ENDURANCE" -> physicalEndurance
@@ -3185,10 +3188,11 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 val rogueExecuteMultiplier = if (playerClass == "Voleur" && monsterHp <= (monsterMaxHp * 0.35f).toInt()) 1.35f else 1f
                 // La compétence équipée ajoute un effet mesurable au pouvoir actif de sa classe.
                 val equippedSkillMultiplier = when (selectedSkillName) {
+                    "Étincelle arcanique", "Frappe brutale", "Lame nécrotique", "Lame furtive" -> 1.05f
                     "Projectile astral", "Entaille fantôme" -> 1.12f
-                    "Nova stellaire", "Moisson funeste" -> 1.18f
-                    "Archimage primordial", "Avatar de guerre", "Spectre légendaire" -> 1.25f
-                    "Brise-armure", "Marée des âmes" -> 1.15f
+                    "Nova stellaire", "Moisson funeste", "Sang maudit" -> 1.18f
+                    "Archimage primordial", "Avatar de guerre", "Roi des damnés", "Spectre légendaire" -> 1.25f
+                    "Brise-armure", "Marée des âmes", "Garde du rempart" -> 1.15f
                     "Exécution" -> if (monsterHp <= (monsterMaxHp * 0.35f).toInt()) 1.22f else 1f
                     else -> 1f
                 }
@@ -3211,6 +3215,9 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 when (selectedSkillName) {
                     "Voile prismatique" -> enemyMarkedTimer[0] = maxOf(enemyMarkedTimer[0], 6.2f)
                     "Colère du titan" -> enemyStagger[0] = maxOf(enemyStagger[0], 1.65f)
+                    "Pas de l'ombre" -> enemyStagger[0] = maxOf(enemyStagger[0], 0.55f)
+                    "Garde du rempart" -> heroHp = (heroHp + (heroMaxHp * 0.06f).toInt()).coerceAtMost(heroMaxHp)
+                    "Sang maudit" -> heroHp = (heroHp + (powerDamage * 0.10f).toInt()).coerceAtMost(heroMaxHp)
                     "Marée des âmes" -> heroHp = (heroHp + (powerDamage * 0.12f).toInt()).coerceAtMost(heroMaxHp)
                     else -> Unit
                 }
@@ -4625,6 +4632,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     Text("ARBRE DU ${playerClass.uppercase()}", color = Color(0xFFD5B47D), fontSize = 16.sp, fontWeight = FontWeight.Black)
                     Text("Progression liée à ton expérience • ${playerXp} XP", color = Color(0xFFB7B0A5), fontSize = 10.sp)
                     Text("SPÉCIALISATION ACTIVE : $activeSpecializationTitle", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                    Text("COMPÉTENCE ÉQUIPÉE : ${selectedSkillName.ifBlank { "Aucune — choisis une compétence débloquée" }}", color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text("Choisis une voie. Son bonus agit réellement pendant le combat ; chaque classe conserve son propre choix.", color = Color(0xFFB7B0A5), fontSize = 9.sp)
                     Text(
                         when (selectedSpecializationAttribute) {
@@ -4669,7 +4677,10 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             }
                             if (unlocked) {
                                 TextButton(
-                                    onClick = { selectedSkillName = skill.first },
+                                    onClick = {
+                                        selectedSkillName = skill.first
+                                        skillPreferences.edit().putString("equipped_skill_$playerClass", skill.first).apply()
+                                    },
                                     contentPadding = PaddingValues(horizontal = 5.dp, vertical = 2.dp)
                                 ) {
                                     Text(if (selectedSkillName == skill.first) "ÉQUIPÉE" else "ÉQUIPER", color = if (selectedSkillName == skill.first) classAccent else Color(0xFFD5B47D), fontSize = 8.sp, fontWeight = FontWeight.Black)
