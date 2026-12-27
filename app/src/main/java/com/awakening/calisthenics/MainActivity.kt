@@ -668,7 +668,12 @@ class MainActivity : ComponentActivity() {
                 onAllocateAttribute = { attribute ->
                     val level = playerProgression(totalXp).level
                     val remaining = earnedAttributePoints(level) - attributeStrength - attributeEndurance - attributeAgility
-                    if (remaining > 0) {
+                    val currentValue = when (attribute) {
+                        CharacterAttribute.STRENGTH -> attributeStrength
+                        CharacterAttribute.ENDURANCE -> attributeEndurance
+                        CharacterAttribute.AGILITY -> attributeAgility
+                    }
+                    if (remaining > 0 && currentValue < 20) {
                         when (attribute) {
                             CharacterAttribute.STRENGTH -> attributeStrength += 1
                             CharacterAttribute.ENDURANCE -> attributeEndurance += 1
@@ -1509,7 +1514,7 @@ item {
                 showPerformanceDialog = false
             }
         )
-        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, divineSeals, mythicMusicEnabled, (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99), (1 + totalPlankSeconds / 30).coerceAtMost(99), (1 + totalMobilityMinutes).coerceAtMost(99), onBattleVictory)
+        if (showBattle) BattleCinematic(battleDay, totalXp, playerClass, equippedRelic, relicMasteryPoints(relicMastery, equippedRelic), mythicRelics.split("|").count { it.isNotBlank() }, selectedTowerId, selectedTowerFloor, divineSeals, mythicMusicEnabled, (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99), (1 + totalPlankSeconds / 30).coerceAtMost(99), (1 + totalMobilityMinutes).coerceAtMost(99), attributeStrength, attributeEndurance, attributeAgility, onBattleVictory)
         if (showTowers) MythicTowerDialog(towerProgress, divineSeals, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
@@ -1920,7 +1925,7 @@ private fun MythicTowerDialog(
 }
 
 @Composable
-private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, onVictory: (Int, String, String) -> Unit) {
+private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, attributeStrength: Int, attributeEndurance: Int, attributeAgility: Int, onVictory: (Int, String, String) -> Unit) {
     val hostActivity = LocalContext.current as? ComponentActivity
     val mythicContext = LocalContext.current
     DisposableEffect(hostActivity) {
@@ -2223,11 +2228,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val specializationBonus = specializationCombatBonus(playerClass, physicalPath.attribute, physicalTier)
     val relicSynergyBonus = relicSpecializationSynergy(relicPower, physicalPath.attribute, physicalTier)
     val characterProgression = playerProgression(playerXp)
-    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier * characterProgression.combatDamageMultiplier
+    val allocatedAttributes = CharacterAttributes(attributeStrength, attributeEndurance, attributeAgility)
+    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier * characterProgression.combatDamageMultiplier * allocatedAttributes.damageMultiplier()
     val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
-    val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus
+    val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus + allocatedAttributes.dodgeBonusMeters()
     val incomingSpecializationMultiplier = specializationBonus.incomingDamageMultiplier * relicSynergyBonus.incomingDamageMultiplier
-    val heroMaxHp = baseHeroMaxHp + characterProgression.bonusMaxHealth + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
+    val heroMaxHp = baseHeroMaxHp + characterProgression.bonusMaxHealth + allocatedAttributes.bonusMaxHealth() + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
     val towerAffixIndex = if (selectedTower != null) (towerFloorRank - 1) % 4 else -1
