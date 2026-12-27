@@ -2247,6 +2247,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     var chosenAction by rememberSaveable(day) { mutableStateOf("Exploration") }
     var combatEffectKind by remember(day) { mutableStateOf("Attaque") }
     var activeMythicEffectColor by remember(day) { mutableIntStateOf(android.graphics.Color.rgb(150, 115, 255)) }
+    var activeMythicEffectStyle by remember(day) { mutableIntStateOf(0) }
     var activeMythicEffectName by remember(day) { mutableStateOf("") }
     var combatEffectSerial by remember(day) { mutableIntStateOf(0) }
     var combatEffectProgress by remember(day) { mutableFloatStateOf(0f) }
@@ -2818,6 +2819,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     updateBossPhase()
                     combatLog = "${monsterName.uppercase()} • ${ability.name} : ${ability.effect.take(145)}"
                     activeMythicEffectColor = signature.color
+                    activeMythicEffectStyle = signature.visualStyle
                     activeMythicEffectName = ability.name
                     combatEffectKind = "ClassPower"
                     combatEffectSerial += 1
@@ -4134,12 +4136,45 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     if (isClassAttack) {
                         // Effets de frappe propres à chaque classe, dessinés sans géométrie 3D supplémentaire.
                         if (isClassPower) {
-                            drawCircle(color = glow.copy(alpha = (1f - p) * 0.42f), radius = 26f + p * 165f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f - p * 2f))
-                            for (i in 0 until 12) {
-                                val angle = i * (Math.PI / 6.0) + p.toDouble() * 0.32
-                                val inner = 34f + p * 24f
-                                val outer = 72f + p * 190f
-                                drawLine(glow.copy(alpha = (1f - p) * 0.88f), Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner), Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer), if (i % 3 == 0) 3.4f else 1.8f, cap = StrokeCap.Round)
+                            when (activeMythicEffectStyle) {
+                                0 -> {
+                                    // Couronne d'éclairs : arcs radiaux brisés.
+                                    for (i in 0 until 8) {
+                                        val angle = i * (Math.PI / 4.0) + p * 0.7
+                                        val r1 = 32f + p * 42f
+                                        val r2 = 68f + p * 150f
+                                        val a = Offset(center.x + kotlin.math.cos(angle).toFloat() * r1, center.y + kotlin.math.sin(angle).toFloat() * r1)
+                                        val b = Offset(center.x + kotlin.math.cos(angle + 0.12).toFloat() * (r1 + r2) * 0.5f, center.y + kotlin.math.sin(angle + 0.12).toFloat() * (r1 + r2) * 0.5f)
+                                        val c = Offset(center.x + kotlin.math.cos(angle).toFloat() * r2, center.y + kotlin.math.sin(angle).toFloat() * r2)
+                                        drawLine(glow.copy(alpha = (1f - p) * 0.9f), a, b, 3.5f, cap = StrokeCap.Round)
+                                        drawLine(glow.copy(alpha = (1f - p) * 0.9f), b, c, 2.2f, cap = StrokeCap.Round)
+                                    }
+                                }
+                                1 -> {
+                                    // Égide : trois anneaux protecteurs concentriques.
+                                    for (i in 0 until 3) drawCircle(glow.copy(alpha = (1f - p) * (0.72f - i * 0.16f)), 30f + i * 24f + p * 125f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f - i))
+                                }
+                                2 -> {
+                                    // Onde : anneaux successifs décalés.
+                                    for (i in 0 until 4) drawOval(glow.copy(alpha = (1f - p) * 0.75f), topLeft = Offset(center.x - 42f - p * 130f, center.y - 20f - i * 8f - p * 55f), size = androidx.compose.ui.geometry.Size(84f + p * 260f, 40f + p * 110f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f))
+                                }
+                                3 -> {
+                                    // Spirale : glyphes orbitaux.
+                                    for (i in 0 until 10) {
+                                        val angle = i * (Math.PI * 2.0 / 10.0) + p * 2.4
+                                        val radius = 24f + p * 150f + i * 2f
+                                        drawCircle(glow.copy(alpha = (1f - p) * 0.9f), 3f + (1f - p) * 3f, Offset(center.x + kotlin.math.cos(angle).toFloat() * radius, center.y + kotlin.math.sin(angle).toFloat() * radius))
+                                    }
+                                }
+                                else -> {
+                                    // Fracture : rayons croisés et impact central.
+                                    for (i in 0 until 6) {
+                                        val angle = i * (Math.PI / 3.0) + p * 0.25
+                                        val reach = 42f + p * 190f
+                                        drawLine(glow.copy(alpha = (1f - p) * 0.9f), Offset(center.x - kotlin.math.cos(angle).toFloat() * reach, center.y - kotlin.math.sin(angle).toFloat() * reach), Offset(center.x + kotlin.math.cos(angle).toFloat() * reach, center.y + kotlin.math.sin(angle).toFloat() * reach), 2.8f, cap = StrokeCap.Round)
+                                    }
+                                    drawCircle(glow.copy(alpha = (1f - p) * 0.6f), 16f + p * 42f, center)
+                                }
                             }
                         } else {
                             when (playerClass) {
