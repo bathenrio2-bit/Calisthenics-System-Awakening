@@ -4300,6 +4300,54 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                             }
                         }
                     }
+                    // Signature visuelle de l'adaptation : le joueur distingue le type de menace anticipée.
+                    if (bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold) {
+                        val adaptationPulse = 0.5f + 0.5f * kotlin.math.sin(atmospherePhase * 6.283f * 3f)
+                        when (bossImpactProfile.adaptationStyle) {
+                            "GUARD" -> {
+                                for (ring in 0..1) {
+                                    drawCircle(
+                                        color = Color(0xFF8FC6FF).copy(alpha = 0.30f + adaptationPulse * 0.32f),
+                                        radius = radius * (0.62f + ring * 0.22f),
+                                        center = center,
+                                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f + adaptationPulse)
+                                    )
+                                }
+                            }
+                            "EVADE" -> {
+                                for (side in listOf(-1f, 1f)) {
+                                    drawArc(
+                                        color = Color(0xFF9CE4D2).copy(alpha = 0.35f + adaptationPulse * 0.4f),
+                                        startAngle = if (side < 0f) 115f else -65f,
+                                        sweepAngle = 115f,
+                                        useCenter = false,
+                                        topLeft = Offset(center.x - radius * 1.18f, center.y - radius * 0.72f),
+                                        size = androidx.compose.ui.geometry.Size(radius * 2.36f, radius * 1.44f),
+                                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f, cap = StrokeCap.Round)
+                                    )
+                                }
+                            }
+                            "PUNISH" -> {
+                                drawLine(Color(0xFFFF6D65).copy(alpha = 0.45f + adaptationPulse * 0.45f), Offset(center.x - radius * 0.72f, center.y), Offset(center.x + radius * 0.72f, center.y), 3f)
+                                drawLine(Color(0xFFFF6D65).copy(alpha = 0.45f + adaptationPulse * 0.45f), Offset(center.x, center.y - radius * 0.72f), Offset(center.x, center.y + radius * 0.72f), 3f)
+                                drawCircle(Color(0xFFFF6D65).copy(alpha = 0.5f + adaptationPulse * 0.35f), radius * 0.24f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
+                            }
+                            "INTERRUPT" -> {
+                                for (i in 0 until 6) {
+                                    val angle = i * (Math.PI / 3.0) + atmospherePhase * 0.45
+                                    val inner = radius * 0.52f
+                                    val outer = radius * (0.94f + adaptationPulse * 0.18f)
+                                    drawLine(
+                                        Color(0xFFD8A8FF).copy(alpha = 0.42f + adaptationPulse * 0.42f),
+                                        Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner),
+                                        Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer),
+                                        3f,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 // Braises lentes, réparties de façon déterministe pour éviter tout scintillement aléatoire.
                 for (i in 0 until 26) {
