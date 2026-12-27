@@ -1144,6 +1144,15 @@ Text("ENTRAÎNEMENT DU JOUR", color = Color.White, fontWeight = FontWeight.Bold,
 }
             }
             if (selectedTab == 2) {
+                item {
+                    CharacterAttributePanel(
+                        level = playerProgression(totalXp).level,
+                        strength = attributeStrength,
+                        endurance = attributeEndurance,
+                        agility = attributeAgility,
+                        onAllocate = onAllocateAttribute
+                    )
+                }
 item {
                 val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
                 val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
