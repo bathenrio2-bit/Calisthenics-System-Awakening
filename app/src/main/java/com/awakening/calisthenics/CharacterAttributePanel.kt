@@ -38,9 +38,9 @@ internal fun CharacterAttributePanel(
                 Text("$remaining POINTS", color = if (remaining > 0) Color(0xFFFFD166) else Color(0xFF9AAAC5), fontSize = 10.sp, fontWeight = FontWeight.Black)
             }
             Text("NIVEAU $level • $spent / $earned points dépensés", color = Color(0xFFD8C9F0), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            AttributeRow("FORCE", "+0,75 % de dégâts par point (20 max)", strength, remaining > 0) { onAllocate(CharacterAttribute.STRENGTH) }
-            AttributeRow("ENDURANCE", "+3 PV maximum par point (20 max)", endurance, remaining > 0) { onAllocate(CharacterAttribute.ENDURANCE) }
-            AttributeRow("AGILITÉ", "+0,005 m d'esquive par point (20 max)", agility, remaining > 0) { onAllocate(CharacterAttribute.AGILITY) }
+            AttributeRow("FORCE", "+0,75 % de dégâts par point (20 max)", strength, remaining > 0 && strength < 20) { onAllocate(CharacterAttribute.STRENGTH) }
+            AttributeRow("ENDURANCE", "+3 PV maximum par point (20 max)", endurance, remaining > 0 && endurance < 20) { onAllocate(CharacterAttribute.ENDURANCE) }
+            AttributeRow("AGILITÉ", "+0,005 m d'esquive par point (20 max)", agility, remaining > 0 && agility < 20) { onAllocate(CharacterAttribute.AGILITY) }
             Text("Deux points sont gagnés à chaque niveau. Tes choix sont sauvegardés automatiquement.", color = Color(0xFF8F9BB0), fontSize = 9.sp)
         }
     }
