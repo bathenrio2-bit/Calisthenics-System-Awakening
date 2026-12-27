@@ -2353,6 +2353,8 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     // Le boss observe les habitudes du joueur et adapte brièvement ses ripostes.
     var bossLastPlayerAction by remember(day) { mutableStateOf("") }
     var bossRepeatedActionCount by remember(day) { mutableIntStateOf(0) }
+    // La mémoire tactique du boss s'estompe si le joueur change de rythme.
+    val bossPatternMemoryTimer = remember(day) { floatArrayOf(0f) }
     var bossAdaptiveGuardMultiplier by remember(day) { mutableFloatStateOf(1f) }
     val bossHazardPosition = remember(day) { floatArrayOf(-2.8f, -2.2f) }
     val haptic = LocalHapticFeedback.current
@@ -2863,6 +2865,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                 bossLastPlayerAction = action
                 bossRepeatedActionCount = 1
             }
+            bossPatternMemoryTimer[0] = 7.5f
             bossAdaptiveGuardMultiplier = if (
                 bossRepeatedActionCount >= bossImpactProfile.adaptationThreshold &&
                 bossImpactProfile.adaptationStyle == "GUARD"
@@ -3591,6 +3594,14 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         enemyStagger[0] = (enemyStagger[0] - dt).coerceAtLeast(0f)
                         enemyRecoveryTimer[0] = (enemyRecoveryTimer[0] - dt).coerceAtLeast(0f)
                         enemyMarkedTimer[0] = (enemyMarkedTimer[0] - dt).coerceAtLeast(0f)
+                        if (isBoss && bossPatternMemoryTimer[0] > 0f) {
+                            bossPatternMemoryTimer[0] = (bossPatternMemoryTimer[0] - dt).coerceAtLeast(0f)
+                            if (bossPatternMemoryTimer[0] <= 0f) {
+                                bossRepeatedActionCount = 0
+                                bossLastPlayerAction = ""
+                                bossAdaptiveGuardMultiplier = 1f
+                            }
+                        }
                         val knockbackMagnitude = kotlin.math.sqrt(enemyKnockback[0] * enemyKnockback[0] + enemyKnockback[1] * enemyKnockback[1])
                         if (enemyDistance > 1.65f && knockbackMagnitude < 0.35f && enemyStagger[0] <= 0f) {
                             val enemyStep = (1.35f * dt / enemyDistance).coerceAtMost(0.08f)
