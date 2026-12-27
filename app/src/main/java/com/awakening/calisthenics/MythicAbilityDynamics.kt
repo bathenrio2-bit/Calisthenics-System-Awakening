@@ -10,7 +10,8 @@ internal data class MythicAbilitySignature(
     val healingBonus: Int,
     val mobilityDistance: Float,
     val controlDuration: Float,
-    val knockback: Float
+    val knockback: Float,
+    val visualStyle: Int
 )
 
 internal object MythicAbilityDynamics {
@@ -39,7 +40,8 @@ internal object MythicAbilityDynamics {
             },
             mobilityDistance = 1.05f + ability.phase * 0.22f + ((stableHash ushr 5) and 3) * 0.05f,
             controlDuration = 0.38f + ability.phase * 0.14f,
-            knockback = 1.9f + ability.phase * 0.62f + ((stableHash ushr 7) and 3) * 0.12f
+            knockback = 1.9f + ability.phase * 0.62f + ((stableHash ushr 7) and 3) * 0.12f,
+            visualStyle = (ability.name.lowercase().hashCode() and 0x7fffffff) % 5
         )
     }
 }
