@@ -4580,12 +4580,29 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     )
                     if (skillActivationHistory.size > 1) {
                         Column(
-                            Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp, bottom = 3.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            Modifier.fillMaxWidth().padding(start = 2.dp, top = 3.dp, bottom = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Text("DERNIÈRES ACTIVATIONS", color = Color(0xFF9A9DA5), fontSize = 6.sp, fontWeight = FontWeight.Black)
-                            skillActivationHistory.drop(1).forEach { entry ->
-                                Text("• $entry", color = Color(0xFFB8BEC8), fontSize = 7.sp, maxLines = 1)
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("JOURNAL TACTIQUE • ACTIVATIONS RÉCENTES", color = Color(0xFF9A9DA5), fontSize = 6.sp, fontWeight = FontWeight.Black, letterSpacing = 0.45.sp)
+                                Text("${skillActivationHistory.size - 1} ENREGISTRÉE(S)", color = classAccent.copy(alpha = 0.82f), fontSize = 6.sp, fontWeight = FontWeight.Bold)
+                            }
+                            skillActivationHistory.drop(1).forEachIndexed { index, entry ->
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .background(Color(0x331A2029), RoundedCornerShape(5.dp))
+                                        .border(0.5.dp, classAccent.copy(alpha = 0.18f), RoundedCornerShape(5.dp))
+                                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text("${index + 2}", color = classAccent.copy(alpha = 0.82f), fontSize = 7.sp, fontWeight = FontWeight.Black)
+                                    Text(entry, modifier = Modifier.weight(1f), color = Color(0xFFB8BEC8), fontSize = 7.sp, maxLines = 2)
+                                }
                             }
                         }
                     }
