@@ -34,4 +34,5 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("io.github.sceneview:sceneview:4.34.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation("junit:junit:4.13.2")
 }

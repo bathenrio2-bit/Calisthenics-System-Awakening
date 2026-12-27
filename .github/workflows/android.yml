@@ -162,6 +162,8 @@ jobs:
           test -n "$MATC"
           "$MATC" -p mobile -a all -o app/src/main/assets/materials/dark_fantasy_surface.filamat app/src/main/assets/materials/dark_fantasy_surface.mat
           test -s app/src/main/assets/materials/dark_fantasy_surface.filamat
+      - name: Run progression unit tests
+        run: gradle testDebugUnitTest
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
