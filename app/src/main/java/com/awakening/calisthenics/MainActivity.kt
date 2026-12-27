@@ -3603,11 +3603,23 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         val nextEnemyLocomotion = if (enemyDistance > 1.8f) "Run" else "Idle"
                         if (enemyLocomotion != nextEnemyLocomotion) enemyLocomotion = nextEnemyLocomotion
                         enemyModelNode?.let { enemy ->
-                            enemy.position = Position(x = enemyPosition[0], y = 0f, z = enemyPosition[1])
+                            // Le buste accuse le choc : inclinaison brève, amortie par le profil du boss.
+                            val staggerWeight = (enemyStagger[0] / 0.72f).coerceIn(0f, 1f)
+                            val recoilWave = kotlin.math.sin(frameNanos / 1_000_000.0 * 24.0).toFloat()
+                            val recoilLean = staggerWeight * bossImpactProfile.recovery.coerceIn(0.65f, 1.45f) * 0.16f
+                            enemy.position = Position(
+                                x = enemyPosition[0],
+                                y = staggerWeight * 0.035f * (1f + recoilWave * 0.35f),
+                                z = enemyPosition[1]
+                            )
                             if (enemyDistance > 0.1f) {
-                                enemy.rotation = Rotation(y = Math.toDegrees(kotlin.math.atan2(
-                                    enemyDx.toDouble(), enemyDz.toDouble()
-                                )).toFloat() + Math.toDegrees(enemyReactionYaw[0].toDouble()).toFloat())
+                                enemy.rotation = Rotation(
+                                    x = -recoilLean * (0.72f + recoilWave * 0.28f),
+                                    y = Math.toDegrees(kotlin.math.atan2(
+                                        enemyDx.toDouble(), enemyDz.toDouble()
+                                    )).toFloat() + Math.toDegrees(enemyReactionYaw[0].toDouble()).toFloat(),
+                                    z = bossImpactProfile.lateralBias.coerceIn(-1f, 1f) * recoilLean * 0.45f
+                                )
                             }
                         }
 
