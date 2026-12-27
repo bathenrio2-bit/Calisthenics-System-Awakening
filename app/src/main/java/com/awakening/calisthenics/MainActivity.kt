@@ -4604,6 +4604,34 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                         letterSpacing = 1.sp
                     )
                     Text(bossFormDescription, color = bossPresenceColor.copy(alpha = 0.82f), fontSize = 8.sp)
+                    if (bossRepeatedActionCount > 0) {
+                        val adaptationProgress = (bossRepeatedActionCount.toFloat() / bossImpactProfile.adaptationThreshold.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        val adaptationLabel = when (bossImpactProfile.adaptationStyle) {
+                            "EVADE" -> "MOBILITÉ • prépare une esquive"
+                            "PUNISH" -> "RIPOSTE • prépare une punition"
+                            "GUARD" -> "GARDE • renforce sa défense"
+                            "INTERRUPT" -> "RUPTURE • cherche à interrompre"
+                            else -> "OBSERVATION • analyse ton rythme"
+                        }
+                        Text(
+                            "LECTURE TACTIQUE • $adaptationLabel",
+                            color = Color(0xFFFFC875),
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.45.sp
+                        )
+                        LinearProgressIndicator(
+                            progress = { adaptationProgress },
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
+                            color = Color(0xFFE6A64D),
+                            trackColor = Color(0xFF49382A)
+                        )
+                        Text(
+                            "MÉMOIRE ${"%.1f".format(java.util.Locale.US, bossPatternMemoryTimer[0])} s • ${bossRepeatedActionCount}/${bossImpactProfile.adaptationThreshold} actions répétées",
+                            color = Color(0xFFC9B49A),
+                            fontSize = 7.sp
+                        )
+                    }
                 }
                 Text(monsterCulture, color = Color(0xFFB7B0A5), fontSize = 10.sp)
                 Text("ENNEMI", color = Color(0xFFD58D80), fontSize = 8.sp, fontWeight = FontWeight.Bold)
