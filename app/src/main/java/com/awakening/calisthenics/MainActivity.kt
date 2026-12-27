@@ -4653,6 +4653,22 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                     Text("SPÉCIALISATION ACTIVE : $activeSpecializationTitle", color = classAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     Text("COMPÉTENCE ÉQUIPÉE : ${selectedSkillName.ifBlank { "Aucune — choisis une compétence débloquée" }}", color = Color(0xFFD5B47D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    val equippedSkillDetails = skills.firstOrNull { it.first == selectedSkillName }
+                    if (equippedSkillDetails != null) {
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .background(classAccent.copy(alpha = 0.10f), RoundedCornerShape(9.dp))
+                                .border(1.dp, classAccent.copy(alpha = 0.30f), RoundedCornerShape(9.dp))
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text("EFFET DE LA COMPÉTENCE ÉQUIPÉE", color = classAccent, fontSize = 8.sp, fontWeight = FontWeight.Black)
+                            Text(equippedSkillDetails.first, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(equippedSkillDetails.third, color = Color(0xFFD0D5DC), fontSize = 8.sp)
+                        }
+                    } else {
+                        Text("Équipe une compétence débloquée pour afficher ici son effet en combat.", color = Color(0xFF89909A), fontSize = 8.sp)
+                    }
                     Text("Choisis une voie. Son bonus agit réellement pendant le combat ; chaque classe conserve son propre choix.", color = Color(0xFFB7B0A5), fontSize = 9.sp)
                     val equippedSkillSynergy = when {
                         selectedSpecializationAttribute == "FORCE" && selectedSkillName in setOf("Projectile astral", "Brise-armure", "Moisson funeste", "Exécution") -> "FORCE • +${(physicalTier * 3.5f).toInt()} % de dégâts sur cette compétence"
