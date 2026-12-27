@@ -662,6 +662,23 @@ class MainActivity : ComponentActivity() {
                 equippedRelic = equippedRelic,
                 relicMastery = relicMastery,
                 bossCodex = bossCodex,
+                attributeStrength = attributeStrength,
+                attributeEndurance = attributeEndurance,
+                attributeAgility = attributeAgility,
+                onAllocateAttribute = { attribute ->
+                    val level = playerProgression(totalXp).level
+                    val remaining = earnedAttributePoints(level) - attributeStrength - attributeEndurance - attributeAgility
+                    if (remaining > 0) {
+                        when (attribute) {
+                            CharacterAttribute.STRENGTH -> attributeStrength += 1
+                            CharacterAttribute.ENDURANCE -> attributeEndurance += 1
+                            CharacterAttribute.AGILITY -> attributeAgility += 1
+                        }
+                        prefs.edit().putInt("attribute_strength", attributeStrength)
+                            .putInt("attribute_endurance", attributeEndurance)
+                            .putInt("attribute_agility", attributeAgility).apply()
+                    }
+                },
                 showTowers = showTowers,
                 selectedTowerId = selectedTowerId,
                 selectedTowerFloor = selectedTowerFloor,
