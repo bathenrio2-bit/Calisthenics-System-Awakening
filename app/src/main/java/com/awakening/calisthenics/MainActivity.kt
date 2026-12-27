@@ -3251,7 +3251,7 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
                     }
                 }
                 if (selectedSkillName.isNotBlank()) {
-                    skillActivationHistory = (listOf(lastSkillActivation) + skillActivationHistory).distinct().take(3)
+                    skillActivationHistory = (listOf(lastSkillActivation) + skillActivationHistory).take(3)
                 }
                 if (playerClass == "Chevalier de la mort") {
                     val lowHealthDrain = if (heroHp <= (heroMaxHp * 0.35f).toInt()) 0.12f else 0f
