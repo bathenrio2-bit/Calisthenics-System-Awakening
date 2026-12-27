@@ -21,7 +21,13 @@ internal data class MythicBossImpactProfile(
     val breachStagger: Float,
     val lateralBias: Float,
     val turnImpulse: Float,
-    val recovery: Float
+    val recovery: Float,
+    val adaptationStyle: String,
+    val adaptationThreshold: Int,
+    val adaptationDamage: Int,
+    val adaptiveGuardMultiplier: Float,
+    val sidestepDistance: Float,
+    val interruptStagger: Float
 ) {
     fun knockbackFor(kind: String): Float = when (kind) {
         "HEAVY" -> heavyKnockback
@@ -38,6 +44,7 @@ internal data class MythicBossImpactProfile(
 }
 
 internal object MythicBossImpactProfiles {
+    private val adaptationStyles = arrayOf("PUNISH", "EVADE", "GUARD", "INTERRUPT")
     private val archetypes = arrayOf(
         "TITAN", "DUELLISTE", "SPECTRE", "COLOSSAL", "PRÉDATEUR",
         "GARDIEN", "ÉLÉMENTAIRE", "TRICKSTER", "SERPENTIN", "SENTINELLE",
@@ -72,7 +79,13 @@ internal object MythicBossImpactProfiles {
             breachStagger = range(10, 1.12f, 1.52f),
             lateralBias = range(11, -0.34f, 0.34f),
             turnImpulse = range(12, 0.10f, 0.34f) * if (unit(seed, 13) >= 0.5f) 1f else -1f,
-            recovery = range(14, 0.78f, 1.34f)
+            recovery = range(14, 0.78f, 1.34f),
+            adaptationStyle = adaptationStyles[(unit(seed, 15) * adaptationStyles.size).toInt().coerceIn(0, adaptationStyles.lastIndex)],
+            adaptationThreshold = 2 + (unit(seed, 16) * 3f).toInt(),
+            adaptationDamage = 3 + (unit(seed, 17) * 5f).toInt(),
+            adaptiveGuardMultiplier = range(18, 0.72f, 0.90f),
+            sidestepDistance = range(19, 0.34f, 0.82f),
+            interruptStagger = range(20, 0.48f, 0.76f)
         )
     }
 }
