@@ -961,14 +961,9 @@ item {
                     "Voleur" -> Color(0xFFB88CFF)
                     else -> Blue
                 }
-                val levelProgress = (totalXp % 500) / 500f
-                val levelName = when (totalXp) {
-                    in 0..499 -> "NOVICE"
-                    in 500..1499 -> "COMBATTANT"
-                    in 1500..2999 -> "ÉVEILLÉ"
-                    in 3000..5999 -> "CHASSEUR"
-                    else -> "ÉLITE"
-                }
+                val progression = playerProgression(totalXp)
+                val levelProgress = progression.progress
+                val levelName = progression.title
                 Box(
                     Modifier.fillMaxWidth()
                         .background(
@@ -988,7 +983,7 @@ item {
                             Surface(color = Color(0xFF0B1424).copy(alpha = 0.82f), shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, classTint.copy(alpha = 0.5f))) {
                                 Column(Modifier.padding(horizontal = 13.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("NIVEAU", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                    Text("${totalXp / 500 + 1}", color = classTint, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                    Text("${progression.level}", color = classTint, fontSize = 25.sp, fontWeight = FontWeight.Black)
                                 }
                             }
                         }
@@ -1002,6 +997,7 @@ item {
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text("$totalXp XP", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
                                 Text("+$bonusXp XP bonus", color = Color(0xFF8FD6A8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("${progression.xpForNextLevel - progression.xpIntoLevel} XP avant le niveau suivant", color = Muted, fontSize = 8.sp)
                             }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -2195,11 +2191,12 @@ private fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equipp
     val physicalTier = when { physicalPath.score >= 50 -> 3; physicalPath.score >= 25 -> 2; physicalPath.score >= 10 -> 1; else -> 0 }
     val specializationBonus = specializationCombatBonus(playerClass, physicalPath.attribute, physicalTier)
     val relicSynergyBonus = relicSpecializationSynergy(relicPower, physicalPath.attribute, physicalTier)
-    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier
+    val characterProgression = playerProgression(playerXp)
+    val physicalDamageMultiplier = (if (physicalPath.attribute == "FORCE") 1f + physicalTier * 0.02f else 1f) * specializationBonus.damageMultiplier * relicSynergyBonus.damageMultiplier * characterProgression.combatDamageMultiplier
     val physicalVitalityBonus = if (physicalPath.attribute == "ENDURANCE") physicalTier * 4 else 0
     val physicalDodgeBonus = (if (physicalPath.attribute == "MOBILITÉ") physicalTier * 0.12f else 0f) + specializationBonus.dodgeDistanceBonus + relicSynergyBonus.dodgeDistanceBonus
     val incomingSpecializationMultiplier = specializationBonus.incomingDamageMultiplier * relicSynergyBonus.incomingDamageMultiplier
-    val heroMaxHp = baseHeroMaxHp + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
+    val heroMaxHp = baseHeroMaxHp + characterProgression.bonusMaxHealth + collectionHpBonus + divineVitalityBonus + physicalVitalityBonus + if (relicPower == "solar") 18 + (relicRank - 1) * 4 else 0
     val towerFloorRank = if (selectedTower != null) selectedTowerFloor.coerceIn(1, 12) else 1
     // Chaque étage reçoit un affixe déterministe : les quatre mécaniques alternent dans chaque tour.
     val towerAffixIndex = if (selectedTower != null) (towerFloorRank - 1) % 4 else -1
