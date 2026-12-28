@@ -17,10 +17,13 @@ This migration is deliberately additive. The current Android combat implementati
 ## Target architecture
 
 1. **Android host (Kotlin):** retains training, schedules, profile, XP, discipline, rewards, offline persistence, settings, and navigation.
-2. **Unreal combat runtime:** owns the 3D arena, player and boss presentation, animation, camera, lighting, VFX, audio, and real-time combat presentation.
-3. **Stable combat bridge:** exchanges versioned, data-only messages. Kotlin remains authoritative for progression and saved player state; Unreal reports combat events and receives the result of validated actions.
-4. **Content pipeline:** reuses the existing 144-deity manifest and GLB source assets where compatible, with Unreal-specific import, material, rig, LOD, texture, and platform optimization steps.
-5. **Fallback:** Filament remains available until Unreal integration passes functional and device tests.
+2. **Unreal ASIS service runtime:** renders the 3D arena, player and boss presentation, animation, camera, lighting, VFX, and audio into a surface supplied by the native Android client.
+3. **Native Android client:** the existing Compose app owns the interface and binds to the separate Unreal service package using Epic's Android Single Instance Service (ASIS) integration.
+4. **Stable combat bridge:** exchanges versioned, data-only messages. Kotlin remains authoritative for progression and saved player state; Unreal reports combat events and receives the result of validated actions.
+5. **Content pipeline:** reuses the existing 144-deity manifest and GLB source assets where compatible, with Unreal-specific import, material, rig, LOD, texture, and platform optimization steps.
+6. **Fallback:** Filament remains available until Unreal integration passes functional and device tests.
+
+The ASIS integration path and its source-engine requirements are recorded in [Android/ASIS-INTEGRATION.md](Android/ASIS-INTEGRATION.md).
 
 ## Mobile rendering policy
 
@@ -31,19 +34,20 @@ This migration is deliberately additive. The current Android combat implementati
 
 ## Build and delivery constraints
 
-The existing GitHub Actions workflow only installs JDK/Android SDK and runs Gradle. It cannot compile an Unreal project as currently configured. Unreal packaging uses Unreal Build Tool / Automation Tool and a matching Unreal Engine installation plus Android SDK/NDK/JDK versions. The CI design must therefore be validated separately before it is made a required release path.
+The existing GitHub Actions workflow only installs JDK/Android SDK and runs Gradle. It cannot compile an Unreal project as currently configured. The selected ASIS route additionally requires a source-built Unreal Engine 5.8+ and the ASIS plugin, plus a separate Unreal service APK and native client APK. Unreal packaging uses Unreal Build Tool / Automation Tool and the matching Android SDK/NDK/JDK versions. The CI design must therefore be validated separately before it is made a required release path.
 
 No Unreal APK will be described as buildable until an actual Unreal Android package has been produced and tested. Avoid checking in generated engine binaries, DerivedDataCache, intermediate build products, or proprietary engine distributions.
 
 ## Migration phases
 
 - [ ] A. Record architecture and protect the working Android fallback.
-- [ ] B. Establish an Unreal project/toolchain and prove a minimal Android Vulkan package.
-- [ ] C. Build the combat vertical slice: arena, controllable hero, camera, touch controls, one boss, one complete encounter.
-- [ ] D. Define and test the Kotlin ↔ Unreal combat bridge and preserve authoritative progression.
-- [ ] E. Import and validate the existing 144-deity content, boss-specific abilities, arenas, and audio/lore data.
-- [ ] F. Profile on the target phone, tune scalable quality tiers, battery/thermal behavior, memory, and load times.
-- [ ] G. Run parity checks, switch combat entry point, and only then retire Filament if the Unreal path is stable.
+- [ ] B. Establish a source-built Unreal Engine 5.8+ toolchain with ASIS and prove a minimal Unreal service package.
+- [ ] C. Prove the existing Kotlin Compose app can bind to the ASIS service and display a minimal Unreal scene in a native surface.
+- [ ] D. Build the combat vertical slice: arena, controllable hero, camera, touch controls, one boss, one complete encounter.
+- [ ] E. Define and test the Kotlin ↔ Unreal combat bridge and preserve authoritative progression.
+- [ ] F. Import and validate the existing 144-deity content, boss-specific abilities, arenas, and audio/lore data.
+- [ ] G. Profile on the target phone, tune scalable quality tiers, battery/thermal behavior, memory, and load times.
+- [ ] H. Run parity checks, switch combat entry point, and only then retire Filament if the Unreal path is stable.
 
 ## Non-negotiable preservation requirements
 
