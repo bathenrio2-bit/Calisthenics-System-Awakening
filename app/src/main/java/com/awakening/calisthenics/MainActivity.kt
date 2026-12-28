@@ -217,8 +217,8 @@ class MainActivity : ComponentActivity() {
                         "Performances enregistrées : tes caractéristiques physiques sont actualisées."
                     }
                 },
-                onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
-                onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
+                onEquipRelic = { relic -> equippedRelic = relic; saveAwakeningEquippedRelic(prefs, relic) },
+                onClassSelected = { chosen -> playerClass = chosen; saveAwakeningPlayerClass(prefs, chosen) },
                 onBattleVictory = { gainedXp, relicName, bossName ->
                     val victory = processAwakeningBattleVictory(
                         prefs = prefs,
@@ -253,9 +253,9 @@ class MainActivity : ComponentActivity() {
                 cinematicsEnabled = cinematicsEnabled,
                 soundEnabled = soundEnabled,
                 mythicMusicEnabled = mythicMusicEnabled,
-                onMythicMusicEnabledChange = { mythicMusicEnabled = it; prefs.edit().putBoolean("mythic_music_enabled", it).apply() },
-                onCinematicsEnabledChange = { cinematicsEnabled = it; prefs.edit().putBoolean("cinematics_enabled", it).apply() },
-                onSoundEnabledChange = { soundEnabled = it; prefs.edit().putBoolean("sound_enabled", it).apply() },
+                onMythicMusicEnabledChange = { mythicMusicEnabled = it; saveAwakeningMythicMusicEnabled(prefs, it) },
+                onCinematicsEnabledChange = { cinematicsEnabled = it; saveAwakeningCinematicsEnabled(prefs, it) },
+                onSoundEnabledChange = { soundEnabled = it; saveAwakeningSoundEnabled(prefs, it) },
                 showReward = showReward,
                 onDismissReward = { showReward = false },
                 onComplete = {
