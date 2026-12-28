@@ -12,7 +12,8 @@ public class AwakeningCombat : ModuleRules
             "CoreUObject",
             "Engine",
             "InputCore",
-            "EnhancedInput"
+            "EnhancedInput",
+            "Json"
         });
 
         PrivateDependencyModuleNames.AddRange(new string[] { });
