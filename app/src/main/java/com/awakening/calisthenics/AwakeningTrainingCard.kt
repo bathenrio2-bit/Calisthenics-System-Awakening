@@ -15,7 +15,7 @@ import java.time.LocalDate
 
 @Composable
 internal fun AwakeningTrainingCard(
-    adaptiveTargets: IntArray,
+    adaptiveTargets: List<Int>,
     lastPerformanceDate: String,
     totalPushups: Int,
     totalSquats: Int,
