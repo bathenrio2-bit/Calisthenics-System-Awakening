@@ -80,7 +80,7 @@ class CombatRuntimeCoordinatorTest {
         client.listener.onConnected()
         assertTrue(coordinator.onSurfaceAvailable(FakeSurface(), 1080, 1920))
 
-        assertFalse(coordinator.onSurfaceResized(0, 0))
+        assertFalse(coordinator.onSurfaceResized(800, 1200))
         assertEquals(CombatRenderer.FILAMENT, coordinator.renderer)
         assertEquals(CombatRuntimeState.FAILED, coordinator.state)
         assertEquals("detach", client.calls[3])
