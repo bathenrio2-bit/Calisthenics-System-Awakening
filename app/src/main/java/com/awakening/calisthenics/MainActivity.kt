@@ -261,102 +261,39 @@ class MainActivity : ComponentActivity() {
                 showReward = showReward,
                 onDismissReward = { showReward = false },
                 onComplete = {
-                    if (lastDate == today) {
-                        message = "Séance déjà validée aujourd'hui. La récupération compte aussi."
-                    } else {
-                        val previousLevel = totalXp / 500
-                        val previousRank = disciplineRank
-                        val firstQuest = lastDate == null
-                        when {
-                            lastDate == null -> {
-                                streak = 1
-                                message = "Première séance enregistrée. Ton éveil commence."
-                            }
-                            daysAway in 3..5 -> {
-                                streak = 1
-                                bonusXp = 0
-                                message = "Régularité interrompue : bonus remis à zéro. Tu repars sur une nouvelle série."
-                            }
-                            daysAway in 6..10 -> {
-                                bonusXp = (bonusXp * 0.95f).toInt()
-                                streak = 1
-                                message = "Pénalité modérée : 5 % de l'XP bonus perdue. Les bonus reprennent avec ta reprise."
-                            }
-                            daysAway >= 11 -> {
-                                totalXp = (totalXp * 0.90f).toInt()
-                                bonusXp = 0
-                                streak = 1
-                                disciplineRank = (disciplineRank - 1).coerceAtLeast(1)
-                                message = "Pénalité importante : 10 % de l'XP totale perdue et rang de discipline diminué. Tu peux reconstruire ta régularité."
-                            }
-                            else -> {
-                                streak = if (daysAway == 1) streak + 1 else 1
-                                message = "Bonne reprise. Ta régularité continue de progresser."
-                            }
-                        }
-                        val rankEvolution = daysAway < 3 && streak > 0 && streak % 7 == 0
-                        val specialReward = daysAway < 3 && streak > 0 && streak % 5 == 0
-                        if (rankEvolution) disciplineRank += 1
-                        totalXp += 120
-                        if (daysAway < 3 && lastDate != null) {
-                            bonusXp += 20
-                            totalXp += 20
-                        }
-                        completed = true
-                        lastWorkoutDate = today.toString()
-                        if (bestiaryStartDate == null) {
-                            bestiaryStartDate = today.toString()
-                            prefs.edit().putString("bestiary_cycle_start", bestiaryStartDate).apply()
-                        }
-                        val bestiaryStart = runCatching { LocalDate.parse(bestiaryStartDate) }.getOrDefault(today)
-                        battleDay = ChronoUnit.DAYS.between(bestiaryStart, today).toInt().coerceAtLeast(0) + 1
-                        completedSessions += 1
-                        saveAwakeningProgress(
-                            prefs, completed, totalXp, bonusXp, streak,
-                            disciplineRank, lastWorkoutDate, completedSessions
-                        )
-                        rewardXp = if (daysAway in 6..10) 120 else if (daysAway >= 11) 120 else if (daysAway in 3..5) 120 else if (lastDate != null) 140 else 120
-                        when {
-                            rankEvolution && disciplineRank > previousRank -> {
-                                rewardKind = "rank"
-                                rewardTitle = "ÉVOLUTION DU RANG !"
-                                rewardBody = "Sept étapes de régularité franchies. Ton rang de discipline s’élève."
-                            }
-                            totalXp / 500 > previousLevel -> {
-                                rewardKind = "level"
-                                rewardTitle = "NOUVEAU NIVEAU !"
-                                rewardBody = "Ton entraînement porte ses fruits. Un nouveau palier vient d'être atteint."
-                            }
-                            daysAway >= 11 -> {
-                                rewardKind = "comeback"
-                                rewardTitle = "ÉPREUVE SURMONTÉE"
-                                rewardBody = "La pénalité importante est appliquée. Ta reprise marque le début de ta reconstruction."
-                            }
-                            daysAway in 3..10 -> {
-                                rewardKind = "comeback"
-                                rewardTitle = "REPRISE ENREGISTRÉE"
-                                rewardBody = "Tu as repris le chemin de l'entraînement. Tes bonus de régularité pourront se reconstruire."
-                            }
-                            firstQuest -> {
-                                rewardKind = "quest"
-                                rewardTitle = "QUÊTE ACCOMPLIE"
-                                rewardBody = "Le protocole est lancé. Ton éveil commence maintenant."
-                            }
-                            specialReward -> {
-                                rewardKind = "special"
-                                rewardTitle = "RÉCOMPENSE SPÉCIALE !"
-                                rewardBody = "Une série de cinq séances vient d’être accomplie. Un bonus symbolique récompense ta constance."
-                            }
-                            else -> {
-                                rewardKind = "standard"
-                                rewardTitle = "RÉCOMPENSE OBTENUE"
-                                rewardBody = "Ta discipline fait progresser ton personnage. Continue ainsi."
-                            }
-                        }
-                        selectedTowerId = ""
-                        showBattle = true
-                        showReward = false
-                    }
+                    val completion = processAwakeningTrainingCompletion(
+                        prefs = prefs,
+                        today = today,
+                        lastDate = lastDate,
+                        daysAway = daysAway,
+                        completed = completed,
+                        totalXp = totalXp,
+                        bonusXp = bonusXp,
+                        streak = streak,
+                        disciplineRank = disciplineRank,
+                        lastWorkoutDate = lastWorkoutDate,
+                        bestiaryStartDate = bestiaryStartDate,
+                        battleDay = battleDay,
+                        completedSessions = completedSessions,
+                        cinematicsEnabled = cinematicsEnabled
+                    )
+                    completed = completion.completed
+                    totalXp = completion.totalXp
+                    bonusXp = completion.bonusXp
+                    streak = completion.streak
+                    disciplineRank = completion.disciplineRank
+                    lastWorkoutDate = completion.lastWorkoutDate
+                    bestiaryStartDate = completion.bestiaryStartDate
+                    battleDay = completion.battleDay
+                    completedSessions = completion.completedSessions
+                    message = completion.message
+                    rewardXp = completion.rewardXp
+                    rewardKind = completion.rewardKind
+                    rewardTitle = completion.rewardTitle
+                    rewardBody = completion.rewardBody
+                    showBattle = completion.showBattle
+                    showReward = completion.showReward
+                    if (completion.showBattle) selectedTowerId = ""
                 }
             )
         }
