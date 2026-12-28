@@ -139,13 +139,6 @@ class MainActivity : ComponentActivity() {
             val daysAway = lastDate?.let { ChronoUnit.DAYS.between(it, today).toInt().coerceAtLeast(0) } ?: 0
             val bonusSuspended = lastDate != null && daysAway >= 3
 
-            fun saveProgress() {
-                saveAwakeningProgress(
-                    prefs, completed, totalXp, bonusXp, streak,
-                    disciplineRank, lastWorkoutDate, completedSessions
-                )
-            }
-
             AwakeningScreen(
                 completed, totalXp, bonusXp, streak, disciplineRank, daysAway,
                 lastDate != null, bonusSuspended, message,
@@ -283,7 +276,10 @@ class MainActivity : ComponentActivity() {
                     rewardTitle = "MONSTRE VAINCU"
                     val bountyMessage = if (bountyXp > 0) " Contrat de chasse : +$bountyXp XP supplémentaires (prime +$bountyPercent %)." else if (bossName.isNotBlank()) " Contrat de chasse enregistré : prochaine prime débloquée après 3 victoires contre ce boss." else ""
                     rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."}$bountyMessage$towerRewardMessage Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience.$bountyMessage$towerRewardMessage"
-                    saveProgress()
+                    saveAwakeningProgress(
+                            prefs, completed, totalXp, bonusXp, streak,
+                            disciplineRank, lastWorkoutDate, completedSessions
+                        )
                     showBattle = false
                     showReward = cinematicsEnabled
                 },
@@ -346,7 +342,10 @@ class MainActivity : ComponentActivity() {
                         val bestiaryStart = runCatching { LocalDate.parse(bestiaryStartDate) }.getOrDefault(today)
                         battleDay = ChronoUnit.DAYS.between(bestiaryStart, today).toInt().coerceAtLeast(0) + 1
                         completedSessions += 1
-                        saveProgress()
+                        saveAwakeningProgress(
+                            prefs, completed, totalXp, bonusXp, streak,
+                            disciplineRank, lastWorkoutDate, completedSessions
+                        )
                         rewardXp = if (daysAway in 6..10) 120 else if (daysAway >= 11) 120 else if (daysAway in 3..5) 120 else if (lastDate != null) 140 else 120
                         when {
                             rankEvolution && disciplineRank > previousRank -> {
