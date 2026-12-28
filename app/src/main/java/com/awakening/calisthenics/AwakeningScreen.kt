@@ -80,7 +80,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
-private fun AwakeningScreen(
+internal fun AwakeningScreen(
     completed: Boolean, totalXp: Int, bonusXp: Int, streak: Int, disciplineRank: Int,
     daysAway: Int, hasWorkout: Boolean, bonusSuspended: Boolean, message: String,
     rewardTitle: String, rewardBody: String, rewardXp: Int, rewardKind: String,
