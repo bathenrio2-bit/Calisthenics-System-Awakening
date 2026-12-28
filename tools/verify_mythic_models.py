@@ -12,7 +12,7 @@ import trimesh
 ROOT = Path("app/src/main")
 ASSETS = ROOT / "assets"
 MANIFEST = ASSETS / "models" / "mythic_model_manifest.json"
-KOTLIN = ROOT / "java" / "com" / "awakening" / "calisthenics" / "MainActivity.kt"
+KOTLIN_DIR = ROOT / "java" / "com" / "awakening" / "calisthenics"
 
 manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 deities = manifest.get("deities", [])
@@ -53,7 +53,7 @@ for item in deities:
 asset_paths = [item.get("asset", "") for item in deities]
 assert len(set(asset_paths)) == 144, "Duplicate asset paths in manifest"
 
-source = KOTLIN.read_text(encoding="utf-8")
+source = "\n".join(path.read_text(encoding="utf-8") for path in sorted(KOTLIN_DIR.glob("*.kt")))
 runtime_paths = set(re.findall(r'"(models/deities/[^"]+\.glb)"', source))
 manifest_paths = set(asset_paths)
 missing_runtime = sorted(manifest_paths - runtime_paths)
