@@ -55,4 +55,25 @@ class ProgressionRulesTest {
         assertTrue(thief.dodgeDistanceBonus > 0f)
         assertEquals(1f, specializationCombatBonus("unknown", "FORCE", 3).damageMultiplier)
     }
+
+    @Test fun bossMasteryLabelsAndBountiesChangeAtExactMilestones() {
+        assertEquals("INCONNU", bossMasteryLabel(0))
+        assertEquals("INITIÉ", bossMasteryLabel(1))
+        assertEquals("CONFIRMÉ", bossMasteryLabel(3))
+        assertEquals("VÉTÉRAN", bossMasteryLabel(5))
+        assertEquals("LÉGENDAIRE", bossMasteryLabel(10))
+        assertEquals("FLÉAU", bossMasteryLabel(20))
+        assertEquals(0, bossBountyPercent(2))
+        assertEquals(5, bossBountyPercent(3))
+        assertEquals(10, bossBountyPercent(5))
+        assertEquals(15, bossBountyPercent(10))
+        assertEquals(20, bossBountyPercent(20))
+    }
+
+    @Test fun bossMasteryProgressRemainsBoundedForNegativeAndLargeWinCounts() {
+        assertEquals(0f, bossMasteryProgress(-5), 0.0001f)
+        assertEquals(1f, bossMasteryProgress(20), 0.0001f)
+        assertEquals(1f, bossMasteryProgress(200), 0.0001f)
+        assertEquals("Maîtrise maximale atteinte", bossMasteryNextMilestone(20))
+    }
 }
