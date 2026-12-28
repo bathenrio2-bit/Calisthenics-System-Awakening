@@ -34,9 +34,9 @@ import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 
-private val Panel = Color(0xFF111B31)
-private val Blue = Color(0xFF48C8FF)
-private val Muted = Color(0xFF9AAAC5)
+private val RewardPanel = Color(0xFF111B31)
+private val RewardBlue = Color(0xFF48C8FF)
+private val RewardMuted = Color(0xFF9AAAC5)
 
 @Composable
 internal fun RewardCinematic(title: String, body: String, xp: Int, kind: String, soundEnabled: Boolean, onDismiss: () -> Unit) {
@@ -62,7 +62,7 @@ internal fun RewardCinematic(title: String, body: String, xp: Int, kind: String,
         "level", "rank" -> Color(0xFFFFD166)
         "special" -> Color(0xFFC49BFF)
         "comeback" -> Color(0xFFFFA66B)
-        else -> Blue
+        else -> RewardBlue
     }
     val emblem = when (kind) {
         "level" -> "⬆"
@@ -88,11 +88,11 @@ internal fun RewardCinematic(title: String, body: String, xp: Int, kind: String,
                     }
                     Text("SYSTEM • ${kind.uppercase()}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Text(title, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                    Text(body, color = Muted, fontSize = 14.sp)
+                    Text(body, color = RewardMuted, fontSize = 14.sp)
                     Surface(color = Color(0xFF173B58), shape = RoundedCornerShape(14.dp)) {
-                        Text("+$xp XP", color = Blue, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+                        Text("+$xp XP", color = RewardBlue, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
                     }
-                    Text("AWAKENING", color = Muted, fontSize = 10.sp, letterSpacing = 3.sp)
+                    Text("AWAKENING", color = RewardMuted, fontSize = 10.sp, letterSpacing = 3.sp)
                     FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                         Text("CONTINUER", fontWeight = FontWeight.Bold)
                     }
@@ -109,27 +109,27 @@ internal fun SettingsCard(
     onCinematicsEnabledChange: (Boolean) -> Unit, onSoundEnabledChange: (Boolean) -> Unit,
     onMythicMusicEnabledChange: (Boolean) -> Unit
 ) {
-    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+    Card(colors = CardDefaults.cardColors(containerColor = RewardPanel), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("OPTIONS DES CINÉMATIQUES", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("OPTIONS DES CINÉMATIQUES", color = RewardBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
                     Text("Animations de récompense", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text("Afficher ou masquer les scènes spéciales.", color = Muted, fontSize = 11.sp)
+                    Text("Afficher ou masquer les scènes spéciales.", color = RewardMuted, fontSize = 11.sp)
                 }
                 Switch(checked = cinematicsEnabled, onCheckedChange = onCinematicsEnabledChange)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
                     Text("Effets sonores et vibrations", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text("Retour sonore et haptique lors des récompenses.", color = Muted, fontSize = 11.sp)
+                    Text("Retour sonore et haptique lors des récompenses.", color = RewardMuted, fontSize = 11.sp)
                 }
                 Switch(checked = soundEnabled, onCheckedChange = onSoundEnabledChange)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
                     Text("Bande-son des divinités", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text("Composition ambient originale propre à chaque divinité mythique.", color = Muted, fontSize = 11.sp)
+                    Text("Composition ambient originale propre à chaque divinité mythique.", color = RewardMuted, fontSize = 11.sp)
                 }
                 Switch(checked = mythicMusicEnabled, onCheckedChange = onMythicMusicEnabledChange)
             }
@@ -140,7 +140,7 @@ internal fun SettingsCard(
 @Composable
 internal fun Stat(label: String, value: String) {
     Column {
-        Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = RewardMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -165,8 +165,8 @@ internal fun PerformanceHistoryDialog(history: String, onDismiss: () -> Unit) {
         title = { Text("ANALYSE DE MES PERFORMANCES", color = Color.White, fontWeight = FontWeight.Black) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Records personnels et évolution sur les journées enregistrées.", color = Muted, fontSize = 11.sp)
-                if (entries.isEmpty()) Text("Aucune performance enregistrée pour le moment.", color = Muted) else {
+                Text("Records personnels et évolution sur les journées enregistrées.", color = RewardMuted, fontSize = 11.sp)
+                if (entries.isEmpty()) Text("Aucune performance enregistrée pour le moment.", color = RewardMuted) else {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2C45))) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text("RECORDS PERSONNELS", color = Color(0xFFFFD166), fontWeight = FontWeight.Black, fontSize = 11.sp)
@@ -190,13 +190,13 @@ internal fun PerformanceHistoryDialog(history: String, onDismiss: () -> Unit) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(metric.first, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                        Text("Moy. ${"%.1f".format(java.util.Locale.FRANCE, average(recent, metric.second))} ${metric.third}", color = Muted, fontSize = 9.sp)
+                                        Text("Moy. ${"%.1f".format(java.util.Locale.FRANCE, average(recent, metric.second))} ${metric.third}", color = RewardMuted, fontSize = 9.sp)
                                     }
                                     LinearProgressIndicator(progress = { (latest.toFloat() / maxValue).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF58AFCB), trackColor = Color(0xFF26384D))
-                                    Text(direction, color = if (direction.startsWith("↗")) Color(0xFF8FD6A8) else if (direction.startsWith("↘")) Color(0xFFFFA18D) else Muted, fontSize = 9.sp)
+                                    Text(direction, color = if (direction.startsWith("↗")) Color(0xFF8FD6A8) else if (direction.startsWith("↘")) Color(0xFFFFA18D) else RewardMuted, fontSize = 9.sp)
                                 }
                             }
-                            Text("Comparaison des 7 dernières journées avec les 7 précédentes, si disponibles.", color = Muted, fontSize = 9.sp)
+                            Text("Comparaison des 7 dernières journées avec les 7 précédentes, si disponibles.", color = RewardMuted, fontSize = 9.sp)
                         }
                     }
                     Text("HISTORIQUE RÉCENT", color = Color(0xFF8FD6E8), fontWeight = FontWeight.Black, fontSize = 11.sp)
@@ -205,7 +205,7 @@ internal fun PerformanceHistoryDialog(history: String, onDismiss: () -> Unit) {
                             Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(runCatching { LocalDate.parse(row[0]).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrDefault(row[0]), color = Color(0xFF8FD6E8), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Text("${row[1]} pompes  •  ${row[2]} squats", color = Color.White, fontSize = 11.sp)
-                                Text("Gainage : ${row[3]} s  •  Mobilité : ${row[4]} min", color = Muted, fontSize = 10.sp)
+                                Text("Gainage : ${row[3]} s  •  Mobilité : ${row[4]} min", color = RewardMuted, fontSize = 10.sp)
                             }
                         }
                     }
@@ -260,7 +260,7 @@ internal fun PhysicalAttributeRow(name: String, value: Int, detail: String) {
             color = Color(0xFF58AFCB),
             trackColor = Color(0xFF26384D)
         )
-        Text(detail, color = Muted, fontSize = 9.sp)
+        Text(detail, color = RewardMuted, fontSize = 9.sp)
     }
 }
 
@@ -268,12 +268,12 @@ internal fun PhysicalAttributeRow(name: String, value: Int, detail: String) {
 internal fun ExerciseRow(name: String, detail: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).background(Color(0xFF1C3452), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.FitnessCenter, null, tint = Blue, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.FitnessCenter, null, tint = RewardBlue, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column {
             Text(name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-            Text(detail, color = Muted, fontSize = 11.sp)
+            Text(detail, color = RewardMuted, fontSize = 11.sp)
         }
     }
 }

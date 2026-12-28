@@ -118,6 +118,7 @@ private fun loadArenaTexture(engine: Engine, context: Context, assetPath: String
     }.getOrNull()
 }
 
+@Composable
 internal fun BattleCinematic(day: Int, playerXp: Int, playerClass: String, equippedRelic: String, relicMasteryPoints: Int, relicCollectionCount: Int, selectedTowerId: String, selectedTowerFloor: Int, divineSeals: String, mythicMusicEnabled: Boolean, physicalStrength: Int, physicalEndurance: Int, physicalMobility: Int, attributeStrength: Int, attributeEndurance: Int, attributeAgility: Int, onVictory: (Int, String, String) -> Unit) {
     val hostActivity = LocalContext.current as? ComponentActivity
     val skillContext = LocalContext.current

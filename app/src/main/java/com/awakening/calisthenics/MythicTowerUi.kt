@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-private val Panel = Color(0xFF111B31)
-private val Muted = Color(0xFF9AAAC5)
+private val TowerPanel = Color(0xFF111B31)
+private val TowerMuted = Color(0xFF9AAAC5)
 
 @Composable
 internal fun MythicTowerDialog(
@@ -47,7 +47,7 @@ internal fun MythicTowerDialog(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("LES TOURS MYTHIQUES", color = Color(0xFFE2C18A), fontSize = 18.sp, fontWeight = FontWeight.Black)
-                        Text("12 panthéons • 144 divinités • accès libre", color = Muted, fontSize = 10.sp)
+                        Text("12 panthéons • 144 divinités • accès libre", color = TowerMuted, fontSize = 10.sp)
                         Text("SCEAUX DIVINS : ${divineSealIds(divineSeals).size} / 12 • BONUS PASSIFS ACTIFS", color = Color(0xFFD8B6FF), fontSize = 9.sp, fontWeight = FontWeight.Black)
                     }
                     TextButton(onClick = onDismiss) { Text("FERMER", color = Color(0xFFD5B47D), fontSize = 10.sp) }
@@ -93,11 +93,11 @@ internal fun MythicTowerDialog(
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(tower.culture.uppercase(), color = towerAccent, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
                                         Text(tower.name, color = Color(0xFFF2E5CF), fontSize = 14.sp, fontWeight = FontWeight.Black)
-                                        Text("12 DIVINITÉS • 12 ÉPREUVES", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                        Text("12 DIVINITÉS • 12 ÉPREUVES", color = TowerMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
                                         Text("$cleared / 12", color = if (cleared == 12) Color(0xFFB8DDAA) else towerAccent, fontSize = 14.sp, fontWeight = FontWeight.Black)
-                                        Text(if (cleared == 12) "CONQUIS" else "PROGRESSION", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                                        Text(if (cleared == 12) "CONQUIS" else "PROGRESSION", color = TowerMuted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -110,12 +110,12 @@ internal fun MythicTowerDialog(
                             if (tower.id in divineSealIds(divineSeals)) {
                                 Text("✦ SCEAU OBTENU • ${divineSealPassive(tower.id)}", color = towerAccent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             } else {
-                                Text("Sceau verrouillé • vaincre la divinité du 12e étage", color = Muted, fontSize = 8.sp)
+                                Text("Sceau verrouillé • vaincre la divinité du 12e étage", color = TowerMuted, fontSize = 8.sp)
                             }
                             if (towerClearedFloors(progress, tower.id) == 12) {
                                 Text("✦ PANTHÉON MAÎTRISÉ • RÉCOMPENSE DE 500 XP DÉJÀ OBTENUE", color = Color(0xFFB8DDAA), fontSize = 8.sp, fontWeight = FontWeight.Black)
                             } else {
-                                Text("Premier succès par étage : +60 XP • conquête des 12 étages : +500 XP", color = Muted, fontSize = 8.sp)
+                                Text("Premier succès par étage : +60 XP • conquête des 12 étages : +500 XP", color = TowerMuted, fontSize = 8.sp)
                             }
                             Row(
                                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -152,7 +152,7 @@ internal fun MythicTowerDialog(
                                                 Text(deity.third, fontSize = 23.sp)
                                             }
                                             Text(deity.first, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                                            Text(if (wins > 0) "✓ $wins VICTOIRE(S)" else "DÉFI LIBRE", color = if (wins > 0) Color(0xFFB8DDAA) else Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Text(if (wins > 0) "✓ $wins VICTOIRE(S)" else "DÉFI LIBRE", color = if (wins > 0) Color(0xFFB8DDAA) else TowerMuted, fontSize = 7.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                         }
                                     }
                                 }
