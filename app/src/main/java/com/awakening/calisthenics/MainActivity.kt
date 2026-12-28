@@ -504,17 +504,7 @@ item {
                 }
             }
             if (selectedTab == 3) {
-item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("LES TOURS MYTHIQUES", color = Color(0xFFD5B47D), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
-                        Text("12 mythologies • 12 divinités par tour • 144 défis", color = Muted, fontSize = 11.sp)
-                        Text("Toutes les tours sont ouvertes dès maintenant, sans condition de niveau. Choisis librement une divinité à affronter.", color = Color(0xFFE0D6C7), fontSize = 12.sp)
-                        FilledTonalButton(onClick = onOpenTowers, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF3B2C26), contentColor = Color(0xFFE7C58F))) {
-                            Text("EXPLORER LES 12 TOURS", fontWeight = FontWeight.Black)
-                        }
-                    }
-                }}
+                item { AwakeningMythicTowerSection(onOpenTowers = onOpenTowers) }
             }
             if (selectedTab == 4) {
                 item {
