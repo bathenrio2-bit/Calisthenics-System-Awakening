@@ -22,10 +22,15 @@ namespace
 
     bool IsAllowedClass(const FString& ClassId)
     {
-        return ClassId == TEXT("mage")
-            || ClassId == TEXT("warrior")
-            || ClassId == TEXT("death_knight")
-            || ClassId == TEXT("thief");
+        const FString Normalized = ClassId.TrimStartAndEnd().ToLower();
+        return Normalized == TEXT("mage")
+            || Normalized == TEXT("guerrier")
+            || Normalized == TEXT("warrior")
+            || Normalized == TEXT("chevalier de la mort")
+            || Normalized == TEXT("death_knight")
+            || Normalized == TEXT("deathknight")
+            || Normalized == TEXT("voleur")
+            || Normalized == TEXT("thief");
     }
 }
 
