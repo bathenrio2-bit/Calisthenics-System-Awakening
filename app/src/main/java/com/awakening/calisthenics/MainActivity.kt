@@ -604,23 +604,7 @@ item {
         if (showTowers) MythicTowerDialog(towerProgress, divineSeals, onDismiss = onCloseTowers, onEnter = onEnterTower)
         if (showReward) RewardCinematic(rewardTitle, rewardBody, rewardXp, rewardKind, soundEnabled, onDismissReward)
         if (playerClass.isBlank()) {
-            Box(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(22.dp), contentAlignment = Alignment.Center) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("CHOISIS TA CLASSE", color = Color(0xFFD5B47D), fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    Text("Ton choix façonnera ton style de combat.", color = Color(0xFFB7B0A5), fontSize = 12.sp)
-                    val classChoices = listOf(Triple("Mage", "✦", "Maîtrise arcanique • portée et puissance magique"), Triple("Guerrier", "⚔", "Force brute • dégâts élevés et équilibre"), Triple("Chevalier de la mort", "☠", "Magie sombre • résistance et vol de vie"), Triple("Voleur", "◆", "Agilité • esquives rapides et coups critiques"))
-                    classChoices.forEach { choice ->
-                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF151B29)), shape = RoundedCornerShape(16.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(choice.second + "  " + choice.first.uppercase(), color = Color(0xFFE5C58F), fontSize = 16.sp, fontWeight = FontWeight.Black)
-                                Text(choice.third, color = Color(0xFFB7B0A5), fontSize = 11.sp)
-                                Button(onClick = { onClassSelected(choice.first) }, modifier = Modifier.fillMaxWidth()) { Text("CHOISIR " + choice.first.uppercase()) }
-                            }
-                        }
-                    }
-                    Text("Ce choix est conservé sur ton appareil.", color = Color(0xFF858B96), fontSize = 10.sp)
-                }
-            }
+            AwakeningClassSelectionScreen(onClassSelected = onClassSelected)
         }
         }
     }
