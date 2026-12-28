@@ -140,15 +140,10 @@ class MainActivity : ComponentActivity() {
             val bonusSuspended = lastDate != null && daysAway >= 3
 
             fun saveProgress() {
-                prefs.edit()
-                    .putBoolean("day1_done", completed)
-                    .putInt("total_xp", totalXp)
-                    .putInt("bonus_xp", bonusXp)
-                    .putInt("streak", streak)
-                    .putInt("discipline_rank", disciplineRank)
-                    .putString("last_workout_date", lastWorkoutDate)
-                    .putInt("completed_sessions", completedSessions)
-                    .apply()
+                saveAwakeningProgress(
+                    prefs, completed, totalXp, bonusXp, streak,
+                    disciplineRank, lastWorkoutDate, completedSessions
+                )
             }
 
             AwakeningScreen(
