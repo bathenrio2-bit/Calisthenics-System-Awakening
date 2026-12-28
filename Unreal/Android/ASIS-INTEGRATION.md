@@ -124,3 +124,23 @@ The next implementation step is not to guess Java/Kotlin signatures. First obtai
 - Activity/Compose lifecycle ownership.
 
 Until then, `CombatRuntimeCoordinator` remains a transport-neutral lifecycle coordinator and the app must continue selecting Filament.
+
+## Gradle AAR intake is prepared
+
+The Android module now declares optional local file-tree dependencies for both ASIS libraries under `app/libs/`:
+
+- `app/libs/asiscommon-<same-version>.aar`
+- `app/libs/asisclientlib-<same-version>.aar`
+
+The `verifyAsisArtifacts` Gradle task accepts either no AARs (normal Filament fallback build) or exactly one matching pair. It fails clearly if only one library is present, if duplicates are present, or if their version suffixes differ. The normal Android build remains possible without ASIS artifacts while the fallback is active.
+
+Once the matching Unreal source-built project has generated the AARs, copy both exact files into `app/libs/` and run:
+
+```bash
+./gradlew :app:verifyAsisArtifacts
+./gradlew :app:assembleDebug
+```
+
+Do not commit or rename Epic-generated binaries unless the applicable Unreal/Epic license and the project's distribution policy explicitly permit it. For CI, provide the exact AAR pair through an approved private artifact mechanism and copy it into `app/libs/` before Gradle runs.
+
+**Still blocked:** the repository currently contains no ASIS AARs, generated Unreal service package, or version-matched `ExampleUseCase_<Project>` sample. Therefore this commit only prepares and validates AAR intake; it does not yet compile an ASIS adapter or establish a working Unreal connection. The next concrete integration change requires those exact generated artifacts and sample sources.
