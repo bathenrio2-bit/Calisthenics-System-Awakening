@@ -98,8 +98,8 @@ class CombatRuntimeCoordinatorTest {
         client.listener.onDisconnected()
         assertEquals(CombatRenderer.FILAMENT, coordinator.renderer)
         assertEquals(CombatRuntimeState.FAILED, coordinator.state)
-        assertEquals("detach", client.calls[3])
-        assertEquals("unbind", client.calls[4])
+        assertEquals("detach", client.calls[2])
+        assertEquals("unbind", client.calls[3])
     }
 
     @Test
