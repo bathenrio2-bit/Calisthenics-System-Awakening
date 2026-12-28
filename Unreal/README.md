@@ -63,3 +63,9 @@ Before large-scale asset migration, prove all of the following with a small Unre
 - touch input, Vulkan/fallback renderer, audio, and memory behavior are acceptable.
 
 Only after this gate should the project invest in the full combat port.
+
+## Implemented bridge foundation
+
+The first C++ runtime service is `UAwakeningEncounterSubsystem`, a Game Instance Subsystem. It parses protocol-v1 JSON envelopes, bounds message size, checks the protocol version and required fields, validates the four existing player classes (including the app's localized labels), matches a terminal result to the active encounter and boss, and rejects repeated message IDs or a second terminal result.
+
+This is the validation/state layer only. It does not yet open a native Android channel, launch an Unreal level, award XP, or prove that Unreal can be compiled or packaged. Kotlin remains the sole authority for saved progression and rewards.
