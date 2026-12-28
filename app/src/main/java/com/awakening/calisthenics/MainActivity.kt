@@ -136,9 +136,10 @@ class MainActivity : ComponentActivity() {
             var attributeAgility by rememberSaveable { mutableIntStateOf(savedProgress.attributeAgility) }
 
             val today = LocalDate.now()
-            val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            val daysAway = lastDate?.let { ChronoUnit.DAYS.between(it, today).toInt().coerceAtLeast(0) } ?: 0
-            val bonusSuspended = lastDate != null && daysAway >= 3
+            val attendance = calculateAwakeningAttendance(lastWorkoutDate, today)
+            val lastDate = attendance.lastWorkoutDate
+            val daysAway = attendance.daysAway
+            val bonusSuspended = attendance.bonusSuspended
 
             AwakeningScreen(
                 completed, totalXp, bonusXp, streak, disciplineRank, daysAway,
