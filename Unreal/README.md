@@ -1,0 +1,65 @@
+# Awakening — Unreal Engine 5 migration
+
+## Objective
+
+Replace the Filament/SceneView combat renderer with a dedicated Unreal Engine 5 mobile 3D combat runtime, while preserving the existing Kotlin/Jetpack Compose application and all gameplay/progression data.
+
+This migration is deliberately additive. The current Android combat implementation remains the fallback until the Unreal Android package is built, installed, and validated.
+
+## Current repository facts
+
+- Android host: Kotlin, Jetpack Compose, application ID `com.awakening.calisthenics`.
+- Existing combat renderer: Filament through SceneView in `BattleCinematic.kt`.
+- Existing Android build: Gradle / GitHub Actions workflow `.github/workflows/android.yml`.
+- Existing content pipeline generates and validates 144 deity GLB assets and deity-specific combat abilities.
+- No Unreal project or Unreal Engine build toolchain is currently present in this repository.
+
+## Target architecture
+
+1. **Android host (Kotlin):** retains training, schedules, profile, XP, discipline, rewards, offline persistence, settings, and navigation.
+2. **Unreal combat runtime:** owns the 3D arena, player and boss presentation, animation, camera, lighting, VFX, audio, and real-time combat presentation.
+3. **Stable combat bridge:** exchanges versioned, data-only messages. Kotlin remains authoritative for progression and saved player state; Unreal reports combat events and receives the result of validated actions.
+4. **Content pipeline:** reuses the existing 144-deity manifest and GLB source assets where compatible, with Unreal-specific import, material, rig, LOD, texture, and platform optimization steps.
+5. **Fallback:** Filament remains available until Unreal integration passes functional and device tests.
+
+## Mobile rendering policy
+
+- Start with Unreal's Android mobile renderer and Vulkan where supported, with a compatible fallback path where required.
+- Use scalable quality tiers, dynamic resolution where appropriate, texture/mesh LODs, compressed mobile textures, and controlled effects budgets.
+- Do not make Nanite or Lumen prerequisites for Android gameplay. Their availability and cost depend on renderer, engine version, and device; visual quality must come from a mobile-ready art/rendering pipeline.
+- Preserve the dark-fantasy visual direction, detailed silhouettes, readable boss telegraphs, responsive joystick, and action controls.
+
+## Build and delivery constraints
+
+The existing GitHub Actions workflow only installs JDK/Android SDK and runs Gradle. It cannot compile an Unreal project as currently configured. Unreal packaging uses Unreal Build Tool / Automation Tool and a matching Unreal Engine installation plus Android SDK/NDK/JDK versions. The CI design must therefore be validated separately before it is made a required release path.
+
+No Unreal APK will be described as buildable until an actual Unreal Android package has been produced and tested. Avoid checking in generated engine binaries, DerivedDataCache, intermediate build products, or proprietary engine distributions.
+
+## Migration phases
+
+- [ ] A. Record architecture and protect the working Android fallback.
+- [ ] B. Establish an Unreal project/toolchain and prove a minimal Android Vulkan package.
+- [ ] C. Build the combat vertical slice: arena, controllable hero, camera, touch controls, one boss, one complete encounter.
+- [ ] D. Define and test the Kotlin ↔ Unreal combat bridge and preserve authoritative progression.
+- [ ] E. Import and validate the existing 144-deity content, boss-specific abilities, arenas, and audio/lore data.
+- [ ] F. Profile on the target phone, tune scalable quality tiers, battery/thermal behavior, memory, and load times.
+- [ ] G. Run parity checks, switch combat entry point, and only then retire Filament if the Unreal path is stable.
+
+## Non-negotiable preservation requirements
+
+Do not remove or reset:
+- the 12 mythologies and 144 individually identified deities/bosses;
+- the four player classes and their skill trees;
+- mythology towers and their floor/deity mapping;
+- boss reactions, unique abilities, lore, and soundtrack mappings;
+- training, XP, discipline, rewards, attendance, and local save data.
+
+## First implementation gate
+
+Before large-scale asset migration, prove all of the following with a small Unreal sample:
+- Unreal project opens and builds with the selected engine version;
+- Android package is produced through a documented, repeatable pipeline;
+- package launches on a real Android device;
+- touch input, Vulkan/fallback renderer, audio, and memory behavior are acceptable.
+
+Only after this gate should the project invest in the full combat port.
