@@ -93,7 +93,11 @@ internal class CombatRuntimeCoordinator(
     }
 
     override fun onDisconnected() {
+        if (lifecycle.state == CombatRuntimeState.SURFACE_ATTACHED) {
+            runCatching { client.detachMainView() }
+        }
         lifecycle.onServiceDisconnected()
+        runCatching { client.unbind() }
     }
 
     override fun onError(cause: String) {
