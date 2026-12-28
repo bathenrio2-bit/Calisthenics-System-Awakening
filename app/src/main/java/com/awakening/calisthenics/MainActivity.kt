@@ -166,22 +166,20 @@ class MainActivity : ComponentActivity() {
                 attributeEndurance = attributeEndurance,
                 attributeAgility = attributeAgility,
                 onAllocateAttribute = { attribute ->
-                    val level = playerProgression(totalXp).level
-                    val remaining = earnedAttributePoints(level) - attributeStrength - attributeEndurance - attributeAgility
-                    val currentValue = when (attribute) {
-                        CharacterAttribute.STRENGTH -> attributeStrength
-                        CharacterAttribute.ENDURANCE -> attributeEndurance
-                        CharacterAttribute.AGILITY -> attributeAgility
-                    }
-                    if (remaining > 0 && currentValue < 20) {
-                        when (attribute) {
-                            CharacterAttribute.STRENGTH -> attributeStrength += 1
-                            CharacterAttribute.ENDURANCE -> attributeEndurance += 1
-                            CharacterAttribute.AGILITY -> attributeAgility += 1
-                        }
-                        prefs.edit().putInt("attribute_strength", attributeStrength)
-                            .putInt("attribute_endurance", attributeEndurance)
-                            .putInt("attribute_agility", attributeAgility).apply()
+                    val allocation = allocateAwakeningAttribute(
+                        prefs = prefs,
+                        totalXp = totalXp,
+                        current = CharacterAttributes(
+                            strength = attributeStrength,
+                            endurance = attributeEndurance,
+                            agility = attributeAgility
+                        ),
+                        attribute = attribute
+                    )
+                    if (allocation.allocated) {
+                        attributeStrength = allocation.attributes.strength
+                        attributeEndurance = allocation.attributes.endurance
+                        attributeAgility = allocation.attributes.agility
                     }
                 },
                 showTowers = showTowers,
