@@ -2,6 +2,8 @@ package com.awakening.calisthenics
 
 import android.content.SharedPreferences
 
+internal const val AWAKENING_PREFERENCES_NAME = "awakening_progress"
+
 /** Persists the core training progression without changing its existing storage keys. */
 internal fun saveAwakeningProgress(
     prefs: SharedPreferences,
