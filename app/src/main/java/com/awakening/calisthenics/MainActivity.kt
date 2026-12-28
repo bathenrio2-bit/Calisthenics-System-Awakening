@@ -275,7 +275,13 @@ class MainActivity : ComponentActivity() {
                         bestiaryStartDate = bestiaryStartDate,
                         battleDay = battleDay,
                         completedSessions = completedSessions,
-                        cinematicsEnabled = cinematicsEnabled
+                        cinematicsEnabled = cinematicsEnabled,
+                        rewardXp = rewardXp,
+                        rewardKind = rewardKind,
+                        rewardTitle = rewardTitle,
+                        rewardBody = rewardBody,
+                        showBattle = showBattle,
+                        showReward = showReward
                     )
                     completed = completion.completed
                     totalXp = completion.totalXp
