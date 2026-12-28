@@ -193,26 +193,30 @@ class MainActivity : ComponentActivity() {
                 onCloseTowers = { showTowers = false },
                 onEnterTower = { towerId, floor -> selectedTowerId = towerId; selectedTowerFloor = floor; showTowers = false; showBattle = true; showReward = false },
                 onSavePerformance = { pushups, squats, plankSeconds, mobilityMinutes ->
-                    if (lastPerformanceDate == today.toString()) {
-                        message = "Tes performances du jour sont déjà enregistrées."
+                    val record = saveAwakeningPerformance(
+                        prefs = prefs,
+                        today = today,
+                        pushups = pushups,
+                        squats = squats,
+                        plankSeconds = plankSeconds,
+                        mobilityMinutes = mobilityMinutes,
+                        totalPushups = totalPushups,
+                        totalSquats = totalSquats,
+                        totalPlankSeconds = totalPlankSeconds,
+                        totalMobilityMinutes = totalMobilityMinutes,
+                        lastPerformanceDate = lastPerformanceDate,
+                        performanceHistory = performanceHistory
+                    )
+                    totalPushups = record.pushups
+                    totalSquats = record.squats
+                    totalPlankSeconds = record.plankSeconds
+                    totalMobilityMinutes = record.mobilityMinutes
+                    lastPerformanceDate = record.lastPerformanceDate
+                    performanceHistory = record.performanceHistory
+                    message = if (record.alreadyRecordedToday) {
+                        "Tes performances du jour sont déjà enregistrées."
                     } else {
-                        totalPushups += pushups
-                        totalSquats += squats
-                        totalPlankSeconds += plankSeconds
-                        totalMobilityMinutes += mobilityMinutes
-                        lastPerformanceDate = today.toString()
-                        performanceHistory = (performanceHistory.split("|").filter { it.isNotBlank() } +
-                            "${today},${pushups},${squats},${plankSeconds},${mobilityMinutes}")
-                            .takeLast(30).joinToString("|")
-                        prefs.edit()
-                            .putInt("performance_pushups", totalPushups)
-                            .putInt("performance_squats", totalSquats)
-                            .putInt("performance_plank_seconds", totalPlankSeconds)
-                            .putInt("performance_mobility_minutes", totalMobilityMinutes)
-                            .putString("performance_last_date", lastPerformanceDate)
-                            .putString("performance_history", performanceHistory)
-                            .apply()
-                        message = "Performances enregistrées : tes caractéristiques physiques sont actualisées."
+                        "Performances enregistrées : tes caractéristiques physiques sont actualisées."
                     }
                 },
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
