@@ -517,46 +517,23 @@ item {
                 }}
             }
             if (selectedTab == 4) {
-item {
-                val strength = (1 + totalPushups / 10 + totalSquats / 20).coerceAtMost(99)
-                val endurance = (1 + totalPlankSeconds / 30).coerceAtMost(99)
-                val mobility = (1 + totalMobilityMinutes).coerceAtMost(99)
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF142238)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Text("CARACTÉRISTIQUES PHYSIQUES", color = Color(0xFF8FD6E8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
-                        Text("$completedSessions séance(s) validée(s) • performances cumulées", color = Muted, fontSize = 10.sp)
-                        PhysicalAttributeRow("FORCE", strength, "$totalPushups pompes • $totalSquats squats cumulés")
-                        PhysicalAttributeRow("ENDURANCE", endurance, "$totalPlankSeconds secondes de gainage cumulées")
-                        PhysicalAttributeRow("MOBILITÉ", mobility, "$totalMobilityMinutes minutes cumulées")
-                        Text("Les caractéristiques progressent désormais selon tes répétitions et durées réellement enregistrées.", color = Color(0xFF9BAFC6), fontSize = 10.sp)
-                    }
-                }
-            }
-item {
-                AwakeningPhysicalMilestonesCard(
-                    totalPushups = totalPushups,
-                    totalSquats = totalSquats,
-                    totalPlankSeconds = totalPlankSeconds,
-                    totalMobilityMinutes = totalMobilityMinutes
-                )
-            }
-if (bossCodex.isNotBlank()) {
                 item {
-                    AwakeningBossCodexCard(bossCodex = bossCodex)
+                    AwakeningHeritageSection(
+                        completedSessions = completedSessions,
+                        totalPushups = totalPushups,
+                        totalSquats = totalSquats,
+                        totalPlankSeconds = totalPlankSeconds,
+                        totalMobilityMinutes = totalMobilityMinutes,
+                        bossCodex = bossCodex,
+                        cinematicsEnabled = cinematicsEnabled,
+                        soundEnabled = soundEnabled,
+                        mythicMusicEnabled = mythicMusicEnabled,
+                        onCinematicsEnabledChange = onCinematicsEnabledChange,
+                        onSoundEnabledChange = onSoundEnabledChange,
+                        onMythicMusicEnabledChange = onMythicMusicEnabledChange
+                    )
                 }
-            }
-item {
-                AwakeningSystemFooter(
-                    cinematicsEnabled = cinematicsEnabled,
-                    soundEnabled = soundEnabled,
-                    mythicMusicEnabled = mythicMusicEnabled,
-                    onCinematicsEnabledChange = onCinematicsEnabledChange,
-                    onSoundEnabledChange = onSoundEnabledChange,
-                    onMythicMusicEnabledChange = onMythicMusicEnabledChange
-                )
-            }
-            }
-}
+            }}
         if (playerClass.isNotBlank()) {
             AwakeningBottomNavigation(
                 selectedTab = selectedTab,
