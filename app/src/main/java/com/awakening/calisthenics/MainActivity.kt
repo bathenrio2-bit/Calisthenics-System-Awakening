@@ -532,12 +532,12 @@ item {
             )
         }
         if (showBestiaryDialog) MythicBestiaryDialog(onDismiss = { showBestiaryDialog = false })
-        if (showPerformanceHistory) PerformanceHistoryDialog(
+        AwakeningPerformanceDialogs(
+            showHistory = showPerformanceHistory,
+            showEntry = showPerformanceDialog,
             history = performanceHistory,
-            onDismiss = { showPerformanceHistory = false }
-        )
-        if (showPerformanceDialog) PerformanceEntryDialog(
-            onDismiss = { showPerformanceDialog = false },
+            onDismissHistory = { showPerformanceHistory = false },
+            onDismissEntry = { showPerformanceDialog = false },
             onSave = { pushups, squats, plank, mobility ->
                 onSavePerformance(pushups, squats, plank, mobility)
                 showPerformanceDialog = false
