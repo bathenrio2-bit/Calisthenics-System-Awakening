@@ -16,7 +16,7 @@ import java.time.LocalDate
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = getSharedPreferences("awakening_progress", MODE_PRIVATE)
+        val prefs = getSharedPreferences(AWAKENING_PREFERENCES_NAME, MODE_PRIVATE)
         setContent {
             val savedProgress = remember { loadAwakeningProgress(prefs) }
             var completed by rememberSaveable { mutableStateOf(savedProgress.completed) }
