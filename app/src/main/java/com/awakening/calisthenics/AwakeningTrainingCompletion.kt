@@ -37,14 +37,20 @@ internal fun processAwakeningTrainingCompletion(
     bestiaryStartDate: String?,
     battleDay: Int,
     completedSessions: Int,
-    cinematicsEnabled: Boolean
+    cinematicsEnabled: Boolean,
+    rewardXp: Int,
+    rewardKind: String,
+    rewardTitle: String,
+    rewardBody: String,
+    showBattle: Boolean,
+    showReward: Boolean
 ): AwakeningTrainingCompletionResult {
     if (lastDate == today) {
         return AwakeningTrainingCompletionResult(
             completed, totalXp, bonusXp, streak, disciplineRank, lastWorkoutDate,
             bestiaryStartDate, battleDay, completedSessions,
             "Séance déjà validée aujourd'hui. La récupération compte aussi.",
-            0, "quest", "", "", false, false
+            rewardXp, rewardKind, rewardTitle, rewardBody, showBattle, showReward
         )
     }
 
