@@ -95,44 +95,45 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("awakening_progress", MODE_PRIVATE)
         setContent {
-            var completed by rememberSaveable { mutableStateOf(prefs.getBoolean("day1_done", false)) }
-            var totalXp by rememberSaveable { mutableIntStateOf(prefs.getInt("total_xp", if (completed) 120 else 0)) }
-            var bonusXp by rememberSaveable { mutableIntStateOf(prefs.getInt("bonus_xp", 0)) }
-            var streak by rememberSaveable { mutableIntStateOf(prefs.getInt("streak", if (completed) 1 else 0)) }
-            var disciplineRank by rememberSaveable { mutableIntStateOf(prefs.getInt("discipline_rank", 1)) }
-            var lastWorkoutDate by rememberSaveable { mutableStateOf(prefs.getString("last_workout_date", if (completed) LocalDate.now().toString() else null)) }
+            val savedProgress = remember { loadAwakeningProgress(prefs) }
+            var completed by rememberSaveable { mutableStateOf(savedProgress.completed) }
+            var totalXp by rememberSaveable { mutableIntStateOf(savedProgress.totalXp) }
+            var bonusXp by rememberSaveable { mutableIntStateOf(savedProgress.bonusXp) }
+            var streak by rememberSaveable { mutableIntStateOf(savedProgress.streak) }
+            var disciplineRank by rememberSaveable { mutableIntStateOf(savedProgress.disciplineRank) }
+            var lastWorkoutDate by rememberSaveable { mutableStateOf(savedProgress.lastWorkoutDate) }
             var message by rememberSaveable { mutableStateOf("") }
             var showReward by rememberSaveable { mutableStateOf(false) }
             var showBattle by rememberSaveable { mutableStateOf(false) }
             var showTowers by rememberSaveable { mutableStateOf(false) }
             var selectedTowerId by rememberSaveable { mutableStateOf("") }
             var selectedTowerFloor by rememberSaveable { mutableIntStateOf(1) }
-            var towerProgress by rememberSaveable { mutableStateOf(prefs.getString("tower_progress", "") ?: "") }
-            var divineSeals by rememberSaveable { mutableStateOf(prefs.getString("divine_seals", "") ?: "") }
-            var battleDay by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0) + 1) }
-            var bestiaryStartDate by rememberSaveable { mutableStateOf(prefs.getString("bestiary_cycle_start", null)) }
-            var completedSessions by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_sessions", 0)) }
-            var totalPushups by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_pushups", 0)) }
-            var totalSquats by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_squats", 0)) }
-            var totalPlankSeconds by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_plank_seconds", 0)) }
-            var totalMobilityMinutes by rememberSaveable { mutableIntStateOf(prefs.getInt("performance_mobility_minutes", 0)) }
-            var lastPerformanceDate by rememberSaveable { mutableStateOf(prefs.getString("performance_last_date", "") ?: "") }
-            var performanceHistory by rememberSaveable { mutableStateOf(prefs.getString("performance_history", "") ?: "") }
+            var towerProgress by rememberSaveable { mutableStateOf(savedProgress.towerProgress) }
+            var divineSeals by rememberSaveable { mutableStateOf(savedProgress.divineSeals) }
+            var battleDay by rememberSaveable { mutableIntStateOf(savedProgress.completedSessions + 1) }
+            var bestiaryStartDate by rememberSaveable { mutableStateOf(savedProgress.bestiaryStartDate) }
+            var completedSessions by rememberSaveable { mutableIntStateOf(savedProgress.completedSessions) }
+            var totalPushups by rememberSaveable { mutableIntStateOf(savedProgress.totalPushups) }
+            var totalSquats by rememberSaveable { mutableIntStateOf(savedProgress.totalSquats) }
+            var totalPlankSeconds by rememberSaveable { mutableIntStateOf(savedProgress.totalPlankSeconds) }
+            var totalMobilityMinutes by rememberSaveable { mutableIntStateOf(savedProgress.totalMobilityMinutes) }
+            var lastPerformanceDate by rememberSaveable { mutableStateOf(savedProgress.lastPerformanceDate) }
+            var performanceHistory by rememberSaveable { mutableStateOf(savedProgress.performanceHistory) }
             var rewardTitle by rememberSaveable { mutableStateOf("") }
             var rewardBody by rememberSaveable { mutableStateOf("") }
             var rewardXp by rememberSaveable { mutableIntStateOf(0) }
             var rewardKind by rememberSaveable { mutableStateOf("quest") }
-            var cinematicsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("cinematics_enabled", true)) }
-            var soundEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
-            var mythicMusicEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("mythic_music_enabled", true)) }
-            var playerClass by rememberSaveable { mutableStateOf(prefs.getString("player_class", "") ?: "") }
-            var mythicRelics by rememberSaveable { mutableStateOf(prefs.getString("mythic_relics", "") ?: "") }
-            var equippedRelic by rememberSaveable { mutableStateOf(prefs.getString("equipped_mythic_relic", "") ?: "") }
-            var relicMastery by rememberSaveable { mutableStateOf(prefs.getString("relic_mastery", "") ?: "") }
-            var bossCodex by rememberSaveable { mutableStateOf(prefs.getString("boss_codex", "") ?: "") }
-            var attributeStrength by rememberSaveable { mutableIntStateOf(prefs.getInt("attribute_strength", 0)) }
-            var attributeEndurance by rememberSaveable { mutableIntStateOf(prefs.getInt("attribute_endurance", 0)) }
-            var attributeAgility by rememberSaveable { mutableIntStateOf(prefs.getInt("attribute_agility", 0)) }
+            var cinematicsEnabled by rememberSaveable { mutableStateOf(savedProgress.cinematicsEnabled) }
+            var soundEnabled by rememberSaveable { mutableStateOf(savedProgress.soundEnabled) }
+            var mythicMusicEnabled by rememberSaveable { mutableStateOf(savedProgress.mythicMusicEnabled) }
+            var playerClass by rememberSaveable { mutableStateOf(savedProgress.playerClass) }
+            var mythicRelics by rememberSaveable { mutableStateOf(savedProgress.mythicRelics) }
+            var equippedRelic by rememberSaveable { mutableStateOf(savedProgress.equippedRelic) }
+            var relicMastery by rememberSaveable { mutableStateOf(savedProgress.relicMastery) }
+            var bossCodex by rememberSaveable { mutableStateOf(savedProgress.bossCodex) }
+            var attributeStrength by rememberSaveable { mutableIntStateOf(savedProgress.attributeStrength) }
+            var attributeEndurance by rememberSaveable { mutableIntStateOf(savedProgress.attributeEndurance) }
+            var attributeAgility by rememberSaveable { mutableIntStateOf(savedProgress.attributeAgility) }
 
             val today = LocalDate.now()
             val lastDate = lastWorkoutDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
