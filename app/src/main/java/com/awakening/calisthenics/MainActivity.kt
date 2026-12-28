@@ -502,6 +502,7 @@ item {
                         )
                     }
                 }
+            }
             if (selectedTab == 3) {
 item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF171D2C)), shape = RoundedCornerShape(18.dp)) {
