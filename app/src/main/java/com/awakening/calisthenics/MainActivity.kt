@@ -546,18 +546,14 @@ if (bossCodex.isNotBlank()) {
                 }
             }
 item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101A2D)), shape = RoundedCornerShape(16.dp)) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Star, null, tint = Blue)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text("RÈGLE DU SYSTÈME", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text("Les jours de repos prévus et les pauses justifiées pour maladie ou blessure ne doivent pas déclencher de pénalité. La régularité avant l'intensité.", color = Muted, fontSize = 12.sp)
-                        }
-                    }
-                }
-                SettingsCard(cinematicsEnabled, soundEnabled, mythicMusicEnabled, onCinematicsEnabledChange, onSoundEnabledChange, onMythicMusicEnabledChange)
-                Text("AWAKENING • Un jour à la fois.", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+                AwakeningSystemFooter(
+                    cinematicsEnabled = cinematicsEnabled,
+                    soundEnabled = soundEnabled,
+                    mythicMusicEnabled = mythicMusicEnabled,
+                    onCinematicsEnabledChange = onCinematicsEnabledChange,
+                    onSoundEnabledChange = onSoundEnabledChange,
+                    onMythicMusicEnabledChange = onMythicMusicEnabledChange
+                )
             }
             }
 }
