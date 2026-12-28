@@ -73,3 +73,9 @@ Only after this gate should the project invest in the full combat port.
 The first C++ runtime service is `UAwakeningEncounterSubsystem`, a Game Instance Subsystem. It parses protocol-v1 JSON envelopes, bounds message size, checks the protocol version and required fields, validates the four existing player classes (including the app's localized labels), matches a terminal result to the active encounter and boss, and rejects repeated message IDs or a second terminal result.
 
 This is the validation/state layer only. It does not yet open a native Android channel, launch an Unreal level, award XP, or prove that Unreal can be compiled or packaged. Kotlin remains the sole authority for saved progression and rewards.
+
+## Native client protocol models
+
+The Android host now has `CombatBridgeProtocol.kt`, which maps the four existing localized class labels to stable wire IDs, validates a start-request snapshot, serializes a protocol-v1 `StartEncounter` envelope, and parses a bounded-shape `EncounterFinished` result. Unit tests cover class mapping and invalid start data.
+
+These models are transport-neutral. They are not yet connected to ASIS, do not read or mutate player saves by themselves, and do not grant rewards. The native Kotlin progression layer must still validate every result against its own active encounter before applying existing reward logic.
