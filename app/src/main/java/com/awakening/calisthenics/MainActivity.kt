@@ -558,35 +558,11 @@ item {
             }
 }
         if (playerClass.isNotBlank()) {
-            NavigationBar(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                containerColor = Color(0xFF0D1526),
-                contentColor = Color.White
-            ) {
-                val destinations = listOf(
-                    Triple("Sanctuaire", "⌂", 0),
-                    Triple("Entraîner", "⚒", 1),
-                    Triple("Arsenal", "✦", 2),
-                    Triple("Tours", "♜", 3),
-                    Triple("Héritage", "♛", 4),
-                    Triple("Bestiaire", "☼", 5)
-                )
-                destinations.forEach { destination ->
-                    NavigationBarItem(
-                        selected = selectedTab == destination.third,
-                        onClick = { if (destination.third == 5) showBestiaryDialog = true else selectedTab = destination.third },
-                        icon = { Text(destination.second, fontSize = 17.sp) },
-                        label = { Text(destination.first, fontSize = 9.sp, maxLines = 1) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFF8FD6E8),
-                            selectedTextColor = Color(0xFF8FD6E8),
-                            indicatorColor = Color(0xFF20344F),
-                            unselectedIconColor = Muted,
-                            unselectedTextColor = Muted
-                        )
-                    )
-                }
-            }
+            AwakeningBottomNavigation(
+                selectedTab = selectedTab,
+                onTabSelected = { selectedTab = it },
+                onOpenBestiary = { showBestiaryDialog = true }
+            )
         }
         if (showBestiaryDialog) MythicBestiaryDialog(onDismiss = { showBestiaryDialog = false })
         if (showPerformanceHistory) PerformanceHistoryDialog(
