@@ -492,8 +492,7 @@ item {
                         totalMobilityMinutes = totalMobilityMinutes
                     )
                 }
-            }
-if (mythicRelics.isNotBlank()) {
+                if (mythicRelics.isNotBlank()) {
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF241B35)), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
