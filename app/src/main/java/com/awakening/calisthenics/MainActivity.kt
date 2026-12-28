@@ -222,70 +222,33 @@ class MainActivity : ComponentActivity() {
                 onEquipRelic = { relic -> equippedRelic = relic; prefs.edit().putString("equipped_mythic_relic", relic).apply() },
                 onClassSelected = { chosen -> playerClass = chosen; prefs.edit().putString("player_class", chosen).apply() },
                 onBattleVictory = { gainedXp, relicName, bossName ->
-                    val previousBossWins = if (bossName.isNotBlank()) bossCodexEntries(bossCodex).firstOrNull { it.first == bossName }?.second ?: 0 else 0
-                    var towerBonusXp = 0
-                    var towerRewardMessage = ""
-                    if (selectedTowerId.isNotBlank()) {
-                        val key = "$selectedTowerId:$selectedTowerFloor"
-                        val previousFloorWins = towerWins(towerProgress, selectedTowerId, selectedTowerFloor)
-                        val updated = previousFloorWins + 1
-                        val entries = towerProgress.split("|").filter { it.contains("=") && it.substringBefore("=") != key }
-                        towerProgress = (entries + "$key=$updated").joinToString("|")
-                        prefs.edit().putString("tower_progress", towerProgress).apply()
-                        if (previousFloorWins == 0) {
-                            towerBonusXp += 60
-                            towerRewardMessage = " Premier triomphe à cet étage : +60 XP."
-                            if (selectedTowerFloor == 12) {
-                                val towerTitle = mythicTowers.firstOrNull { it.id == selectedTowerId }?.name ?: "Tour mythique"
-                                val sealEntries = divineSeals.split("|").filter { it.isNotBlank() }.toMutableSet()
-                                if (sealEntries.add(selectedTowerId)) {
-                                    divineSeals = sealEntries.joinToString("|")
-                                    prefs.edit().putString("divine_seals", divineSeals).apply()
-                                    towerBonusXp += 150
-                                    towerRewardMessage += " SCEAU DIVIN OBTENU : $towerTitle (+150 XP)."
-                                    if (sealEntries.size == mythicTowers.size) {
-                                        towerBonusXp += 1500
-                                        towerRewardMessage += " PANTHÉON ABSOLU ! Les 12 sceaux sont réunis : +1500 XP."
-                                    }
-                                }
-                            }
-                        }
-                        val clearedBefore = towerClearedFloors(towerProgress, selectedTowerId)
-                        if (clearedBefore == 12 && previousFloorWins == 0) {
-                            towerBonusXp += 500
-                            towerRewardMessage += " TOUR CONQUISE ! Récompense de panthéon : +500 XP."
-                        }
-                    }
-                    val bountyPercent = bossBountyPercent(previousBossWins)
-                    val bountyXp = if (bossName.isNotBlank()) gainedXp * bountyPercent / 100 else 0
-                    val totalBattleXp = gainedXp + bountyXp + towerBonusXp
-                    totalXp += totalBattleXp
-                    if (relicName.isNotBlank() && !mythicRelics.split("|").contains(relicName)) {
-                        mythicRelics = listOf(mythicRelics, relicName).filter { it.isNotBlank() }.joinToString("|")
-                        prefs.edit().putString("mythic_relics", mythicRelics).apply()
-                    }
-                    val masteryGain = if (relicName.isNotBlank() && equippedRelic.isNotBlank()) 1 else 0
-                    if (masteryGain > 0) {
-                        val updatedPoints = relicMasteryPoints(relicMastery, equippedRelic) + masteryGain
-                        val entries = relicMastery.split("|").filter { it.contains("=") && it.substringBefore("=") != equippedRelic }
-                        relicMastery = (entries + "$equippedRelic=$updatedPoints").joinToString("|")
-                        prefs.edit().putString("relic_mastery", relicMastery).apply()
-                    }
-                    rewardXp += totalBattleXp
-                    if (bossName.isNotBlank()) {
-                        val entries = bossCodexEntries(bossCodex).toMutableList()
-                        entries.removeAll { it.first == bossName }
-                        entries.add(bossName to (previousBossWins + 1))
-                        bossCodex = entries.joinToString("|") { "${it.first}=${it.second}" }
-                        prefs.edit().putString("boss_codex", bossCodex).apply()
-                    }
-                    rewardTitle = "MONSTRE VAINCU"
-                    val bountyMessage = if (bountyXp > 0) " Contrat de chasse : +$bountyXp XP supplémentaires (prime +$bountyPercent %)." else if (bossName.isNotBlank()) " Contrat de chasse enregistré : prochaine prime débloquée après 3 victoires contre ce boss." else ""
-                    rewardBody = if (relicName.isNotBlank()) "Boss vaincu ! Tu as découvert : $relicName. Cette relique mythique est conservée dans ta collection. ${if (masteryGain > 0) "Ta relique équipée gagne 1 point de maîtrise." else "Équipe une relique pour faire progresser son pouvoir lors de tes prochaines victoires contre un boss."}$bountyMessage$towerRewardMessage Ton butin et ton expérience sont sauvegardés." else "Le combat est remporté. Ton équipement et tes pouvoirs continueront d’évoluer avec ton expérience.$bountyMessage$towerRewardMessage"
+                    val victory = processAwakeningBattleVictory(
+                        prefs = prefs,
+                        gainedXp = gainedXp,
+                        relicName = relicName,
+                        bossName = bossName,
+                        selectedTowerId = selectedTowerId,
+                        selectedTowerFloor = selectedTowerFloor,
+                        currentMythicRelics = mythicRelics,
+                        equippedRelic = equippedRelic,
+                        currentRelicMastery = relicMastery,
+                        currentBossCodex = bossCodex,
+                        currentTowerProgress = towerProgress,
+                        currentDivineSeals = divineSeals
+                    )
+                    totalXp += victory.totalXpGained
+                    rewardXp += victory.totalXpGained
+                    mythicRelics = victory.mythicRelics
+                    relicMastery = victory.relicMastery
+                    bossCodex = victory.bossCodex
+                    towerProgress = victory.towerProgress
+                    divineSeals = victory.divineSeals
+                    rewardTitle = victory.rewardTitle
+                    rewardBody = victory.rewardBody
                     saveAwakeningProgress(
-                            prefs, completed, totalXp, bonusXp, streak,
-                            disciplineRank, lastWorkoutDate, completedSessions
-                        )
+                        prefs, completed, totalXp, bonusXp, streak,
+                        disciplineRank, lastWorkoutDate, completedSessions
+                    )
                     showBattle = false
                     showReward = cinematicsEnabled
                 },
